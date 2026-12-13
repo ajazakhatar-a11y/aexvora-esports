@@ -1,0 +1,339 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff, KeyRound, Mail, Upload, UserCheck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import {
+  completePasswordReset,
+  loginWithEmail,
+  loginWithGoogle,
+  registerWithEmail,
+  sendForgotPasswordEmail,
+} from '../services/authService';
+import { AexvoraLogo } from '../components/common/Logo';
+
+type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
+
+export const AuthPage: React.FC = () => {
+  const { firebaseUser } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const oobCode = searchParams.get('oobCode');
+  const urlMode = searchParams.get('mode');
+
+  const [mode, setMode] = useState<AuthMode>(
+    oobCode && urlMode === 'resetPassword' ? 'reset' : 'login'
+  );
+  const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [errorText, setErrorText] = useState('');
+
+  useEffect(() => {
+    if (firebaseUser && mode !== 'reset') {
+      navigate('/');
+    }
+  }, [firebaseUser, mode, navigate]);
+
+  const formatAuthError = (err: unknown): string => {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('auth/operation-not-allowed')) {
+      return 'Email/Password sign-in is not yet enabled in Firebase Console (Authentication → Sign-in method). Please use Google Sign-In or enable Email/Password in Firebase Console.';
+    }
+    if (msg.includes('auth/invalid-credential') || msg.includes('auth/wrong-password')) {
+      return 'Invalid email or password.';
+    }
+    if (msg.includes('auth/email-already-in-use')) {
+      return 'An account with this email already exists.';
+    }
+    if (msg.includes('auth/weak-password')) {
+      return 'Password must be at least 6 characters.';
+    }
+    if (msg.includes('auth/popup-closed-by-user')) {
+      return 'Sign-in popup was closed before completion.';
+    }
+    return msg;
+  };
+
+  const handleGoogleSignIn = async () => {
+    setErrorText('');
+    setBusy(true);
+    try {
+      await loginWithGoogle();
+      showToast('Welcome to AEXVORA ESPORTS.', 'success');
+      navigate('/');
+    } catch (err) {
+      setErrorText(formatAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorText('');
+    setBusy(true);
+    try {
+      if (mode === 'login') {
+        await loginWithEmail(email, password);
+        showToast('Signed in successfully.', 'success');
+        navigate('/');
+      } else if (mode === 'signup') {
+        if (password !== confirmPassword) {
+          throw new Error('Passwords do not match.');
+        }
+        await registerWithEmail({
+          fullName,
+          username,
+          email,
+          password,
+          avatarFile,
+        });
+        showToast('Account created! Please check your email to verify your address.', 'success');
+        navigate('/');
+      } else if (mode === 'forgot') {
+        await sendForgotPasswordEmail(email);
+        showToast('Password reset link sent to your email.', 'success');
+        setMode('login');
+      } else if (mode === 'reset') {
+        if (!oobCode) throw new Error('Missing password reset code.');
+        if (password !== confirmPassword) throw new Error('Passwords do not match.');
+        await completePasswordReset(oobCode, password);
+        showToast('Password updated. You can now sign in.', 'success');
+        setMode('login');
+      }
+    } catch (err) {
+      setErrorText(formatAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto py-6 sm:py-10">
+      <div className="bg-[#13151A] border border-white/10 rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="space-y-2">
+          <AexvoraLogo size="md" showTagline />
+          <h2 className="font-display text-2xl font-bold text-[#F5F7FA] pt-3">
+            {mode === 'login' && 'Sign In to Your Account'}
+            {mode === 'signup' && 'Create Competitor Account'}
+            {mode === 'forgot' && 'Reset Password'}
+            {mode === 'reset' && 'Set New Password'}
+          </h2>
+          <p className="text-xs text-[#8E95A5]">
+            Free community tournaments · Never share your game password
+          </p>
+        </div>
+
+        {(mode === 'login' || mode === 'signup') && (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleGoogleSignIn}
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#1A1D24] border border-white/12 text-[#F5F7FA] text-sm font-semibold hover:bg-[#252932] transition-colors cursor-pointer"
+            >
+              <UserCheck className="w-4 h-4 text-[#A3FF12]" />
+              Continue with Google
+            </button>
+
+            <div className="relative flex items-center justify-center">
+              <div className="w-full border-t border-white/8" />
+              <span className="bg-[#13151A] px-3 text-xs text-[#8E95A5] shrink-0">
+                or with email
+              </span>
+            </div>
+          </>
+        )}
+
+        {errorText && (
+          <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg p-3 text-xs text-rose-300 leading-relaxed">
+            {errorText}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === 'signup' && (
+            <>
+              <div>
+                <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Alex Mercer"
+                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                  Username (letters, numbers, underscores)
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={32}
+                  pattern="^[a-zA-Z0-9_]+$"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Vortex_FF"
+                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                  Profile Picture (Optional, max 2MB)
+                </label>
+                <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#0B0C0E] border border-dashed border-white/15 text-xs text-[#8E95A5] hover:border-[#A3FF12] cursor-pointer">
+                  <Upload className="w-4 h-4 text-[#A3FF12]" />
+                  <span className="truncate">
+                    {avatarFile ? avatarFile.name : 'Upload PNG, JPEG, or WebP'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+                  />
+                </label>
+              </div>
+            </>
+          )}
+
+          {mode !== 'reset' && (
+            <div>
+              <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#8E95A5] absolute left-3.5 top-3" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="player@aexvora.gg"
+                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg pl-10 pr-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                />
+              </div>
+            </div>
+          )}
+
+          {(mode === 'login' || mode === 'signup' || mode === 'reset') && (
+            <div>
+              <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                {mode === 'reset' ? 'New Password' : 'Password'}
+              </label>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-[#8E95A5] absolute left-3.5 top-3" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg pl-10 pr-10 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-2.5 text-[#8E95A5] hover:text-white cursor-pointer"
+                  aria-label="Toggle password visibility"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {(mode === 'signup' || mode === 'reset') && (
+            <div>
+              <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                Confirm Password
+              </label>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+              />
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full py-2.5 px-4 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm hover:bg-[#B8FF47] transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {busy
+              ? 'Processing...'
+              : mode === 'login'
+                ? 'Sign In'
+                : mode === 'signup'
+                  ? 'Create Account'
+                  : mode === 'forgot'
+                    ? 'Send Reset Link'
+                    : 'Update Password'}
+          </button>
+        </form>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/8 text-xs text-[#8E95A5]">
+          {mode === 'login' ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorText('');
+                  setMode('forgot');
+                }}
+                className="hover:text-[#A3FF12] cursor-pointer"
+              >
+                Forgot password?
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorText('');
+                  setMode('signup');
+                }}
+                className="text-[#F5F7FA] font-semibold hover:text-[#A3FF12] cursor-pointer"
+              >
+                Create account
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setErrorText('');
+                setMode('login');
+              }}
+              className="text-[#F5F7FA] font-semibold hover:text-[#A3FF12] cursor-pointer"
+            >
+              Back to sign in
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

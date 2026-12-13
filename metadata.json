@@ -1,0 +1,6 @@
+{
+  "name": "AEXVORA ESPORTS",
+  "description": "AEXVORA ESPORTS — Competitive community esports tournament management platform. Compete, Dominate, Conquer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
