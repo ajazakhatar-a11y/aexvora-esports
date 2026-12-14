@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, EyeOff, KeyRound, Mail, Upload, UserCheck } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Mail, Upload } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
@@ -12,7 +12,6 @@ import {
 } from '../services/authService';
 import { AexvoraLogo } from '../components/common/Logo';
 import { PWAInstallButton } from '../components/common/PWAInstallButton';
-import { isNativeAndroidApp } from '../utils/platform';
 
 type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
 
@@ -21,7 +20,6 @@ export const AuthPage: React.FC = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const isApk = isNativeAndroidApp();
 
   const oobCode = searchParams.get('oobCode');
   const urlMode = searchParams.get('mode');
@@ -83,6 +81,18 @@ export const AuthPage: React.FC = () => {
     }
     if (msg.includes('auth/expired-action-code') || msg.includes('auth/invalid-action-code')) {
       return 'This password reset link has expired or is invalid. Please request a new one.';
+    }
+    if (msg.includes('native/google-signin-cancelled')) {
+      return 'Google sign-in was cancelled.';
+    }
+    if (msg.includes('native/google-signin-sha1')) {
+      return 'Google Sign-In setup is incomplete: add Android app com.clutchzone.app and your APK SHA-1 fingerprint in Firebase Console → Project Settings.';
+    }
+    if (msg.includes('native/google-plugin-missing')) {
+      return 'Please download and install the latest CLUTCHZONE APK update to enable Google Sign-In.';
+    }
+    if (msg.includes('native/google-missing-token') || msg.includes('native/google-signin-failed')) {
+      return 'Could not complete Google Sign-In on this device. Please ensure Google Play Services is updated or use Email Sign-In.';
     }
     return msg;
   };
@@ -157,16 +167,33 @@ export const AuthPage: React.FC = () => {
           </p>
         </div>
 
-        {!isApk && (mode === 'login' || mode === 'signup') && (
+        {(mode === 'login' || mode === 'signup') && (
           <>
             <button
               type="button"
               disabled={busy}
               onClick={handleGoogleSignIn}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#1A1D24] border border-white/12 text-[#F5F7FA] text-sm font-semibold hover:bg-[#252932] transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#1A1D24] border border-white/12 text-[#F5F7FA] text-sm font-semibold hover:bg-[#252932] transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <UserCheck className="w-4 h-4 text-[#A3FF12]" />
-              Continue with Google
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#EA4335"
+                  d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.05 3.04l3.31 2.57c1.93-1.78 3.04-4.4 3.04-7.5 0-.72-.06-1.42-.18-2.01H12z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 22c2.76 0 5.08-.91 6.77-2.47l-3.31-2.57c-.92.62-2.09.99-3.46.99-2.66 0-4.91-1.8-5.72-4.22H2.86v2.65A10 10 0 0 0 12 22z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M6.28 13.73A6 6 0 0 1 5.97 12c0-.6.11-1.18.31-1.73V7.62H2.86A10 10 0 0 0 2 12c0 1.61.39 3.14 1.08 4.38l3.2-2.65z"
+                />
+                <path
+                  fill="#4285F4"
+                  d="M12 6.05c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.07 2.99 14.76 2 12 2a10 10 0 0 0-9.14 5.62l3.42 2.65C7.09 7.85 9.34 6.05 12 6.05z"
+                />
+              </svg>
+              Continue with Google (Gmail)
             </button>
 
             <div className="relative flex items-center justify-center">
@@ -176,23 +203,6 @@ export const AuthPage: React.FC = () => {
               </span>
             </div>
           </>
-        )}
-
-        {isApk && mode === 'login' && (
-          <div className="bg-[#0B0C0E] border border-white/8 rounded-lg px-3.5 py-2.5 text-xs text-[#8E95A5] leading-relaxed">
-            Sign in with your email and password. If you previously joined with Google on web, tap{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setErrorText('');
-                setMode('forgot');
-              }}
-              className="text-[#A3FF12] font-semibold hover:underline cursor-pointer"
-            >
-              Forgot password?
-            </button>{' '}
-            once to set an app password.
-          </div>
         )}
 
         {errorText && (

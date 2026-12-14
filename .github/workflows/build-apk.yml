@@ -30,6 +30,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Cache Android debug keystore for stable SHA-1
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: clutchzone-debug-keystore-v1
+
       - name: Install dependencies and build web app
         run: |
           npm install --legacy-peer-deps
@@ -38,7 +44,7 @@ jobs:
 
       - name: Initialize Capacitor Android project
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6
+          npm install --no-save --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6 @codetrix-studio/capacitor-google-auth@3.4.0-rc.4
           if [ ! -d "android" ]; then
             npx cap add android
           fi
@@ -46,6 +52,10 @@ jobs:
           if [ -f "android/app/src/main/res/layout/activity_main.xml" ]; then
             grep -q "fitsSystemWindows" android/app/src/main/res/layout/activity_main.xml || \
               sed -i 's/<androidx.coordinatorlayout.widget.CoordinatorLayout/<androidx.coordinatorlayout.widget.CoordinatorLayout android:fitsSystemWindows="true"/' android/app/src/main/res/layout/activity_main.xml
+          fi
+          if [ -f "android/app/src/main/res/values/strings.xml" ]; then
+            grep -q "server_client_id" android/app/src/main/res/values/strings.xml || \
+              sed -i 's|</resources>|    <string name="server_client_id">871134227596-3d6fqgkbrn8grq25abm3dioo9vrf8o1j.apps.googleusercontent.com</string>\n</resources>|' android/app/src/main/res/values/strings.xml
           fi
 
       - name: Apply CLUTCHZONE app icon
@@ -73,11 +83,20 @@ jobs:
           cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk CLUTCHZONE.apk
 
-      - name: Verify generated APK archive
+      - name: Verify generated APK archive and print SHA-1
         run: |
           test -s CLUTCHZONE.apk
           unzip -t CLUTCHZONE.apk > /dev/null
           ls -lh CLUTCHZONE.apk
+          SHA1=$(keytool -printcert -jarfile CLUTCHZONE.apk | grep -m1 "SHA1:" | sed 's/.*SHA1:[[:space:]]*//')
+          echo "APK Signing SHA-1: $SHA1"
+          {
+            echo "### CLUTCHZONE APK Signing Fingerprint"
+            echo "- Package Name: \`com.clutchzone.app\`"
+            echo "- SHA-1: \`$SHA1\`"
+            echo ""
+            echo "Add this Android app package name and SHA-1 in **Firebase Console → Project Settings → Your apps → Android** to enable native Gmail / Google Sign-In."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload CLUTCHZONE.apk Artifact
         uses: actions/upload-artifact@v4

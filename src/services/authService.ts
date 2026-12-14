@@ -6,6 +6,7 @@ import {
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -26,6 +27,7 @@ import {
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
+  GOOGLE_WEB_OAUTH_CLIENT_ID,
   OperationType,
   SUPER_ADMIN_BOOTSTRAP_EMAIL,
   auth,
@@ -33,6 +35,7 @@ import {
   handleFirestoreError,
   storage,
 } from '../firebase/config';
+import { isNativeAndroidApp } from '../utils/platform';
 import { DEFAULT_AVATAR_URL } from '../assets/media';
 import {
   AdminRoleDoc,
@@ -378,7 +381,84 @@ async function ensureUserDocumentsInternal(
   return { profile: existingProfile, privateAccount, wallet, effectiveRole };
 }
 
+interface NativeGoogleAuthPlugin {
+  initialize: (options: {
+    clientId: string;
+    scopes: string;
+    grantOfflineAccess: boolean;
+  }) => Promise<void>;
+  signIn: () => Promise<{
+    idToken?: string;
+    authentication?: {
+      idToken?: string;
+      accessToken?: string;
+    };
+  }>;
+  signOut?: () => Promise<void>;
+}
+
+function getNativeGoogleAuthPlugin(): NativeGoogleAuthPlugin | null {
+  if (typeof window === 'undefined') return null;
+  const cap = (
+    window as unknown as {
+      Capacitor?: { Plugins?: { GoogleAuth?: NativeGoogleAuthPlugin } };
+    }
+  ).Capacitor;
+  return cap?.Plugins?.GoogleAuth ?? null;
+}
+
+async function loginWithGoogleNative(): Promise<User> {
+  const googleAuth = getNativeGoogleAuthPlugin();
+  if (!googleAuth) {
+    throw new Error('native/google-plugin-missing');
+  }
+
+  try {
+    await googleAuth.initialize({
+      clientId: GOOGLE_WEB_OAUTH_CLIENT_ID,
+      scopes: 'profile,email',
+      grantOfflineAccess: true,
+    });
+    const googleUser = await googleAuth.signIn();
+    const idToken = googleUser?.authentication?.idToken || googleUser?.idToken;
+    if (!idToken) {
+      throw new Error('native/google-missing-token');
+    }
+
+    const credential = GoogleAuthProvider.credential(idToken);
+    const cred = await signInWithCredential(auth, credential);
+    await ensureUserDocuments(cred.user);
+    return cred.user;
+  } catch (err) {
+    const rawCode =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code ?? '')
+        : '';
+    const rawMessage = err instanceof Error ? err.message : String(err);
+
+    if (rawMessage.startsWith('native/') || rawMessage.startsWith('auth/')) {
+      throw err;
+    }
+    if (rawCode === '12501' || /cancel/i.test(rawMessage)) {
+      throw new Error('native/google-signin-cancelled');
+    }
+    if (rawCode === '10' || /developer_error|\b10\b/i.test(rawMessage)) {
+      throw new Error('native/google-signin-sha1');
+    }
+    if (rawCode === '7' || /network/i.test(rawMessage)) {
+      throw new Error('auth/network-request-failed');
+    }
+    if (rawCode === '12500' || rawCode === '12502') {
+      throw new Error('native/google-signin-failed');
+    }
+    throw err;
+  }
+}
+
 export async function loginWithGoogle(): Promise<User> {
+  if (isNativeAndroidApp()) {
+    return loginWithGoogleNative();
+  }
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   const cred = await signInWithPopup(auth, provider);
@@ -467,6 +547,13 @@ export async function logoutUser(): Promise<void> {
         window.sessionStorage.removeItem(key);
       }
     });
+  }
+  if (isNativeAndroidApp()) {
+    try {
+      await getNativeGoogleAuthPlugin()?.signOut?.();
+    } catch {
+      // Ignore native Google sign-out errors
+    }
   }
   await signOut(auth);
 }

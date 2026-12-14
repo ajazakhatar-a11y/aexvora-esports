@@ -35,6 +35,7 @@ storage.maxUploadRetryTime = 5000;
 storage.maxOperationRetryTime = 5000;
 
 export const SUPER_ADMIN_BOOTSTRAP_EMAIL = 'ajazakhatar@gmail.com';
+export const GOOGLE_WEB_OAUTH_CLIENT_ID = firebaseConfig.oAuthClientId;
 
 export enum OperationType {
   CREATE = 'create',
