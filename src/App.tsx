@@ -13,6 +13,7 @@ import { LandingPage } from './pages/LandingPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { TournamentDetailsPage } from './pages/TournamentDetailsPage';
 import { TournamentsPage } from './pages/TournamentsPage';
+import { isNativeAndroidApp } from './utils/platform';
 
 const AdminDashboardPage = lazy(() =>
   import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
@@ -60,14 +61,27 @@ const AppRoutes: React.FC = () => {
     );
   }
 
+  const isApk = isNativeAndroidApp();
+
   if (!firebaseUser) {
     return (
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/"
+          element={
+            isApk ? (
+              <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col justify-center px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)]">
+                <AuthPage />
+              </div>
+            ) : (
+              <LandingPage />
+            )
+          }
+        />
         <Route
           path="/auth"
           element={
-            <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col justify-center px-4 py-8">
+            <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col justify-center px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)]">
               <AuthPage />
             </div>
           }

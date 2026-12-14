@@ -38,11 +38,15 @@ jobs:
 
       - name: Initialize Capacitor Android project
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-save --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
+          if [ -f "android/app/src/main/res/layout/activity_main.xml" ]; then
+            grep -q "fitsSystemWindows" android/app/src/main/res/layout/activity_main.xml || \
+              sed -i 's/<androidx.coordinatorlayout.widget.CoordinatorLayout/<androidx.coordinatorlayout.widget.CoordinatorLayout android:fitsSystemWindows="true"/' android/app/src/main/res/layout/activity_main.xml
+          fi
 
       - name: Apply CLUTCHZONE app icon
         run: |

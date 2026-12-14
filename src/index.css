@@ -17,12 +17,15 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     font-family: var(--font-sans);
     font-weight: 500;
     letter-spacing: 0.005em;
     background-color: #0B0C0E;
     color: #F5F7FA;
+    overflow-x: hidden;
+    max-width: 100%;
   }
 
   .font-display {

@@ -12,6 +12,7 @@ import {
 } from '../services/authService';
 import { AexvoraLogo } from '../components/common/Logo';
 import { PWAInstallButton } from '../components/common/PWAInstallButton';
+import { isNativeAndroidApp } from '../utils/platform';
 
 type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
 
@@ -20,6 +21,7 @@ export const AuthPage: React.FC = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const isApk = isNativeAndroidApp();
 
   const oobCode = searchParams.get('oobCode');
   const urlMode = searchParams.get('mode');
@@ -155,7 +157,7 @@ export const AuthPage: React.FC = () => {
           </p>
         </div>
 
-        {(mode === 'login' || mode === 'signup') && (
+        {!isApk && (mode === 'login' || mode === 'signup') && (
           <>
             <button
               type="button"
@@ -174,6 +176,23 @@ export const AuthPage: React.FC = () => {
               </span>
             </div>
           </>
+        )}
+
+        {isApk && mode === 'login' && (
+          <div className="bg-[#0B0C0E] border border-white/8 rounded-lg px-3.5 py-2.5 text-xs text-[#8E95A5] leading-relaxed">
+            Sign in with your email and password. If you previously joined with Google on web, tap{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setErrorText('');
+                setMode('forgot');
+              }}
+              className="text-[#A3FF12] font-semibold hover:underline cursor-pointer"
+            >
+              Forgot password?
+            </button>{' '}
+            once to set an app password.
+          </div>
         )}
 
         {errorText && (

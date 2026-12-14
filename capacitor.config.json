@@ -9,5 +9,12 @@
   "android": {
     "allowMixedContent": false,
     "backgroundColor": "#0B0C0E"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "backgroundColor": "#0B0C0E",
+      "style": "DARK"
+    }
   }
 }

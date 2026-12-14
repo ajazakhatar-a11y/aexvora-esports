@@ -95,7 +95,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   })();
 
   return (
-    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex">
+    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex overflow-x-hidden">
       {/* Desktop Sidebar (260px) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:fixed lg:inset-y-0 bg-[#13151A] border-r border-white/8 z-30">
         <div className="px-5 py-5 border-b border-white/8">
@@ -219,7 +219,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-[260px] flex flex-col min-w-0">
         {/* Compact Top Bar (<= 56px on mobile to respect 15% sticky cap) */}
-        <header className="sticky top-0 z-20 h-14 bg-[#0B0C0E]/90 backdrop-blur-md border-b border-white/8 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 min-h-14 pt-[env(safe-area-inset-top)] bg-[#0B0C0E]/90 backdrop-blur-md border-b border-white/8 px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="lg:hidden">
               <NavLink to="/">

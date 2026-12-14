@@ -71,10 +71,10 @@ export const LandingPage: React.FC = () => {
   const showcaseTournaments = tournaments.slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col">
+    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col overflow-x-hidden">
       {/* 3-Zone Top Bar */}
       <header className="sticky top-0 z-30 h-16 bg-[#0B0C0E]/92 backdrop-blur-md border-b border-white/8">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-8">
           <Link to="/" className="shrink-0 focus:outline-none">
             <ClutchZoneLogo size="sm" />
           </Link>
@@ -109,8 +109,10 @@ export const LandingPage: React.FC = () => {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <PWAInstallButton variant="header" />
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="hidden sm:block">
+              <PWAInstallButton variant="header" />
+            </div>
             <Link
               to="/auth"
               className="inline-flex items-center px-4 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-xs font-bold hover:bg-[#B8FF47] transition-colors whitespace-nowrap shrink-0"
@@ -130,7 +132,7 @@ export const LandingPage: React.FC = () => {
                 <p className="text-xs font-mono tracking-widest text-[#A3FF12]">
                   FREE FIRE COMMUNITY ESPORTS ARENA
                 </p>
-                <h1 className="font-display text-[clamp(2.25rem,4vw,3.5rem)] font-extrabold text-[#F5F7FA] leading-[1.08] tracking-tight text-balance">
+                <h1 className="font-display text-[clamp(1.75rem,4vw,3.5rem)] font-extrabold text-[#F5F7FA] leading-[1.1] tracking-tight text-balance break-words">
                   Compete in verified Free Fire tournaments on web and mobile
                 </h1>
                 <p className="text-sm sm:text-base text-[#8E95A5] leading-relaxed max-w-xl">
