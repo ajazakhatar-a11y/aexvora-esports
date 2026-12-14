@@ -64,8 +64,10 @@ function sanitizeUsername(raw: string): string {
 }
 
 export async function uploadAvatarFile(uid: string, file: File): Promise<string> {
-  const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
-  if (!allowedTypes.includes(file.type)) {
+  const isImage =
+    file.type.startsWith('image/') ||
+    /\.(png|jpe?g|webp)$/i.test(file.name || '');
+  if (!isImage) {
     throw new Error('Avatar must be PNG, JPEG, or WebP.');
   }
   if (file.size > 2 * 1024 * 1024) {
@@ -74,11 +76,16 @@ export async function uploadAvatarFile(uid: string, file: File): Promise<string>
   const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
   const storageRef = ref(storage, `avatars/${uid}/profile_${Date.now()}.${ext}`);
   try {
-    await uploadBytes(storageRef, file, { contentType: file.type });
+    await Promise.race([
+      uploadBytes(storageRef, file, { contentType: file.type || 'image/jpeg' }),
+      new Promise<never>((_, reject) =>
+        window.setTimeout(() => reject(new Error('Storage upload timed out')), 5000)
+      ),
+    ]);
     return await getDownloadURL(storageRef);
   } catch (err) {
     console.warn('Avatar upload error:', err);
-    throw new Error('Could not upload avatar image to storage. Please check storage permissions or try another image.');
+    throw new Error('Could not upload avatar image right now. You can save your profile without changing the avatar.');
   }
 }
 

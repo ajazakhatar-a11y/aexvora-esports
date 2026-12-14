@@ -203,8 +203,10 @@ export async function uploadResultScreenshot(
   uid: string,
   file: File
 ): Promise<string> {
-  const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
-  if (!allowed.includes(file.type)) {
+  const isImage =
+    file.type.startsWith('image/') ||
+    /\.(png|jpe?g|webp)$/i.test(file.name || '');
+  if (!isImage) {
     throw new Error('Screenshot must be PNG, JPEG, or WebP.');
   }
   if (file.size > 4 * 1024 * 1024) {
@@ -213,11 +215,16 @@ export async function uploadResultScreenshot(
   const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
   const storageRef = ref(storage, `screenshots/${matchId}/${uid}/result_${Date.now()}.${ext}`);
   try {
-    await uploadBytes(storageRef, file, { contentType: file.type });
+    await Promise.race([
+      uploadBytes(storageRef, file, { contentType: file.type || 'image/jpeg' }),
+      new Promise<never>((_, reject) =>
+        window.setTimeout(() => reject(new Error('Storage upload timed out')), 5000)
+      ),
+    ]);
     return await getDownloadURL(storageRef);
   } catch (err) {
     console.warn('Screenshot upload error:', err);
-    throw new Error('Could not upload screenshot to storage. Please check storage permissions or submit without screenshot.');
+    throw new Error('Could not upload screenshot right now. Please submit your score without the screenshot.');
   }
 }
 

@@ -1,0 +1,13 @@
+{
+  "appId": "com.clutchzone.app",
+  "appName": "CLUTCHZONE",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0B0C0E"
+  }
+}
