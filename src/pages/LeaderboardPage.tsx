@@ -8,6 +8,8 @@ import {
 } from '../services/leaderboardService';
 import { listTournaments } from '../services/tournamentService';
 import { LeaderboardEntry, LeaderboardScope, Tournament } from '../types';
+import { getErrorMessage } from '../utils/format';
+import { DEFAULT_AVATAR_URL, resolveAssetUrl } from '../assets/media';
 import { EmptyState, SkeletonRows } from '../components/common/UIPrimitives';
 
 export const LeaderboardPage: React.FC = () => {
@@ -22,13 +24,22 @@ export const LeaderboardPage: React.FC = () => {
   const [recalculating, setRecalculating] = useState(false);
 
   useEffect(() => {
-    listTournaments(40).then((list) => {
-      setTournaments(list);
-      if (list.length > 0) setSelectedTournamentId(list[0].id);
-    });
+    listTournaments(40)
+      .then((list) => {
+        setTournaments(list);
+        if (list.length > 0) setSelectedTournamentId(list[0].id);
+      })
+      .catch((err) => {
+        showToast(getErrorMessage(err, 'Failed to load tournaments.'), 'error');
+      });
   }, []);
 
   const loadBoard = async () => {
+    if (scope === 'tournament' && !selectedTournamentId) {
+      setEntries([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const data = await listLeaderboard(
@@ -36,6 +47,8 @@ export const LeaderboardPage: React.FC = () => {
         scope === 'tournament' ? selectedTournamentId : undefined
       );
       setEntries(data);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to load leaderboard.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -52,7 +65,7 @@ export const LeaderboardPage: React.FC = () => {
       showToast(`Leaderboard recalculated (${updated} entries synced).`, 'success');
       await loadBoard();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Recalculation failed.', 'error');
+      showToast(getErrorMessage(err, 'Recalculation failed.'), 'error');
     } finally {
       setRecalculating(false);
     }
@@ -160,10 +173,7 @@ export const LeaderboardPage: React.FC = () => {
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={
-                          row.avatarUrl ||
-                          '/src/assets/images/avatar_pro_player_1_1797130824749.jpg'
-                        }
+                        src={resolveAssetUrl(row.avatarUrl, DEFAULT_AVATAR_URL)}
                         alt={row.subjectName}
                         referrerPolicy="no-referrer"
                         className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0"

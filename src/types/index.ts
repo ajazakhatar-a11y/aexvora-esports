@@ -4,6 +4,7 @@ export type UserRole = 'player' | 'admin' | 'super_admin';
 export type AccountStatus = 'active' | 'suspended';
 export type TeamFormat = 'solo' | 'duo' | 'squad';
 export type TournamentStatus =
+  | 'unpublished'
   | 'upcoming'
   | 'registration_open'
   | 'full'
@@ -15,6 +16,7 @@ export type MatchStatus = 'scheduled' | 'live' | 'completed' | 'cancelled';
 export type ResultStatus = 'pending' | 'under_review' | 'verified' | 'published' | 'disputed';
 export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 export type LeaderboardScope = 'overall' | 'tournament' | 'weekly' | 'monthly';
+export type RegistrationApprovalStatus = 'pending' | 'approved' | 'rejected';
 
 // Validation constants synchronized directly with firebase-blueprint.json & firestore.rules
 export const VALIDATION_LIMITS = {
@@ -104,7 +106,11 @@ export interface Tournament {
   gameMode: string;
   teamFormat: TeamFormat;
   map: string;
-  entryType: 'free';
+  entryType: 'free' | 'virtual_points';
+  entryCostPoints?: number;
+  minTeamSize?: number;
+  maxTeamSize?: number;
+  requireApproval?: boolean;
   maxSlots: number;
   registeredCount: number;
   registrationStart: string;
@@ -114,6 +120,9 @@ export interface Tournament {
   rules: string[];
   scoringConfig: ScoringConfig;
   rewardPoolPoints?: number;
+  prizeInfo?: string;
+  rewardBadges?: string[];
+  rewardAchievements?: string[];
   status: TournamentStatus;
   featured: boolean;
   isDemo: boolean;
@@ -131,9 +140,15 @@ export interface Registration {
   leaderId: string;
   teamId?: string | null;
   participantName: string;
+  freeFireIgn?: string;
+  freeFireUid?: string;
   memberIds: string[];
   slotNumber: number;
   status: 'confirmed' | 'cancelled';
+  approvalStatus?: RegistrationApprovalStatus;
+  rejectionReason?: string;
+  entryCostPaid?: number;
+  reviewedBy?: string;
   createdAt: Timestamp;
 }
 
@@ -257,7 +272,8 @@ export interface AppNotification {
     | 'cancellation'
     | 'schedule_change'
     | 'team_invite'
-    | 'announcement';
+    | 'announcement'
+    | 'wallet_topup';
   title: string;
   message: string;
   link?: string;
@@ -270,18 +286,88 @@ export interface VirtualWallet {
   availablePoints: number;
   earnedPoints: number;
   spentPoints: number;
+  lastTransactionId?: string;
   updatedAt: Timestamp;
 }
 
 export interface WalletTransaction {
   id: string;
   userId: string;
-  type: 'reward' | 'tournament_activity' | 'admin_adjustment';
+  type:
+    | 'reward'
+    | 'tournament_activity'
+    | 'tournament_entry'
+    | 'admin_adjustment'
+    | 'deposit'
+    | 'withdrawal';
   amount: number;
   balanceAfter: number;
   description: string;
   referenceId?: string;
+  tournamentId?: string;
+  flagged?: boolean;
+  flagReason?: string;
+  reviewStatus?: 'clear' | 'flagged' | 'reviewed';
+  reviewedBy?: string;
+  reviewedAt?: Timestamp;
   createdBy: string;
+  createdAt: Timestamp;
+}
+
+export interface PaymentSettings {
+  id: string;
+  qrImageUrl: string;
+  upiId?: string;
+  merchantName: string;
+  note?: string;
+  enabled: boolean;
+  updatedBy: string;
+  updatedAt: Timestamp;
+}
+
+export type TopupRequestStatus = 'pending' | 'approved' | 'rejected';
+
+export interface WalletTopupRequest {
+  id: string;
+  userId: string;
+  username: string;
+  amount: number;
+  utrNumber: string;
+  screenshotUrl?: string;
+  note?: string;
+  status: TopupRequestStatus;
+  rejectionReason?: string;
+  reviewedBy?: string;
+  reviewedAt?: Timestamp;
+  createdAt: Timestamp;
+}
+
+export interface WalletWithdrawalRequest {
+  id: string;
+  userId: string;
+  username: string;
+  amount: number;
+  upiId: string;
+  accountName?: string;
+  status: TopupRequestStatus;
+  payoutUtr?: string;
+  rejectionReason?: string;
+  reviewedBy?: string;
+  reviewedAt?: Timestamp;
+  createdAt: Timestamp;
+}
+
+export interface TournamentWinner {
+  id: string;
+  tournamentId: string;
+  tournamentName: string;
+  placement: number;
+  winnerUid: string;
+  participantName: string;
+  awardedPoints: number;
+  awardedBadge?: string;
+  awardedAchievement?: string;
+  publishedBy: string;
   createdAt: Timestamp;
 }
 

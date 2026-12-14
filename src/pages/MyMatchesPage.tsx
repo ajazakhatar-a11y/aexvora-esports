@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
   getPrivateRoomCredentials,
-  listMatches,
+  listMatchesForTournament,
   listMySubmittedResults,
   submitMatchResult,
 } from '../services/matchService';
@@ -21,6 +21,7 @@ import {
   Registration,
   Tournament,
 } from '../types';
+import { getErrorMessage } from '../utils/format';
 import { EmptyState, SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
 
 export const MyMatchesPage: React.FC = () => {
@@ -57,25 +58,31 @@ export const MyMatchesPage: React.FC = () => {
     }
     setLoading(true);
     try {
-      const [regs, allMatches, results] = await Promise.all([
+      const [regs, results] = await Promise.all([
         listUserRegistrations(firebaseUser.uid),
-        listMatches(80),
         listMySubmittedResults(firebaseUser.uid),
       ]);
-      setRegistrations(regs);
+      const activeRegs = regs.filter((r) => r.status !== 'cancelled');
+      setRegistrations(activeRegs);
       setMyResults(results);
 
-      const regTrnIds = new Set(regs.map((r) => r.tournamentId));
-      const myMatches = allMatches.filter((m) => regTrnIds.has(m.tournamentId));
+      const regTrnIds = Array.from(new Set(activeRegs.map((r) => r.tournamentId)));
+      const [matchGroups, trnDocs] = await Promise.all([
+        Promise.all(regTrnIds.map((tid) => listMatchesForTournament(tid))),
+        Promise.all(regTrnIds.map((tid) => getTournamentById(tid))),
+      ]);
+
+      const matchMap = new Map<string, Match>();
+      matchGroups.flat().forEach((m) => {
+        matchMap.set(m.id, m);
+      });
+      const myMatches = Array.from(matchMap.values());
       setMatches(myMatches);
 
       const tMap: Record<string, Tournament> = {};
-      await Promise.all(
-        Array.from(regTrnIds).map(async (tid) => {
-          const t = await getTournamentById(tid);
-          if (t) tMap[tid] = t;
-        })
-      );
+      trnDocs.forEach((t, idx) => {
+        if (t) tMap[regTrnIds[idx]] = t;
+      });
       setTournamentsMap(tMap);
 
       // Fetch private room credentials ONLY for matches where roomPublished === true
@@ -88,6 +95,8 @@ export const MyMatchesPage: React.FC = () => {
           })
       );
       setRoomCredsMap(creds);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to load your matches.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -125,9 +134,16 @@ export const MyMatchesPage: React.FC = () => {
 
   const handleSubmitResult = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!submitTarget || !isVerified) return;
+    if (!submitTarget) return;
+    if (!isVerified) {
+      showToast('Please verify your email address before submitting match results.', 'error');
+      return;
+    }
     const trn = tournamentsMap[submitTarget.match.tournamentId];
-    if (!trn) return;
+    if (!trn) {
+      showToast('Tournament details are still loading. Please try again.', 'error');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -148,7 +164,7 @@ export const MyMatchesPage: React.FC = () => {
       setScreenshotFile(null);
       await loadMyMatches();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to submit result.', 'error');
+      showToast(getErrorMessage(err, 'Failed to submit result.'), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -157,6 +173,10 @@ export const MyMatchesPage: React.FC = () => {
   const handleFileDispute = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!disputeTarget) return;
+    if (!isVerified) {
+      showToast('Please verify your email address before filing a dispute.', 'error');
+      return;
+    }
     setFilingDispute(true);
     try {
       await submitResultDispute({
@@ -173,7 +193,7 @@ export const MyMatchesPage: React.FC = () => {
       setDisputeReason('');
       setDisputeNote('');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to file dispute.', 'error');
+      showToast(getErrorMessage(err, 'Failed to file dispute.'), 'error');
     } finally {
       setFilingDispute(false);
     }
@@ -183,10 +203,10 @@ export const MyMatchesPage: React.FC = () => {
     <div className="space-y-8">
       <div>
         <h2 className="font-display text-3xl font-bold text-[#F5F7FA]">
-          My Matches & Room Credentials
+          My Matches
         </h2>
         <p className="text-xs text-[#8E95A5] mt-1">
-          Room IDs and passwords are restricted strictly to verified registered participants
+          Private Room IDs &amp; passwords for your registered lobbies
         </p>
       </div>
 
@@ -194,22 +214,50 @@ export const MyMatchesPage: React.FC = () => {
         <SkeletonRows rows={4} />
       ) : registrations.length === 0 ? (
         <EmptyState
-          title="No Registered Tournaments"
-          description="Join an open tournament to unlock match schedules and private lobby credentials."
+          title="No Joined Tournaments"
+          description="Join an open tournament from Home to view match schedules and room credentials."
           action={
             <Link
-              to="/tournaments"
+              to="/"
               className="inline-flex px-5 py-2.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm"
             >
-              Browse Tournaments
+              View Tournaments
             </Link>
           }
         />
       ) : matches.length === 0 ? (
-        <EmptyState
-          title="Matches Pending Schedule"
-          description="You are registered! Administrators have not published the match lobby schedule for your tournament yet."
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {registrations.map((reg) => (
+            <div
+              key={reg.id}
+              className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-[#F5F7FA]">
+                    {reg.tournamentName}
+                  </h3>
+                  <p className="text-xs font-mono text-[#8E95A5] mt-0.5">
+                    Slot #{reg.slotNumber} · {reg.teamFormat.toUpperCase()}
+                    {reg.freeFireUid ? ` · UID: ${reg.freeFireUid}` : ''}
+                    {reg.freeFireIgn ? ` · ${reg.freeFireIgn}` : ''}
+                  </p>
+                </div>
+                <StatusLabel status={reg.approvalStatus || reg.status} />
+              </div>
+              <div className="bg-[#0B0C0E] border border-white/8 rounded-lg p-3 flex items-center gap-2 text-xs text-[#8E95A5]">
+                <Lock className="w-4 h-4 text-[#A3FF12] shrink-0" />
+                <span>Room ID &amp; Password will appear here once published by host.</span>
+              </div>
+              <Link
+                to={`/tournaments/${reg.tournamentId}`}
+                className="inline-flex text-xs font-semibold text-[#A3FF12] hover:underline"
+              >
+                Open Tournament Lobby →
+              </Link>
+            </div>
+          ))}
+        </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {matches.map((match) => {
@@ -291,7 +339,7 @@ export const MyMatchesPage: React.FC = () => {
                     <div className="flex items-center gap-2 text-xs text-[#8E95A5]">
                       <Lock className="w-4 h-4 shrink-0" />
                       <span>
-                        Credentials remain sealed until published by an AEXVORA administrator.
+                        Credentials remain sealed until published by a CLUTCHZONE administrator.
                       </span>
                     </div>
                   )}
@@ -323,7 +371,12 @@ export const MyMatchesPage: React.FC = () => {
                     reg && (
                       <button
                         type="button"
-                        onClick={() => setSubmitTarget({ match, reg })}
+                        onClick={() => {
+                          setKills(0);
+                          setPlacement(1);
+                          setScreenshotFile(null);
+                          setSubmitTarget({ match, reg });
+                        }}
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-xs hover:bg-[#B8FF47] cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5" />
@@ -356,8 +409,11 @@ export const MyMatchesPage: React.FC = () => {
                   min={1}
                   max={200}
                   required
-                  value={placement}
-                  onChange={(e) => setPlacement(Number(e.target.value))}
+                  value={placement || ''}
+                  onChange={(e) => {
+                    const parsed = Number(e.target.value);
+                    setPlacement(Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 1);
+                  }}
                   className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-sm font-mono text-[#F5F7FA]"
                 />
               </div>
@@ -369,7 +425,10 @@ export const MyMatchesPage: React.FC = () => {
                   max={100}
                   required
                   value={kills}
-                  onChange={(e) => setKills(Number(e.target.value))}
+                  onChange={(e) => {
+                    const parsed = Number(e.target.value);
+                    setKills(Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0);
+                  }}
                   className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-sm font-mono text-[#F5F7FA]"
                 />
               </div>

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShieldAlert, Trophy } from 'lucide-react';
+import { resolveAssetUrl } from '../../assets/media';
 import { formatTimestamp } from '../../utils/format';
 
 export const ImageWithFallback: React.FC<{
@@ -8,9 +9,14 @@ export const ImageWithFallback: React.FC<{
   className?: string;
   fallbackTitle?: string;
 }> = ({ src, alt, className = '', fallbackTitle }) => {
+  const resolvedSrc = resolveAssetUrl(src);
   const [failed, setFailed] = useState(false);
 
-  if (!src || failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
+
+  if (!resolvedSrc || failed) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#1A1D24] to-[#0B0C0E] border border-white/10 text-[#8E95A5] ${className}`}
@@ -29,7 +35,7 @@ export const ImageWithFallback: React.FC<{
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"
@@ -58,7 +64,7 @@ export const SkeletonCards: React.FC<{ count?: number }> = ({ count = 3 }) => (
         key={idx}
         className="bg-[#13151A] border border-white/8 rounded-xl overflow-hidden animate-pulse"
       >
-        <div className="aspect-video bg-[#1A1D24]" />
+        <div className="h-28 sm:h-32 bg-[#1A1D24]" />
         <div className="p-5 space-y-3">
           <div className="h-5 w-2/3 bg-[#1A1D24] rounded" />
           <div className="h-4 w-1/2 bg-[#1A1D24] rounded" />
@@ -84,14 +90,22 @@ export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
   const normalized = status.toLowerCase();
   let color = 'text-[#8E95A5]';
   if (
-    ['registration_open', 'active', 'verified', 'published', 'resolved', 'confirmed'].includes(
-      normalized
-    )
+    [
+      'registration_open',
+      'active',
+      'verified',
+      'published',
+      'resolved',
+      'confirmed',
+      'approved',
+      'clear',
+      'reviewed',
+    ].includes(normalized)
   ) {
     color = 'text-[#A3FF12]';
-  } else if (['live', 'in_progress', 'under_review'].includes(normalized)) {
+  } else if (['live', 'in_progress', 'under_review', 'pending', 'unpublished'].includes(normalized)) {
     color = 'text-amber-400';
-  } else if (['cancelled', 'suspended', 'disputed', 'rejected', 'full'].includes(normalized)) {
+  } else if (['cancelled', 'suspended', 'disputed', 'rejected', 'full', 'flagged'].includes(normalized)) {
     color = 'text-rose-400';
   }
 
@@ -158,13 +172,12 @@ export const VerificationBanner: React.FC<{
 };
 
 export const DisclaimerFooter: React.FC = () => (
-  <footer className="border-t border-white/8 mt-12 pt-6 pb-20 lg:pb-8 text-xs text-[#8E95A5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <p className="max-w-2xl leading-relaxed">
-      AEXVORA ESPORTS is an independent community tournament platform. It is not affiliated with,
-      endorsed by, or officially connected to Garena or Free Fire.
+  <footer className="border-t border-white/8 mt-10 pt-5 pb-28 lg:pb-8 text-xs text-[#8E95A5] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <p>
+      CLUTCHZONE · Independent Free Fire community tournament platform.
     </p>
     <p className="font-mono text-[11px] text-[#8E95A5] shrink-0">
-      Free Entry · Non-Cash Virtual Points · {formatTimestamp(new Date())}
+      {formatTimestamp(new Date())}
     </p>
   </footer>
 );

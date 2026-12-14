@@ -9,7 +9,7 @@ import {
   submitSupportReport,
 } from '../services/supportService';
 import { ResultDispute, SupportReport } from '../types';
-import { formatDateTime } from '../utils/format';
+import { formatDateTime, getErrorMessage } from '../utils/format';
 import { EmptyState, SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
 
 export const SupportPage: React.FC = () => {
@@ -38,6 +38,8 @@ export const SupportPage: React.FC = () => {
       ]);
       setReports(reps);
       setDisputes(dsps);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to load support tickets.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -84,7 +86,7 @@ export const SupportPage: React.FC = () => {
       showToast('Support ticket submitted.', 'success');
       await loadSupport();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to submit ticket.', 'error');
+      showToast(getErrorMessage(err, 'Failed to submit ticket.'), 'error');
     } finally {
       setSubmitting(false);
     }

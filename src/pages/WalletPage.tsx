@@ -1,142 +1,942 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Coins, ShieldCheck } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Check,
+  Clock,
+  Copy,
+  Landmark,
+  PlusCircle,
+  QrCode,
+  RefreshCw,
+  ShieldCheck,
+  Trophy,
+  Upload,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { listWalletTransactions } from '../services/walletService';
-import { WalletTransaction } from '../types';
-import { formatDateTime } from '../utils/format';
-import { EmptyState, SkeletonRows } from '../components/common/UIPrimitives';
+import { useToast } from '../context/ToastContext';
+import {
+  buildDefaultPhonePeConfig,
+  getPhonePeConfig,
+  isSafeImageUrl,
+  listUserTopupRequests,
+  listUserWithdrawalRequests,
+  listWalletTransactions,
+  submitWalletTopupRequest,
+  submitWithdrawalRequest,
+  subscribePhonePeConfig,
+  subscribeUserTopupRequests,
+  subscribeUserWalletTransactions,
+  subscribeUserWithdrawalRequests,
+} from '../services/walletService';
+import {
+  PaymentSettings,
+  WalletTopupRequest,
+  WalletTransaction,
+  WalletWithdrawalRequest,
+} from '../types';
+import { formatDateTime, formatRupees, getErrorMessage } from '../utils/format';
+import { SkeletonRows } from '../components/common/UIPrimitives';
+
+type WalletTab = 'ledger' | 'withdrawals';
+type ActiveSheet = 'none' | 'add' | 'withdraw';
+
+const PRESET_AMOUNTS = [20, 50, 100, 200, 500];
 
 export const WalletPage: React.FC = () => {
-  const { firebaseUser, wallet } = useAuth();
-  const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { firebaseUser, profile, wallet, isVerified, isSuperAdmin, refreshSession } = useAuth();
+  const { showToast } = useToast();
 
-  useEffect(() => {
+  const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
+  const [topupRequests, setTopupRequests] = useState<WalletTopupRequest[]>([]);
+  const [withdrawals, setWithdrawals] = useState<WalletWithdrawalRequest[]>([]);
+  const [phonePeConfig, setPhonePeConfig] = useState<PaymentSettings>(() =>
+    buildDefaultPhonePeConfig()
+  );
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<WalletTab>('ledger');
+  const [activeSheet, setActiveSheet] = useState<ActiveSheet>('none');
+
+  // Add Money form
+  const [addAmount, setAddAmount] = useState<number>(100);
+  const [utrNumber, setUtrNumber] = useState('');
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [submittingTopup, setSubmittingTopup] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
+
+  // Withdraw form
+  const [withdrawAmount, setWithdrawAmount] = useState<number>(100);
+  const [withdrawUpi, setWithdrawUpi] = useState('');
+  const [withdrawName, setWithdrawName] = useState('');
+  const [submittingWithdraw, setSubmittingWithdraw] = useState(false);
+
+  const loadWalletData = async (silent = false) => {
     if (!firebaseUser) {
       setLoading(false);
       return;
     }
+    if (!silent) {
+      setLoading(true);
+    }
+    try {
+      const [txList, reqList, wdrList, cfg] = await Promise.all([
+        listWalletTransactions(firebaseUser.uid),
+        listUserTopupRequests(firebaseUser.uid),
+        listUserWithdrawalRequests(firebaseUser.uid),
+        getPhonePeConfig(),
+      ]);
+      setTransactions(txList);
+      setTopupRequests(reqList);
+      setWithdrawals(wdrList);
+      setPhonePeConfig(cfg);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to load wallet activity.'), 'error');
+    } finally {
+      if (!silent) {
+        setLoading(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const uid = firebaseUser?.uid;
+    if (!uid) {
+      setTransactions([]);
+      setTopupRequests([]);
+      setWithdrawals([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
-    listWalletTransactions(firebaseUser.uid)
-      .then(setTransactions)
-      .finally(() => setLoading(false));
+    let initialLoaded = 0;
+    const markReady = () => {
+      initialLoaded += 1;
+      if (initialLoaded >= 2) {
+        setLoading(false);
+      }
+    };
+
+    const unsubCfg = subscribePhonePeConfig((cfg) => {
+      setPhonePeConfig(cfg);
+    });
+    const unsubTx = subscribeUserWalletTransactions(
+      uid,
+      (items) => {
+        setTransactions(items);
+        markReady();
+      },
+      () => {
+        markReady();
+      }
+    );
+    const unsubTopups = subscribeUserTopupRequests(
+      uid,
+      (items) => {
+        setTopupRequests(items);
+        markReady();
+      },
+      () => {
+        markReady();
+      }
+    );
+    const unsubWithdrawals = subscribeUserWithdrawalRequests(uid, (items) => {
+      setWithdrawals(items);
+    });
+
+    return () => {
+      unsubCfg();
+      unsubTx();
+      unsubTopups();
+      unsubWithdrawals();
+    };
   }, [firebaseUser?.uid]);
 
-  if (!firebaseUser) {
-    return (
-      <EmptyState
-        title="Sign In to View Your Virtual Wallet"
-        description="Track your non-cash tournament reward points and complete transaction audit ledger."
-        action={
-          <Link
-            to="/auth"
-            className="inline-flex px-5 py-2.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm"
-          >
-            Sign In
-          </Link>
-        }
-      />
+  const breakdown = useMemo(() => {
+    let deposit = 0;
+    let winnings = 0;
+    let bonus = 0;
+    for (const tx of transactions) {
+      if (tx.amount <= 0) continue;
+      if (tx.type === 'deposit') deposit += tx.amount;
+      else if (tx.type === 'reward' || tx.type === 'tournament_activity') winnings += tx.amount;
+      else if (tx.type === 'admin_adjustment') bonus += tx.amount;
+    }
+    return { deposit, winnings, bonus };
+  }, [transactions]);
+
+  if (!firebaseUser) return null;
+
+  const availableBalance = wallet?.availablePoints ?? 0;
+  const pendingWithdrawTotal = withdrawals
+    .filter((w) => w.status === 'pending')
+    .reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+  const withdrawableBalance = Math.max(0, availableBalance - pendingWithdrawTotal);
+  const scannerAvailable = Boolean(
+    phonePeConfig && phonePeConfig.enabled && isSafeImageUrl(phonePeConfig.qrImageUrl)
+  );
+  const unapprovedTopups = topupRequests.filter((r) => r.status !== 'approved');
+  const ledgerTotalCount = transactions.length + unapprovedTopups.length;
+
+  const openWithdrawSheet = () => {
+    setWithdrawAmount(
+      withdrawableBalance >= 10 ? Math.min(100, withdrawableBalance) : 10
     );
-  }
+    setActiveSheet('withdraw');
+  };
+
+  const handleCopyUpi = async () => {
+    if (!phonePeConfig?.upiId) return;
+    try {
+      await navigator.clipboard.writeText(phonePeConfig.upiId);
+      setCopiedUpi(true);
+      showToast('UPI ID copied.', 'success');
+      setTimeout(() => setCopiedUpi(false), 2000);
+    } catch {
+      showToast('Could not copy UPI ID.', 'error');
+    }
+  };
+
+  const handleSubmitTopup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isVerified) {
+      showToast('Verify your email address first.', 'error');
+      return;
+    }
+    if (addAmount < 1 || addAmount > 50000) {
+      showToast('Amount must be between ₹1 and ₹50,000.', 'error');
+      return;
+    }
+    setSubmittingTopup(true);
+    try {
+      await submitWalletTopupRequest({
+        userId: firebaseUser.uid,
+        username: profile?.username || 'player',
+        amount: addAmount,
+        utrNumber,
+        screenshotFile: proofFile,
+      });
+      setUtrNumber('');
+      setProofFile(null);
+      setActiveSheet('none');
+      setActiveTab('ledger');
+      showToast('Payment submitted! Wallet credits once verified.', 'success');
+      void loadWalletData(true);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to submit payment.'), 'error');
+    } finally {
+      setSubmittingTopup(false);
+    }
+  };
+
+  const handleSubmitWithdraw = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isVerified) {
+      showToast('Verify your email address first.', 'error');
+      return;
+    }
+    if (withdrawAmount < 10 || withdrawAmount > 50000) {
+      showToast('Withdrawal amount must be between ₹10 and ₹50,000.', 'error');
+      return;
+    }
+    if (withdrawAmount > withdrawableBalance) {
+      showToast(
+        pendingWithdrawTotal > 0
+          ? `Maximum withdrawable right now is ${formatRupees(withdrawableBalance)} (${formatRupees(pendingWithdrawTotal)} pending).`
+          : 'Insufficient wallet balance for this withdrawal.',
+        'error'
+      );
+      return;
+    }
+    const cleanUpi = withdrawUpi.trim();
+    if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9.-]{2,}$/.test(cleanUpi)) {
+      showToast('Enter a valid UPI ID without spaces (e.g. yourname@ybl).', 'error');
+      return;
+    }
+    setSubmittingWithdraw(true);
+    try {
+      await submitWithdrawalRequest({
+        userId: firebaseUser.uid,
+        username: profile?.username || 'player',
+        amount: withdrawAmount,
+        upiId: cleanUpi,
+        accountName: withdrawName,
+        availableBalance,
+      });
+      setWithdrawUpi('');
+      setWithdrawName('');
+      setActiveSheet('none');
+      setActiveTab('withdrawals');
+      showToast('Withdrawal request submitted! Payout will be processed to your UPI.', 'success');
+      void loadWalletData(true);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to request withdrawal.'), 'error');
+    } finally {
+      setSubmittingWithdraw(false);
+    }
+  };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="font-display text-3xl font-bold text-[#F5F7FA]">
-          Virtual Points Wallet
-        </h2>
-        <p className="text-xs text-[#8E95A5] mt-1">
-          Non-cash community achievement and tournament reward ledger
-        </p>
-      </div>
+    <div className="max-w-2xl mx-auto space-y-5 pb-4">
+      {/* Main Hero Wallet Card */}
+      <section className="bg-[#13151A] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold tracking-wider uppercase text-[#8E95A5]">
+              Total Wallet Balance
+            </p>
+            <p className="font-mono text-4xl font-extrabold text-[#F5F7FA] tracking-tight tabular-nums mt-1">
+              {formatRupees(availableBalance)}
+            </p>
+            {pendingWithdrawTotal > 0 && (
+              <p className="text-[11px] font-mono text-amber-300 mt-1">
+                {formatRupees(pendingWithdrawTotal)} pending payout · {formatRupees(withdrawableBalance)} withdrawable
+              </p>
+            )}
+          </div>
 
-      {/* Policy Notice */}
-      <div className="bg-[#13151A] border border-white/8 rounded-xl p-4 flex items-start gap-3 text-xs text-[#8E95A5]">
-        <ShieldCheck className="w-5 h-5 text-[#A3FF12] shrink-0 mt-0.5" />
-        <p className="leading-relaxed">
-          All AEXVORA ESPORTS tournaments are 100% free to enter. Virtual Points have zero cash
-          value, cannot be purchased or withdrawn, and cannot be exchanged for real-world currency.
-          Every adjustment is permanently logged below.
-        </p>
-      </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#A3FF12]/10 border border-[#A3FF12]/25 text-[10px] font-bold tracking-wider uppercase text-[#A3FF12]">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Atomic Ledger
+            </span>
+            <button
+              type="button"
+              disabled={refreshing}
+              onClick={async () => {
+                setRefreshing(true);
+                try {
+                  await Promise.all([refreshSession(), loadWalletData(true)]);
+                } catch (err) {
+                  showToast(getErrorMessage(err, 'Failed to sync wallet.'), 'error');
+                } finally {
+                  setRefreshing(false);
+                }
+              }}
+              aria-label="Sync wallet"
+              className="p-2 rounded-full bg-[#0B0C0E] border border-white/10 text-[#8E95A5] hover:text-[#A3FF12] cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#A3FF12]' : ''}`} />
+            </button>
+          </div>
+        </div>
 
-      {/* Wallet Balances */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#13151A] border border-white/10 rounded-xl p-5 space-y-1">
-          <p className="text-xs text-[#8E95A5] flex items-center gap-1.5">
-            <Coins className="w-4 h-4 text-[#A3FF12]" />
-            Available Points
-          </p>
-          <p className="font-mono text-3xl font-bold text-[#A3FF12] tabular-nums">
-            {wallet?.availablePoints ?? 0} VP
-          </p>
+        {/* Deposit | Winnings | Bonus Breakdown */}
+        <div className="grid grid-cols-3 gap-3 pt-1">
+          <div>
+            <p className="text-[10px] font-bold tracking-wider uppercase text-[#8E95A5]">
+              Deposit
+            </p>
+            <p className="font-mono text-sm font-bold text-[#F5F7FA] tabular-nums mt-0.5">
+              {formatRupees(breakdown.deposit)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold tracking-wider uppercase text-[#8E95A5]">
+              Winnings
+            </p>
+            <p className="font-mono text-sm font-bold text-amber-300 tabular-nums mt-0.5">
+              {formatRupees(breakdown.winnings)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold tracking-wider uppercase text-[#8E95A5]">
+              Bonus
+            </p>
+            <p className="font-mono text-sm font-bold text-[#F5F7FA] tabular-nums mt-0.5">
+              {formatRupees(breakdown.bonus)}
+            </p>
+          </div>
         </div>
-        <div className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-1">
-          <p className="text-xs text-[#8E95A5]">Lifetime Earned</p>
-          <p className="font-mono text-3xl font-bold text-[#F5F7FA] tabular-nums">
-            {wallet?.earnedPoints ?? 0} VP
-          </p>
-        </div>
-        <div className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-1">
-          <p className="text-xs text-[#8E95A5]">Tournament Activity / Adjustments</p>
-          <p className="font-mono text-3xl font-bold text-[#F5F7FA] tabular-nums">
-            {wallet?.spentPoints ?? 0} VP
-          </p>
-        </div>
-      </div>
 
-      {/* Transaction History */}
-      <section className="space-y-3">
-        <h3 className="font-display text-xl font-bold text-[#F5F7FA]">
-          Transaction Audit History
-        </h3>
-        {loading ? (
-          <SkeletonRows rows={4} />
-        ) : transactions.length === 0 ? (
-          <EmptyState
-            title="No Transactions Yet"
-            description="Virtual points awarded from tournaments or admin distributions will appear in this audit log."
-          />
-        ) : (
-          <div className="bg-[#13151A] border border-white/8 rounded-xl overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="text-[#8E95A5] border-b border-white/8">
-                <tr>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4">Type</th>
-                  <th className="py-3 px-4">Description</th>
-                  <th className="py-3 px-4 text-right">Amount</th>
-                  <th className="py-3 px-4 text-right">Balance After</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/6">
-                {transactions.map((tx) => (
-                  <tr key={tx.id}>
-                    <td className="py-3 px-4 font-mono text-[#8E95A5] whitespace-nowrap">
-                      {formatDateTime(tx.createdAt)}
-                    </td>
-                    <td className="py-3 px-4 capitalize text-[#F5F7FA]">
-                      {tx.type.replace(/_/g, ' ')}
-                    </td>
-                    <td className="py-3 px-4 text-[#8E95A5]">{tx.description}</td>
-                    <td
-                      className={`py-3 px-4 text-right font-mono font-bold tabular-nums ${
-                        tx.amount >= 0 ? 'text-[#A3FF12]' : 'text-rose-400'
-                      }`}
-                    >
-                      {tx.amount >= 0 ? `+${tx.amount}` : tx.amount} VP
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-[#F5F7FA] tabular-nums">
-                      {tx.balanceAfter} VP
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {/* Dual Action Buttons: ADD MONEY & WITHDRAW */}
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => setActiveSheet('add')}
+            className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-[#A3FF12] text-[#0B0C0E] font-extrabold text-xs sm:text-sm tracking-wide uppercase hover:bg-[#B8FF47] transition-colors cursor-pointer"
+          >
+            <PlusCircle className="w-4 h-4" />
+            Add Money
+          </button>
+          <button
+            type="button"
+            onClick={openWithdrawSheet}
+            className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-[#0B0C0E]/60 border border-amber-400/50 text-amber-300 font-extrabold text-xs sm:text-sm tracking-wide uppercase hover:bg-amber-400/10 transition-colors cursor-pointer"
+          >
+            <Landmark className="w-4 h-4" />
+            Withdraw
+          </button>
+        </div>
+
+        {isSuperAdmin && (
+          <div className="pt-1 flex justify-end">
+            <Link
+              to="/super-admin"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#A3FF12] hover:underline"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              Manage Owner PhonePe Scanner →
+            </Link>
           </div>
         )}
       </section>
+
+      {/* Underlined Two-Tab Bar: Ledger | Withdrawals */}
+      <div className="grid grid-cols-2 border-b border-white/10">
+        <button
+          type="button"
+          onClick={() => setActiveTab('ledger')}
+          className={`pb-3 text-xs sm:text-sm font-bold transition-colors border-b-2 cursor-pointer ${
+            activeTab === 'ledger'
+              ? 'border-[#A3FF12] text-[#A3FF12]'
+              : 'border-transparent text-[#8E95A5] hover:text-[#F5F7FA]'
+          }`}
+        >
+          Ledger ({ledgerTotalCount})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('withdrawals')}
+          className={`pb-3 text-xs sm:text-sm font-bold transition-colors border-b-2 cursor-pointer ${
+            activeTab === 'withdrawals'
+              ? 'border-[#A3FF12] text-[#A3FF12]'
+              : 'border-transparent text-[#8E95A5] hover:text-[#F5F7FA]'
+          }`}
+        >
+          Withdrawals ({withdrawals.length})
+        </button>
+      </div>
+
+      {/* Tab Content */}
+      {loading ? (
+        <SkeletonRows rows={3} />
+      ) : activeTab === 'ledger' ? (
+        ledgerTotalCount === 0 ? (
+          <div className="py-12 px-4 text-center space-y-3">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#13151A] border border-white/10 flex items-center justify-center">
+              <Trophy className="w-7 h-7 text-[#8E95A5]" />
+            </div>
+            <h3 className="font-display text-lg font-bold text-[#F5F7FA]">
+              No Transactions Yet
+            </h3>
+            <p className="text-xs text-[#8E95A5] max-w-xs mx-auto leading-relaxed">
+              Add funds via PhonePe UPI or join a tournament to see your wallet ledger.
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveSheet('add')}
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#13151A] border border-white/15 text-xs font-bold text-[#F5F7FA] hover:border-[#A3FF12]/50 cursor-pointer"
+            >
+              Add Money
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {unapprovedTopups.map((req) => (
+              <div
+                key={req.id}
+                className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#0B0C0E] border border-white/8 flex items-center justify-center shrink-0">
+                    <Clock
+                      className={`w-4 h-4 ${
+                        req.status === 'pending' ? 'text-amber-400' : 'text-rose-400'
+                      }`}
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#F5F7FA]">
+                      Deposit Request
+                    </p>
+                    <p className="text-xs text-[#8E95A5] truncate">
+                      {req.status === 'pending'
+                        ? 'Awaiting PhonePe verification'
+                        : req.rejectionReason || 'Payment rejected'}
+                    </p>
+                    <p className="text-[11px] font-mono text-[#8E95A5] truncate mt-0.5">
+                      {formatDateTime(req.createdAt)} · Ref: {req.utrNumber}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <p
+                    className={`font-mono text-sm font-extrabold tabular-nums ${
+                      req.status === 'pending' ? 'text-amber-300' : 'text-rose-400'
+                    }`}
+                  >
+                    {formatRupees(req.amount)}
+                  </p>
+                  <p
+                    className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
+                      req.status === 'pending' ? 'text-amber-400' : 'text-rose-400'
+                    }`}
+                  >
+                    {req.status}
+                  </p>
+                </div>
+              </div>
+            ))}
+
+            {transactions.map((tx) => {
+              const isCredit = tx.amount >= 0;
+              const title =
+                tx.type === 'deposit'
+                  ? 'DEPOSIT'
+                  : tx.type === 'withdrawal'
+                    ? 'WITHDRAWAL'
+                    : tx.type === 'tournament_entry'
+                      ? 'MATCH ENTRY'
+                      : tx.type === 'reward'
+                        ? 'WINNINGS'
+                        : tx.type.replace(/_/g, ' ').toUpperCase();
+              return (
+                <div
+                  key={tx.id}
+                  className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#0B0C0E] border border-white/8 flex items-center justify-center shrink-0">
+                      {isCredit ? (
+                        <ArrowDownLeft className="w-4 h-4 text-[#A3FF12]" />
+                      ) : (
+                        <ArrowUpRight className="w-4 h-4 text-rose-400" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#F5F7FA]">
+                        {title}
+                      </p>
+                      <p className="text-xs text-[#8E95A5] truncate">{tx.description}</p>
+                      <p className="text-[11px] font-mono text-[#8E95A5] truncate mt-0.5">
+                        {formatDateTime(tx.createdAt)}
+                        {tx.referenceId ? ` · Ref: ${tx.referenceId}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <p
+                      className={`font-mono text-sm font-extrabold tabular-nums ${
+                        isCredit ? 'text-[#A3FF12]' : 'text-rose-400'
+                      }`}
+                    >
+                      {isCredit ? `+${formatRupees(tx.amount)}` : formatRupees(tx.amount)}
+                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3FF12]/80 mt-0.5">
+                      COMPLETED
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : withdrawals.length === 0 ? (
+        <div className="py-12 px-4 text-center space-y-3">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#13151A] border border-white/10 flex items-center justify-center">
+            <Landmark className="w-7 h-7 text-[#8E95A5]" />
+          </div>
+          <h3 className="font-display text-lg font-bold text-[#F5F7FA]">
+            No Withdrawals Yet
+          </h3>
+          <p className="text-xs text-[#8E95A5] max-w-xs mx-auto leading-relaxed">
+            Withdraw your available Rupee balance directly to your PhonePe or UPI ID.
+          </p>
+          <button
+            type="button"
+            onClick={openWithdrawSheet}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#13151A] border border-amber-400/40 text-xs font-bold text-amber-300 hover:bg-amber-400/10 cursor-pointer"
+          >
+            Withdraw ₹
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {withdrawals.map((req) => (
+            <div
+              key={req.id}
+              className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-[#0B0C0E] border border-white/8 flex items-center justify-center shrink-0">
+                  <Landmark
+                    className={`w-4 h-4 ${
+                      req.status === 'approved'
+                        ? 'text-[#A3FF12]'
+                        : req.status === 'pending'
+                          ? 'text-amber-400'
+                          : 'text-rose-400'
+                    }`}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#F5F7FA]">
+                    UPI WITHDRAWAL
+                  </p>
+                  <p className="text-xs font-mono text-[#8E95A5] truncate">{req.upiId}</p>
+                  <p className="text-[11px] font-mono text-[#8E95A5] truncate mt-0.5">
+                    {formatDateTime(req.createdAt)}
+                    {req.payoutUtr ? ` · UTR: ${req.payoutUtr}` : ''}
+                  </p>
+                  {req.rejectionReason && (
+                    <p className="text-[11px] text-rose-400 mt-0.5">{req.rejectionReason}</p>
+                  )}
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="font-mono text-sm font-extrabold text-[#F5F7FA] tabular-nums">
+                  {formatRupees(req.amount)}
+                </p>
+                <p
+                  className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
+                    req.status === 'approved'
+                      ? 'text-[#A3FF12]'
+                      : req.status === 'pending'
+                        ? 'text-amber-400'
+                        : 'text-rose-400'
+                  }`}
+                >
+                  {req.status === 'approved' ? 'PAID' : req.status}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* BOTTOM SHEET / MODAL: ADD MONEY TO WALLET (PHONEPE QR) */}
+      {activeSheet === 'add' && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setActiveSheet('none')}
+        >
+          <div
+            className="w-full max-w-md bg-[#13151A] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1 rounded-full bg-white/20 mx-auto sm:hidden" />
+
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-extrabold tracking-wide uppercase text-[#A3FF12]">
+                  Add Money to Wallet
+                </h3>
+                <p className="text-xs text-[#8E95A5] mt-0.5">
+                  Limits: ₹1 – ₹50,000 per transaction.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSheet('none')}
+                aria-label="Close"
+                className="p-1.5 rounded-lg bg-[#0B0C0E] text-[#8E95A5] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {!scannerAvailable ? (
+              <div className="bg-[#0B0C0E] border border-white/8 rounded-xl p-6 text-center space-y-2">
+                <QrCode className="w-8 h-8 text-[#8E95A5] mx-auto" />
+                <p className="text-sm font-bold text-[#F5F7FA]">
+                  PhonePe Scanner Unavailable
+                </p>
+                <p className="text-xs text-[#8E95A5]">
+                  The owner has not enabled the PhonePe QR scanner yet.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmitTopup} className="space-y-4">
+                {/* Preset Chips */}
+                <div className="grid grid-cols-5 gap-2">
+                  {PRESET_AMOUNTS.map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setAddAmount(amt)}
+                      className={`py-2 rounded-lg font-mono text-xs font-bold border transition-colors cursor-pointer ${
+                        addAmount === amt
+                          ? 'bg-amber-400/20 border-amber-400 text-amber-300'
+                          : 'bg-[#0B0C0E] border-white/10 text-[#F5F7FA] hover:border-white/25'
+                      }`}
+                    >
+                      ₹{amt}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Custom Amount */}
+                <div>
+                  <label className="block text-[11px] text-[#8E95A5] mb-1">
+                    Custom Amount (₹)
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    max={50000}
+                    value={addAmount || ''}
+                    onChange={(e) => {
+                      if (e.target.value === '') {
+                        setAddAmount(0);
+                        return;
+                      }
+                      const parsed = Number(e.target.value);
+                      setAddAmount(Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0);
+                    }}
+                    className="w-full bg-[#0B0C0E] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-[#F5F7FA]"
+                  />
+                </div>
+
+                {/* Owner PhonePe QR Scanner */}
+                <div className="bg-[#0B0C0E] border border-white/10 rounded-xl p-4 flex flex-col items-center text-center space-y-3">
+                  <div className="bg-black border border-white/15 rounded-2xl overflow-hidden max-w-[240px] w-full p-1 flex items-center justify-center shadow-[0_12px_30px_rgba(0,0,0,0.6)]">
+                    <img
+                      src={phonePeConfig!.qrImageUrl}
+                      alt="PhonePe QR Scanner"
+                      className="w-full h-auto object-contain rounded-xl"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-[#F5F7FA]">
+                      {phonePeConfig!.merchantName}
+                    </p>
+                    {phonePeConfig!.note && (
+                      <p className="text-[11px] text-[#8E95A5] mt-0.5">
+                        {phonePeConfig!.note}
+                      </p>
+                    )}
+                    <p className="text-[11px] text-[#A3FF12]/90 mt-1 font-medium">
+                      Pay &amp; submit UTR below — balance updates live once verified.
+                    </p>
+                  </div>
+                  {phonePeConfig!.upiId && (
+                    <div className="w-full bg-[#13151A] border border-white/10 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs text-[#F5F7FA] truncate">
+                        {phonePeConfig!.upiId}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyUpi}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A3FF12] shrink-0 cursor-pointer"
+                      >
+                        {copiedUpi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedUpi ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {!isVerified && (
+                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200">
+                    Please verify your email address (check banner above) before submitting an Add Money request.
+                  </div>
+                )}
+
+                {/* UTR + Optional Proof */}
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] text-[#8E95A5] mb-1">
+                      PhonePe UTR / Reference ID
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      minLength={6}
+                      maxLength={64}
+                      value={utrNumber}
+                      onChange={(e) => setUtrNumber(e.target.value)}
+                      placeholder="Enter 12-digit UTR after paying"
+                      className="w-full bg-[#0B0C0E] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase"
+                    />
+                  </div>
+
+                  <label className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#0B0C0E] border border-white/10 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 cursor-pointer">
+                    <Upload className="w-4 h-4 text-[#A3FF12]" />
+                    <span className="truncate">
+                      {proofFile ? proofFile.name : 'Upload Screenshot (Optional)'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        setProofFile(e.target.files?.[0] || null);
+                        e.target.value = '';
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submittingTopup || !isVerified}
+                  className="w-full py-3.5 px-4 rounded-full bg-[#A3FF12] text-[#0B0C0E] font-extrabold text-xs sm:text-sm uppercase tracking-wide hover:bg-[#B8FF47] disabled:opacity-50 cursor-pointer"
+                >
+                  {submittingTopup
+                    ? 'Submitting...'
+                    : `Proceed & Submit ${formatRupees(addAmount || 0)}`}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* BOTTOM SHEET / MODAL: WITHDRAW TO UPI */}
+      {activeSheet === 'withdraw' && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setActiveSheet('none')}
+        >
+          <div
+            className="w-full max-w-md bg-[#13151A] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1 rounded-full bg-white/20 mx-auto sm:hidden" />
+
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-extrabold tracking-wide uppercase text-amber-300">
+                  Withdraw to UPI
+                </h3>
+                <p className="text-xs text-[#8E95A5] mt-0.5">
+                  Withdrawable:{' '}
+                  <strong className="font-mono text-[#F5F7FA]">
+                    {formatRupees(withdrawableBalance)}
+                  </strong>{' '}
+                  · Min ₹10
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSheet('none')}
+                aria-label="Close"
+                className="p-1.5 rounded-lg bg-[#0B0C0E] text-[#8E95A5] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {!isVerified && (
+              <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200">
+                Please verify your email address (check banner above) before requesting a withdrawal.
+              </div>
+            )}
+
+            {withdrawableBalance < 10 && (
+              <div className="rounded-xl bg-[#0B0C0E] border border-white/10 p-3 text-xs text-[#8E95A5]">
+                {pendingWithdrawTotal > 0
+                  ? `You have ${formatRupees(pendingWithdrawTotal)} awaiting payout. At least ₹10 remaining balance is required for a new withdrawal.`
+                  : `Minimum ₹10 wallet balance is required to withdraw (current balance: ${formatRupees(availableBalance)}).`}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitWithdraw} className="space-y-3.5">
+              {withdrawableBalance >= 10 && (
+                <div className="grid grid-cols-4 gap-2">
+                  {[10, 50, 100].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      disabled={amt > withdrawableBalance}
+                      onClick={() => setWithdrawAmount(amt)}
+                      className={`py-2 rounded-lg font-mono text-xs font-bold border transition-colors disabled:opacity-35 cursor-pointer ${
+                        withdrawAmount === amt
+                          ? 'bg-amber-400/20 border-amber-400 text-amber-300'
+                          : 'bg-[#0B0C0E] border-white/10 text-[#F5F7FA] hover:border-white/25'
+                      }`}
+                    >
+                      ₹{amt}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setWithdrawAmount(Math.min(50000, withdrawableBalance))}
+                    className={`py-2 rounded-lg font-mono text-xs font-bold border transition-colors cursor-pointer ${
+                      withdrawAmount === Math.min(50000, withdrawableBalance)
+                        ? 'bg-amber-400/20 border-amber-400 text-amber-300'
+                        : 'bg-[#0B0C0E] border-white/10 text-[#A3FF12] hover:border-white/25'
+                    }`}
+                  >
+                    MAX
+                  </button>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[11px] text-[#8E95A5] mb-1">Amount (₹)</label>
+                <input
+                  type="number"
+                  required
+                  min={10}
+                  max={Math.min(50000, Math.max(10, withdrawableBalance))}
+                  value={withdrawAmount || ''}
+                  onChange={(e) => {
+                    if (e.target.value === '') {
+                      setWithdrawAmount(0);
+                      return;
+                    }
+                    const parsed = Number(e.target.value);
+                    setWithdrawAmount(
+                      Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0
+                    );
+                  }}
+                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-[#F5F7FA]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[#8E95A5] mb-1">
+                  Your PhonePe / UPI ID
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={100}
+                  value={withdrawUpi}
+                  onChange={(e) => setWithdrawUpi(e.target.value)}
+                  placeholder="yournumber@ybl"
+                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[#8E95A5] mb-1">
+                  Account Holder Name (Optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={withdrawName}
+                  onChange={(e) => setWithdrawName(e.target.value)}
+                  placeholder="Name on PhonePe / bank"
+                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submittingWithdraw || withdrawableBalance < 10 || !isVerified}
+                className="w-full py-3.5 px-4 rounded-full bg-amber-400 text-[#0B0C0E] font-extrabold text-xs sm:text-sm uppercase tracking-wide hover:bg-amber-300 disabled:opacity-50 cursor-pointer"
+              >
+                {withdrawableBalance < 10
+                  ? 'Minimum ₹10 Required'
+                  : submittingWithdraw
+                    ? 'Submitting...'
+                    : `Request ${formatRupees(withdrawAmount || 0)} Withdraw`}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

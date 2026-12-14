@@ -11,6 +11,7 @@ import {
   sendForgotPasswordEmail,
 } from '../services/authService';
 import { AexvoraLogo } from '../components/common/Logo';
+import { PWAInstallButton } from '../components/common/PWAInstallButton';
 
 type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
 
@@ -47,8 +48,15 @@ export const AuthPage: React.FC = () => {
     if (msg.includes('auth/operation-not-allowed')) {
       return 'Email/Password sign-in is not yet enabled in Firebase Console (Authentication → Sign-in method). Please use Google Sign-In or enable Email/Password in Firebase Console.';
     }
-    if (msg.includes('auth/invalid-credential') || msg.includes('auth/wrong-password')) {
+    if (
+      msg.includes('auth/invalid-credential') ||
+      msg.includes('auth/wrong-password') ||
+      msg.includes('auth/user-not-found')
+    ) {
       return 'Invalid email or password.';
+    }
+    if (msg.includes('auth/invalid-email')) {
+      return 'Please enter a valid email address.';
     }
     if (msg.includes('auth/email-already-in-use')) {
       return 'An account with this email already exists.';
@@ -56,8 +64,23 @@ export const AuthPage: React.FC = () => {
     if (msg.includes('auth/weak-password')) {
       return 'Password must be at least 6 characters.';
     }
+    if (msg.includes('auth/too-many-requests')) {
+      return 'Too many attempts. Please wait a moment before trying again.';
+    }
+    if (msg.includes('auth/network-request-failed')) {
+      return 'Network connection error. Please check your internet and try again.';
+    }
+    if (msg.includes('auth/unauthorized-domain')) {
+      return 'This domain is not authorized yet in Firebase Console (Authentication → Settings → Authorized domains).';
+    }
+    if (msg.includes('auth/popup-blocked')) {
+      return 'Sign-in popup was blocked by your browser. Please allow popups or sign in with email.';
+    }
     if (msg.includes('auth/popup-closed-by-user')) {
       return 'Sign-in popup was closed before completion.';
+    }
+    if (msg.includes('auth/expired-action-code') || msg.includes('auth/invalid-action-code')) {
+      return 'This password reset link has expired or is invalid. Please request a new one.';
     }
     return msg;
   };
@@ -67,7 +90,7 @@ export const AuthPage: React.FC = () => {
     setBusy(true);
     try {
       await loginWithGoogle();
-      showToast('Welcome to AEXVORA ESPORTS.', 'success');
+      showToast('Welcome to CLUTCHZONE.', 'success');
       navigate('/');
     } catch (err) {
       setErrorText(formatAuthError(err));
@@ -117,7 +140,7 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto py-6 sm:py-10">
+    <div className="w-full max-w-md mx-auto py-4 sm:py-8">
       <div className="bg-[#13151A] border border-white/10 rounded-xl p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
           <AexvoraLogo size="md" showTagline />
@@ -227,7 +250,7 @@ export const AuthPage: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="player@aexvora.gg"
+                  placeholder="player@clutchzone.gg"
                   className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg pl-10 pr-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
                 />
               </div>
@@ -332,6 +355,10 @@ export const AuthPage: React.FC = () => {
               Back to sign in
             </button>
           )}
+        </div>
+
+        <div className="pt-2 border-t border-white/8">
+          <PWAInstallButton variant="inline" />
         </div>
       </div>
     </div>

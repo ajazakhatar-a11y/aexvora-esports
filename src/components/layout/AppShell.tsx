@@ -4,22 +4,22 @@ import {
   Bell,
   Coins,
   Crown,
-  HelpCircle,
   Home,
   LogIn,
   LogOut,
-  Settings,
   Shield,
   Swords,
   Trophy,
   User,
-  Users,
-  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { logoutUser, resendVerificationEmail } from '../../services/authService';
+import { formatRupees, getErrorMessage } from '../../utils/format';
+import { DEFAULT_AVATAR_URL, resolveAssetUrl } from '../../assets/media';
 import { AexvoraLogo } from '../common/Logo';
+import { NotificationPermissionPrompt } from '../common/NotificationPermissionPrompt';
+import { PWAInstallButton } from '../common/PWAInstallButton';
 import { DisclaimerFooter, VerificationBanner } from '../common/UIPrimitives';
 
 interface NavItem {
@@ -30,33 +30,36 @@ interface NavItem {
 
 const PLAYER_NAV: NavItem[] = [
   { to: '/', label: 'Home', icon: Home },
-  { to: '/tournaments', label: 'Tournaments', icon: Trophy },
   { to: '/matches', label: 'My Matches', icon: Swords },
-  { to: '/teams', label: 'Teams', icon: Users },
-  { to: '/leaderboard', label: 'Leaderboard', icon: BarChart3 },
-  { to: '/wallet', label: 'Virtual Points', icon: Coins },
-  { to: '/notifications', label: 'Notifications', icon: Bell },
-  { to: '/support', label: 'Support', icon: HelpCircle },
+  { to: '/wallet', label: 'Wallet', icon: Coins },
   { to: '/profile', label: 'Profile', icon: User },
-  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const MOBILE_BOTTOM_NAV: NavItem[] = [
   { to: '/', label: 'Home', icon: Home },
-  { to: '/tournaments', label: 'Tournaments', icon: Trophy },
-  { to: '/matches', label: 'My Matches', icon: Swords },
-  { to: '/leaderboard', label: 'Leaderboard', icon: BarChart3 },
+  { to: '/matches', label: 'Matches', icon: Swords },
+  { to: '/wallet', label: 'Wallet', icon: Coins },
   { to: '/profile', label: 'Profile', icon: User },
+];
+
+const PUBLIC_NAV: NavItem[] = [
+  { to: '/', label: 'Home', icon: Home },
+  { to: '/tournaments', label: 'Tournaments', icon: Swords },
+  { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
+  { to: '/auth', label: 'Sign In', icon: LogIn },
 ];
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
     firebaseUser,
     profile,
+    wallet,
     isAdmin,
     isSuperAdmin,
     isVerified,
     unreadCount,
+    connectionError,
+    retryingConnection,
     refreshSession,
   } = useAuth();
   const { showToast } = useToast();
@@ -66,7 +69,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const handleLogout = async () => {
     try {
       await logoutUser();
-      showToast('Signed out of AEXVORA ESPORTS.', 'info');
+      showToast('Signed out of CLUTCHZONE.', 'info');
       navigate('/');
     } catch {
       showToast('Failed to sign out.', 'error');
@@ -75,13 +78,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   const pageTitle = (() => {
     const path = location.pathname;
-    if (path === '/') return 'Command Dashboard';
+    if (path === '/') return 'Tournaments';
     if (path.startsWith('/tournaments/')) return 'Tournament Details';
     if (path.startsWith('/tournaments')) return 'Tournaments';
-    if (path.startsWith('/matches')) return 'My Matches & Rooms';
-    if (path.startsWith('/teams')) return 'Team Management';
-    if (path.startsWith('/leaderboard')) return 'Leaderboard';
-    if (path.startsWith('/wallet')) return 'Virtual Points Wallet';
+    if (path.startsWith('/matches')) return 'My Matches';
+    if (path.startsWith('/teams')) return 'Teams';
+    if (path.startsWith('/wallet')) return 'Wallet';
     if (path.startsWith('/notifications')) return 'Notifications';
     if (path.startsWith('/support')) return 'Support Center';
     if (path.startsWith('/profile')) return 'Player Profile';
@@ -89,7 +91,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (path.startsWith('/admin')) return 'Admin Control Center';
     if (path.startsWith('/super-admin')) return 'Super Admin Panel';
     if (path.startsWith('/auth')) return 'Account Access';
-    return 'AEXVORA ESPORTS';
+    return 'CLUTCHZONE';
   })();
 
   return (
@@ -103,7 +105,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Primary Sidebar">
-          {PLAYER_NAV.map((item) => {
+          {(firebaseUser ? PLAYER_NAV : PUBLIC_NAV).map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -178,7 +180,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 className="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity"
               >
                 <img
-                  src={profile.avatarUrl || '/src/assets/images/avatar_pro_player_1_1797130824749.jpg'}
+                  src={resolveAssetUrl(profile.avatarUrl, DEFAULT_AVATAR_URL)}
                   alt={profile.username}
                   referrerPolicy="no-referrer"
                   className="w-9 h-9 rounded-lg object-cover border border-white/10 shrink-0"
@@ -230,6 +232,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <PWAInstallButton variant="header" />
+            {firebaseUser && (
+              <NavLink
+                to="/wallet"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#13151A] border border-white/10 text-xs font-mono font-bold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors tabular-nums"
+              >
+                <Coins className="w-3.5 h-3.5 text-[#A3FF12]" />
+                {formatRupees(wallet?.availablePoints ?? 0)}
+              </NavLink>
+            )}
             {firebaseUser && (
               <NavLink
                 to="/notifications"
@@ -244,6 +256,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 )}
               </NavLink>
             )}
+            {isSuperAdmin && (
+              <NavLink
+                to="/super-admin"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#A3FF12]/15 border border-[#A3FF12]/40 text-[#A3FF12] hover:bg-[#A3FF12]/25 transition-colors whitespace-nowrap"
+              >
+                <Crown className="w-3.5 h-3.5" />
+                Owner
+              </NavLink>
+            )}
             {isAdmin && (
               <NavLink
                 to="/admin"
@@ -253,14 +274,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 Admin
               </NavLink>
             )}
-            {firebaseUser ? (
-              <NavLink
-                to="/tournaments"
-                className="px-3.5 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-xs font-bold hover:bg-[#B8FF47] transition-colors whitespace-nowrap shrink-0"
-              >
-                Browse Events
-              </NavLink>
-            ) : (
+            {!firebaseUser && (
               <NavLink
                 to="/auth"
                 className="px-3.5 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-xs font-bold hover:bg-[#B8FF47] transition-colors whitespace-nowrap shrink-0"
@@ -272,15 +286,48 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </header>
 
         <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+          {firebaseUser && !profile && (connectionError || retryingConnection) && (
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <p className="text-amber-200">
+                {retryingConnection
+                  ? 'Reconnecting to game server...'
+                  : connectionError}
+              </p>
+              {!retryingConnection && (
+                <button
+                  type="button"
+                  onClick={() => void refreshSession()}
+                  className="px-3.5 py-1.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold shrink-0 cursor-pointer self-start sm:self-auto"
+                >
+                  Retry Connection
+                </button>
+              )}
+            </div>
+          )}
+
           {firebaseUser && !isVerified && (
             <VerificationBanner
               onResend={async () => {
-                await resendVerificationEmail();
-                showToast('Verification email sent. Check your inbox.', 'success');
+                try {
+                  await resendVerificationEmail();
+                  showToast('Verification email sent. Check your inbox.', 'success');
+                } catch (err) {
+                  showToast(
+                    getErrorMessage(err, 'Failed to send verification email.'),
+                    'error'
+                  );
+                }
               }}
               onRefresh={async () => {
-                await refreshSession();
-                showToast('Session refreshed.', 'info');
+                try {
+                  await refreshSession();
+                  showToast('Session refreshed.', 'info');
+                } catch (err) {
+                  showToast(
+                    getErrorMessage(err, 'Failed to refresh verification status.'),
+                    'error'
+                  );
+                }
               }}
             />
           )}
@@ -291,30 +338,36 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </main>
       </div>
 
-      {/* Mobile Bottom Tab Navigation (5 tabs, 60px height) */}
-      <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-[60px] bg-[#13151A]/95 backdrop-blur-md border-t border-white/10 grid grid-cols-5 items-center"
-        aria-label="Mobile Bottom Navigation"
-      >
-        {MOBILE_BOTTOM_NAV.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                `flex flex-col items-center justify-center min-h-[44px] text-[10px] font-medium transition-colors ${
-                  isActive ? 'text-[#A3FF12]' : 'text-[#8E95A5]'
-                }`
-              }
-            >
-              <Icon className="w-5 h-5 mb-0.5" />
-              <span className="truncate max-w-full px-1">{item.label}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+      {/* Mobile Floating Glass Bottom Navigation (4 tabs: Home, Matches, Wallet, Profile) */}
+      <div className="lg:hidden fixed bottom-3 left-4 right-4 z-30 flex justify-center pointer-events-none">
+        <nav
+          className="pointer-events-auto w-full max-w-md h-[60px] px-2 rounded-2xl bg-[#13151A]/70 backdrop-blur-2xl border border-white/15 ring-1 ring-inset ring-white/8 shadow-[0_14px_40px_rgba(0,0,0,0.65)] grid grid-cols-4 items-center gap-1"
+          aria-label="Mobile Bottom Navigation"
+        >
+          {(firebaseUser ? MOBILE_BOTTOM_NAV : PUBLIC_NAV).map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center h-[46px] rounded-xl text-[11px] font-medium transition-all duration-200 ${
+                    isActive
+                      ? 'bg-white/10 text-[#A3FF12] shadow-inner'
+                      : 'text-[#8E95A5] hover:text-[#F5F7FA]'
+                  }`
+                }
+              >
+                <Icon className="w-[18px] h-[18px] mb-0.5" />
+                <span className="truncate max-w-full px-1 leading-none">{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+      </div>
+
+      {firebaseUser && <NotificationPermissionPrompt />}
     </div>
   );
 };

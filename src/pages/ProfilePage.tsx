@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Award, Crown, Edit3, Save, Shield, ShieldCheck, Upload } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Award, Crown, Edit3, HelpCircle, LogOut, Save, Settings, Shield, ShieldCheck, Trophy, Upload, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { updatePlayerProfile, uploadAvatarFile } from '../services/authService';
+import { logoutUser, updatePlayerProfile, uploadAvatarFile } from '../services/authService';
 import { listMySubmittedResults } from '../services/matchService';
-import { listUserRegistrations } from '../services/tournamentService';
-import { MatchResult, Registration } from '../types';
-import { formatTimestamp } from '../utils/format';
+import { listUserRegistrations, listUserWinnerAwards } from '../services/tournamentService';
+import { MatchResult, Registration, TournamentWinner } from '../types';
+import { formatRupees, formatTimestamp, getErrorMessage } from '../utils/format';
+import { DEFAULT_AVATAR_URL, resolveAssetUrl } from '../assets/media';
 import { EmptyState, SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
 
 export const ProfilePage: React.FC = () => {
   const { firebaseUser, profile, privateAccount, isVerified, isAdmin, isSuperAdmin, refreshSession } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -24,6 +26,7 @@ export const ProfilePage: React.FC = () => {
 
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [results, setResults] = useState<MatchResult[]>([]);
+  const [winnerAwards, setWinnerAwards] = useState<TournamentWinner[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
 
   useEffect(() => {
@@ -36,7 +39,7 @@ export const ProfilePage: React.FC = () => {
   }, [profile]);
 
   useEffect(() => {
-    if (!firebaseUser) {
+    if (!firebaseUser?.uid) {
       setLoadingHistory(false);
       return;
     }
@@ -45,11 +48,18 @@ export const ProfilePage: React.FC = () => {
     Promise.all([
       listUserRegistrations(firebaseUser.uid),
       listMySubmittedResults(firebaseUser.uid),
+      listUserWinnerAwards(firebaseUser.uid),
     ])
-      .then(([regs, res]) => {
+      .then(([regs, res, wins]) => {
         if (!active) return;
         setRegistrations(regs);
         setResults(res);
+        setWinnerAwards(wins);
+      })
+      .catch((err) => {
+        if (active) {
+          showToast(getErrorMessage(err, 'Failed to load profile history.'), 'error');
+        }
       })
       .finally(() => {
         if (active) setLoadingHistory(false);
@@ -57,7 +67,7 @@ export const ProfilePage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [firebaseUser]);
+  }, [firebaseUser?.uid]);
 
   if (!firebaseUser || !profile) {
     return (
@@ -100,7 +110,7 @@ export const ProfilePage: React.FC = () => {
       setAvatarFile(null);
       showToast('Player profile updated.', 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to update profile.', 'error');
+      showToast(getErrorMessage(err, 'Failed to update profile.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -112,7 +122,7 @@ export const ProfilePage: React.FC = () => {
       <section className="bg-[#13151A] border border-white/8 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
           <img
-            src={profile.avatarUrl || '/src/assets/images/avatar_pro_player_1_1797130824749.jpg'}
+            src={resolveAssetUrl(profile.avatarUrl, DEFAULT_AVATAR_URL)}
             alt={profile.username}
             referrerPolicy="no-referrer"
             className="w-20 h-20 rounded-xl object-cover border border-white/12 shrink-0"
@@ -177,9 +187,50 @@ export const ProfilePage: React.FC = () => {
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1A1D24] border border-white/10 text-sm font-semibold text-[#F5F7FA] hover:bg-[#252932] transition-colors cursor-pointer"
           >
             <Edit3 className="w-4 h-4 text-[#A3FF12]" />
-            {editing ? 'Cancel Edit' : 'Edit Profile'}
+            {editing ? 'Cancel' : 'Edit'}
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await logoutUser();
+                showToast('Signed out.', 'info');
+                navigate('/');
+              } catch {
+                showToast('Failed to sign out.', 'error');
+              }
+            }}
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#1A1D24] border border-white/10 text-sm font-semibold text-rose-300 hover:bg-[#252932] transition-colors cursor-pointer"
+            aria-label="Sign Out"
+          >
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
+      </section>
+
+      {/* Player Utilities Strip */}
+      <section className="grid grid-cols-3 gap-3">
+        <Link
+          to="/teams"
+          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
+        >
+          <Users className="w-4 h-4 text-[#A3FF12]" />
+          My Teams
+        </Link>
+        <Link
+          to="/support"
+          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
+        >
+          <HelpCircle className="w-4 h-4 text-[#A3FF12]" />
+          Support
+        </Link>
+        <Link
+          to="/settings"
+          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
+        >
+          <Settings className="w-4 h-4 text-[#A3FF12]" />
+          Settings
+        </Link>
       </section>
 
       {/* Edit Form */}
@@ -239,7 +290,7 @@ export const ProfilePage: React.FC = () => {
                 maxLength={40}
                 value={freeFireIgn}
                 onChange={(e) => setFreeFireIgn(e.target.value)}
-                placeholder="e.g. AEX_Vortex"
+                placeholder="e.g. ClutchKing_FF"
                 className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
               />
             </div>
@@ -291,11 +342,11 @@ export const ProfilePage: React.FC = () => {
       {/* Career Statistics Strip */}
       <section className="grid grid-cols-2 sm:grid-cols-5 gap-4">
         {[
-          { label: 'Total Tournaments', value: profile.stats.totalTournaments },
-          { label: 'Total Matches', value: profile.stats.totalMatches },
-          { label: 'Total Kills', value: profile.stats.totalKills },
-          { label: 'Total Wins', value: profile.stats.totalWins },
-          { label: 'Career Points', value: profile.stats.totalPoints },
+          { label: 'Total Tournaments', value: profile.stats?.totalTournaments ?? 0 },
+          { label: 'Total Matches', value: profile.stats?.totalMatches ?? 0 },
+          { label: 'Total Kills', value: profile.stats?.totalKills ?? 0 },
+          { label: 'Total Wins', value: profile.stats?.totalWins ?? 0 },
+          { label: 'Career Points', value: profile.stats?.totalPoints ?? 0 },
         ].map((stat) => (
           <div
             key={stat.label}
@@ -309,11 +360,11 @@ export const ProfilePage: React.FC = () => {
         ))}
       </section>
 
-      {/* Achievements */}
+      {/* Badges & Achievements */}
       <section className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-3">
         <div className="flex items-center gap-2">
           <Award className="w-4 h-4 text-[#A3FF12]" />
-          <h3 className="font-display text-lg font-bold text-[#F5F7FA]">Achievements</h3>
+          <h3 className="font-display text-lg font-bold text-[#F5F7FA]">Badges & Achievements</h3>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-[#F5F7FA]">
           {(profile.achievements?.length ? profile.achievements : ['Founding Competitor']).map(
@@ -325,6 +376,48 @@ export const ProfilePage: React.FC = () => {
             )
           )}
         </div>
+      </section>
+
+      {/* Official Tournament Results & Rewards */}
+      <section className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-display text-lg font-bold text-[#F5F7FA] flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-[#A3FF12]" />
+            Tournament Results & Rewards
+          </h3>
+          <Link to="/wallet" className="text-xs font-semibold text-[#A3FF12] hover:underline">
+            View Wallet Ledger →
+          </Link>
+        </div>
+        {loadingHistory ? (
+          <SkeletonRows rows={2} />
+        ) : winnerAwards.length === 0 ? (
+          <p className="text-xs text-[#8E95A5]">
+            Official tournament placements, Rupee rewards, and awarded badges will appear here when published by admins.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {winnerAwards.map((w) => (
+              <div
+                key={w.id}
+                className="bg-[#0B0C0E] border border-white/8 rounded-lg p-4 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#F5F7FA] truncate">
+                    #{w.placement} Place · {w.tournamentName}
+                  </p>
+                  <p className="text-xs text-[#8E95A5] mt-0.5">
+                    {[w.awardedBadge, w.awardedAchievement].filter(Boolean).join(' · ') ||
+                      'Official Podium Finish'}
+                  </p>
+                </div>
+                <span className="font-mono text-sm font-bold text-[#A3FF12] shrink-0">
+                  +{formatRupees(w.awardedPoints)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Tournament & Match History */}
@@ -352,9 +445,10 @@ export const ProfilePage: React.FC = () => {
                     </p>
                     <p className="text-xs text-[#8E95A5] mt-0.5">
                       {reg.teamFormat.toUpperCase()} · Slot #{reg.slotNumber} · {reg.participantName}
+                      {reg.entryCostPaid ? ` · ${formatRupees(reg.entryCostPaid)}` : ''}
                     </p>
                   </div>
-                  <StatusLabel status={reg.status} />
+                  <StatusLabel status={reg.approvalStatus || reg.status} />
                 </Link>
               ))}
             </div>

@@ -54,6 +54,14 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
     }
 
+    function isValidImageSource(url) {
+      return url is string && url.size() >= 10 && url.size() <= 250000 && (
+        url.matches('^https://.*') ||
+        url.matches('^/assets/aistudio/[a-zA-Z0-9_./\\-]+$') ||
+        url.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')
+      );
+    }
+
     // =========================================================================
     // ENTITY VALIDATION BLUEPRINTS
     // =========================================================================
@@ -96,7 +104,7 @@ service cloud.firestore {
 
     function isValidTournament(data) {
       return data.keys().hasAll(['id', 'name', 'description', 'game', 'gameMode', 'teamFormat', 'map', 'entryType', 'maxSlots', 'registeredCount', 'registrationStart', 'registrationDeadline', 'matchDate', 'matchTime', 'rules', 'scoringConfig', 'status', 'featured', 'isDemo', 'createdBy', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'name', 'description', 'bannerUrl', 'game', 'gameMode', 'teamFormat', 'map', 'entryType', 'maxSlots', 'registeredCount', 'registrationStart', 'registrationDeadline', 'matchDate', 'matchTime', 'rules', 'scoringConfig', 'rewardPoolPoints', 'status', 'featured', 'isDemo', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'description', 'bannerUrl', 'game', 'gameMode', 'teamFormat', 'map', 'entryType', 'entryCostPoints', 'minTeamSize', 'maxTeamSize', 'requireApproval', 'maxSlots', 'registeredCount', 'registrationStart', 'registrationDeadline', 'matchDate', 'matchTime', 'rules', 'scoringConfig', 'rewardPoolPoints', 'prizeInfo', 'rewardBadges', 'rewardAchievements', 'status', 'featured', 'isDemo', 'createdBy', 'createdAt', 'updatedAt'])
         && isValidId(data.id)
         && data.name is string && data.name.size() >= 3 && data.name.size() <= 120
         && data.description is string && data.description.size() <= 2000
@@ -105,7 +113,11 @@ service cloud.firestore {
         && data.gameMode is string && data.gameMode.size() >= 2 && data.gameMode.size() <= 60
         && data.teamFormat in ['solo', 'duo', 'squad']
         && data.map is string && data.map.size() >= 2 && data.map.size() <= 40
-        && data.entryType == 'free'
+        && data.entryType in ['free', 'virtual_points']
+        && (!('entryCostPoints' in data) || (data.entryCostPoints is int && data.entryCostPoints >= 0 && data.entryCostPoints <= 1000000))
+        && (!('minTeamSize' in data) || (data.minTeamSize is int && data.minTeamSize >= 1 && data.minTeamSize <= 4))
+        && (!('maxTeamSize' in data) || (data.maxTeamSize is int && data.maxTeamSize >= 1 && data.maxTeamSize <= 4))
+        && (!('requireApproval' in data) || data.requireApproval is bool)
         && data.maxSlots is int && data.maxSlots >= 2 && data.maxSlots <= 200
         && data.registeredCount is int && data.registeredCount >= 0 && data.registeredCount <= data.maxSlots
         && data.registrationStart is string && data.registrationStart.size() <= 40
@@ -115,7 +127,10 @@ service cloud.firestore {
         && data.rules is list && data.rules.size() <= 30
         && data.scoringConfig is map
         && (!('rewardPoolPoints' in data) || (data.rewardPoolPoints is int && data.rewardPoolPoints >= 0 && data.rewardPoolPoints <= 1000000))
-        && data.status in ['upcoming', 'registration_open', 'full', 'registration_closed', 'live', 'completed', 'cancelled']
+        && (!('prizeInfo' in data) || (data.prizeInfo is string && data.prizeInfo.size() <= 500))
+        && (!('rewardBadges' in data) || (data.rewardBadges is list && data.rewardBadges.size() <= 20))
+        && (!('rewardAchievements' in data) || (data.rewardAchievements is list && data.rewardAchievements.size() <= 20))
+        && data.status in ['unpublished', 'upcoming', 'registration_open', 'full', 'registration_closed', 'live', 'completed', 'cancelled']
         && data.featured is bool
         && data.isDemo is bool
         && isValidId(data.createdBy)
@@ -125,7 +140,7 @@ service cloud.firestore {
 
     function isValidRegistration(data) {
       return data.keys().hasAll(['id', 'tournamentId', 'tournamentName', 'teamFormat', 'userId', 'leaderId', 'participantName', 'memberIds', 'slotNumber', 'status', 'createdAt'])
-        && data.keys().hasOnly(['id', 'tournamentId', 'tournamentName', 'teamFormat', 'userId', 'leaderId', 'teamId', 'participantName', 'memberIds', 'slotNumber', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'tournamentId', 'tournamentName', 'teamFormat', 'userId', 'leaderId', 'teamId', 'participantName', 'freeFireIgn', 'freeFireUid', 'memberIds', 'slotNumber', 'status', 'approvalStatus', 'rejectionReason', 'entryCostPaid', 'reviewedBy', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.tournamentId)
         && data.tournamentName is string && data.tournamentName.size() <= 120
@@ -134,10 +149,16 @@ service cloud.firestore {
         && isValidId(data.leaderId)
         && (!('teamId' in data) || data.teamId == null || isValidId(data.teamId))
         && data.participantName is string && data.participantName.size() >= 2 && data.participantName.size() <= 80
+        && (!('freeFireIgn' in data) || (data.freeFireIgn is string && data.freeFireIgn.size() <= 40))
+        && (!('freeFireUid' in data) || (data.freeFireUid is string && data.freeFireUid.size() <= 24))
         && data.memberIds is list && data.memberIds.size() >= 1 && data.memberIds.size() <= 4
         && data.memberIds[0] is string
         && data.slotNumber is int && data.slotNumber >= 1 && data.slotNumber <= 200
         && data.status in ['confirmed', 'cancelled']
+        && (!('approvalStatus' in data) || data.approvalStatus in ['pending', 'approved', 'rejected'])
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300))
+        && (!('entryCostPaid' in data) || (data.entryCostPaid is int && data.entryCostPaid >= 0 && data.entryCostPaid <= 1000000))
+        && (!('reviewedBy' in data) || isValidId(data.reviewedBy))
         && data.createdAt is timestamp;
     }
 
@@ -262,7 +283,7 @@ service cloud.firestore {
         && data.keys().hasOnly(['id', 'userId', 'type', 'title', 'message', 'link', 'read', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.userId)
-        && data.type in ['registration', 'reminder', 'room_published', 'results', 'cancellation', 'schedule_change', 'team_invite', 'announcement']
+        && data.type in ['registration', 'reminder', 'room_published', 'results', 'cancellation', 'schedule_change', 'team_invite', 'announcement', 'wallet_topup']
         && data.title is string && data.title.size() <= 120
         && data.message is string && data.message.size() <= 500
         && (!('link' in data) || (data.link is string && data.link.size() <= 200))
@@ -272,25 +293,95 @@ service cloud.firestore {
 
     function isValidWallet(data) {
       return data.keys().hasAll(['userId', 'availablePoints', 'earnedPoints', 'spentPoints', 'updatedAt'])
-        && data.keys().hasOnly(['userId', 'availablePoints', 'earnedPoints', 'spentPoints', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'availablePoints', 'earnedPoints', 'spentPoints', 'lastTransactionId', 'updatedAt'])
         && isValidId(data.userId)
         && data.availablePoints is int && data.availablePoints >= 0
         && data.earnedPoints is int && data.earnedPoints >= 0
         && data.spentPoints is int && data.spentPoints >= 0
+        && (!('lastTransactionId' in data) || isValidId(data.lastTransactionId))
         && data.updatedAt is timestamp;
     }
 
     function isValidWalletTransaction(data) {
       return data.keys().hasAll(['id', 'userId', 'type', 'amount', 'balanceAfter', 'description', 'createdBy', 'createdAt'])
-        && data.keys().hasOnly(['id', 'userId', 'type', 'amount', 'balanceAfter', 'description', 'referenceId', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'type', 'amount', 'balanceAfter', 'description', 'referenceId', 'tournamentId', 'flagged', 'flagReason', 'reviewStatus', 'reviewedBy', 'reviewedAt', 'createdBy', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.userId)
-        && data.type in ['reward', 'tournament_activity', 'admin_adjustment']
+        && data.type in ['reward', 'tournament_activity', 'tournament_entry', 'admin_adjustment', 'deposit', 'withdrawal']
         && data.amount is int
         && data.balanceAfter is int && data.balanceAfter >= 0
         && data.description is string && data.description.size() <= 240
         && (!('referenceId' in data) || (data.referenceId is string && data.referenceId.size() <= 128))
+        && (!('tournamentId' in data) || isValidId(data.tournamentId))
+        && (!('flagged' in data) || data.flagged is bool)
+        && (!('flagReason' in data) || (data.flagReason is string && data.flagReason.size() <= 300))
+        && (!('reviewStatus' in data) || data.reviewStatus in ['clear', 'flagged', 'reviewed'])
+        && (!('reviewedBy' in data) || isValidId(data.reviewedBy))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
         && isValidId(data.createdBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPaymentSettings(data) {
+      return data.keys().hasAll(['id', 'qrImageUrl', 'merchantName', 'enabled', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'qrImageUrl', 'upiId', 'merchantName', 'note', 'enabled', 'updatedBy', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidImageSource(data.qrImageUrl)
+        && (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 100))
+        && data.merchantName is string && data.merchantName.size() >= 2 && data.merchantName.size() <= 80
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && data.enabled is bool
+        && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWalletTopupRequest(data) {
+      return data.keys().hasAll(['id', 'userId', 'username', 'amount', 'utrNumber', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'username', 'amount', 'utrNumber', 'screenshotUrl', 'note', 'status', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && data.username is string && data.username.size() >= 1 && data.username.size() <= 32
+        && data.amount is int && data.amount >= 1 && data.amount <= 50000
+        && data.utrNumber is string && data.utrNumber.size() >= 6 && data.utrNumber.size() <= 64 && data.utrNumber.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('screenshotUrl' in data) || data.screenshotUrl == '' || isValidImageSource(data.screenshotUrl))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && data.status in ['pending', 'approved', 'rejected']
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300))
+        && (!('reviewedBy' in data) || isValidId(data.reviewedBy))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWalletWithdrawalRequest(data) {
+      return data.keys().hasAll(['id', 'userId', 'username', 'amount', 'upiId', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'username', 'amount', 'upiId', 'accountName', 'status', 'payoutUtr', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && data.username is string && data.username.size() >= 1 && data.username.size() <= 32
+        && data.amount is int && data.amount >= 10 && data.amount <= 50000
+        && data.upiId is string && data.upiId.size() >= 3 && data.upiId.size() <= 100
+        && (!('accountName' in data) || (data.accountName is string && data.accountName.size() <= 80))
+        && data.status in ['pending', 'approved', 'rejected']
+        && (!('payoutUtr' in data) || (data.payoutUtr is string && data.payoutUtr.size() <= 64))
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300))
+        && (!('reviewedBy' in data) || isValidId(data.reviewedBy))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTournamentWinner(data) {
+      return data.keys().hasAll(['id', 'tournamentId', 'tournamentName', 'placement', 'winnerUid', 'participantName', 'awardedPoints', 'publishedBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'tournamentId', 'tournamentName', 'placement', 'winnerUid', 'participantName', 'awardedPoints', 'awardedBadge', 'awardedAchievement', 'publishedBy', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.tournamentId)
+        && data.tournamentName is string && data.tournamentName.size() <= 120
+        && data.placement is int && data.placement >= 1 && data.placement <= 100
+        && isValidId(data.winnerUid)
+        && data.participantName is string && data.participantName.size() <= 80
+        && data.awardedPoints is int && data.awardedPoints >= 0 && data.awardedPoints <= 1000000
+        && (!('awardedBadge' in data) || (data.awardedBadge is string && data.awardedBadge.size() <= 80))
+        && (!('awardedAchievement' in data) || (data.awardedAchievement is string && data.awardedAchievement.size() <= 100))
+        && isValidId(data.publishedBy)
         && data.createdAt is timestamp;
     }
 
@@ -448,7 +539,7 @@ service cloud.firestore {
 
     // Tournaments
     match /tournaments/{tournamentId} {
-      allow get: if isValidId(tournamentId) && (isAdmin() || existing().status in ['upcoming', 'registration_open', 'full', 'registration_closed', 'live', 'completed', 'cancelled']);
+      allow get: if isValidId(tournamentId) && (isAdmin() || resource == null || existing().status in ['upcoming', 'registration_open', 'full', 'registration_closed', 'live', 'completed', 'cancelled']);
       allow list: if isAdmin() || existing().status in ['upcoming', 'registration_open', 'full', 'registration_closed', 'live', 'completed', 'cancelled'];
 
       allow create: if isValidId(tournamentId)
@@ -483,7 +574,7 @@ service cloud.firestore {
 
     // Registrations
     match /registrations/{registrationId} {
-      allow get: if isValidId(registrationId) && (isAdmin() || (isSignedIn() && (existing().userId == request.auth.uid || existing().leaderId == request.auth.uid || request.auth.uid in existing().memberIds)));
+      allow get: if isValidId(registrationId) && (isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid || existing().leaderId == request.auth.uid || request.auth.uid in existing().memberIds)));
       allow list: if isAdmin() || (isSignedIn() && (existing().userId == request.auth.uid || existing().leaderId == request.auth.uid || request.auth.uid in existing().memberIds));
 
       allow create: if isValidId(registrationId)
@@ -494,9 +585,23 @@ service cloud.firestore {
         && incoming().userId == request.auth.uid
         && incoming().leaderId == request.auth.uid
         && incoming().status == 'confirmed'
+        && (!('approvalStatus' in incoming()) || incoming().approvalStatus in ['pending', 'approved'])
         && incoming().createdAt == request.time
         && exists(/databases/$(database)/documents/tournaments/$(incoming().tournamentId))
-        && existsAfter(/databases/$(database)/documents/tournamentParticipants/$(incoming().tournamentId + '_' + request.auth.uid));
+        && existsAfter(/databases/$(database)/documents/tournamentParticipants/$(incoming().tournamentId + '_' + request.auth.uid))
+        && (
+          (
+            'entryCostPoints' in get(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)).data
+            && get(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)).data.entryCostPoints > 0
+            && incoming().entryCostPaid == get(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)).data.entryCostPoints
+            && existsAfter(/databases/$(database)/documents/walletTransactions/$('entry_' + incoming().tournamentId + '_' + request.auth.uid))
+          ) ||
+          (
+            (!('entryCostPoints' in get(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)).data)
+             || get(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)).data.entryCostPoints == 0)
+            && (!('entryCostPaid' in incoming()) || incoming().entryCostPaid == 0)
+          )
+        );
 
       allow update: if isValidId(registrationId)
         && isAdmin()
@@ -510,7 +615,7 @@ service cloud.firestore {
 
     // Tournament Participant Lock (O(1) duplicate prevention & room access gate)
     match /tournamentParticipants/{participantId} {
-      allow get: if isValidId(participantId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow get: if isValidId(participantId) && (isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
       allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
 
       allow create: if isValidId(participantId)
@@ -532,7 +637,7 @@ service cloud.firestore {
 
     // Teams
     match /teams/{teamId} {
-      allow get: if isValidId(teamId) && (isAdmin() || (isSignedIn() && (existing().leaderId == request.auth.uid || request.auth.uid in existing().memberIds)));
+      allow get: if isValidId(teamId) && (isAdmin() || (isSignedIn() && (resource == null || existing().leaderId == request.auth.uid || request.auth.uid in existing().memberIds)));
       allow list: if isAdmin() || (isSignedIn() && (existing().leaderId == request.auth.uid || request.auth.uid in existing().memberIds));
 
       allow create: if isValidId(teamId)
@@ -573,7 +678,7 @@ service cloud.firestore {
 
     // Team Invitations
     match /teamInvitations/{invitationId} {
-      allow get: if isValidId(invitationId) && (isAdmin() || (isSignedIn() && (existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid)));
+      allow get: if isValidId(invitationId) && (isAdmin() || (isSignedIn() && (resource == null || existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid)));
       allow list: if isAdmin() || (isSignedIn() && (existing().toUid == request.auth.uid || existing().fromUid == request.auth.uid));
 
       allow create: if isValidId(invitationId)
@@ -610,7 +715,7 @@ service cloud.firestore {
 
     // Matches (Public schedule only; credentials are in /private subcollection)
     match /matches/{matchId} {
-      allow get: if isValidId(matchId) && (isAdmin() || existing().status in ['scheduled', 'live', 'completed', 'cancelled']);
+      allow get: if isValidId(matchId) && (isAdmin() || resource == null || existing().status in ['scheduled', 'live', 'completed', 'cancelled']);
       allow list: if isAdmin() || existing().status in ['scheduled', 'live', 'completed', 'cancelled'];
 
       allow create: if isValidId(matchId)
@@ -653,7 +758,7 @@ service cloud.firestore {
 
     // Match Results
     match /results/{resultId} {
-      allow get: if isValidId(resultId) && (isAdmin() || existing().status == 'published' || (isSignedIn() && existing().submittedBy == request.auth.uid));
+      allow get: if isValidId(resultId) && (isAdmin() || (isSignedIn() && resource == null) || existing().status == 'published' || (isSignedIn() && existing().submittedBy == request.auth.uid));
       allow list: if isAdmin() || existing().status == 'published' || (isSignedIn() && existing().submittedBy == request.auth.uid);
 
       allow create: if isValidId(resultId)
@@ -695,7 +800,7 @@ service cloud.firestore {
 
     // Leaderboard
     match /leaderboard/{entryId} {
-      allow get: if isValidId(entryId) && (isAdmin() || existing().scope in ['overall', 'tournament', 'weekly', 'monthly']);
+      allow get: if isValidId(entryId) && (isAdmin() || resource == null || existing().scope in ['overall', 'tournament', 'weekly', 'monthly']);
       allow list: if isAdmin() || existing().scope in ['overall', 'tournament', 'weekly', 'monthly'];
       allow create, update: if isValidId(entryId) && isAdmin()
         && isValidLeaderboardEntry(incoming())
@@ -706,7 +811,7 @@ service cloud.firestore {
 
     // Notifications
     match /notifications/{notificationId} {
-      allow get: if isValidId(notificationId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow get: if isValidId(notificationId) && (isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
       allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
 
       allow create: if isValidId(notificationId)
@@ -748,32 +853,186 @@ service cloud.firestore {
         );
 
       allow update: if isValidId(userId)
-        && isAdmin()
         && isValidWallet(incoming())
         && incoming().userId == existing().userId
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          // Verified active player can ONLY deduct exact entry fee during atomic tournament registration
+          (isVerifiedUser()
+            && isOwner(userId)
+            && isActiveAccount()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['availablePoints', 'spentPoints', 'lastTransactionId', 'updatedAt'])
+            && incoming().earnedPoints == existing().earnedPoints
+            && incoming().availablePoints >= 0
+            && incoming().spentPoints > existing().spentPoints
+            && (existing().availablePoints - incoming().availablePoints) == (incoming().spentPoints - existing().spentPoints)
+            && ('lastTransactionId' in incoming())
+            && !exists(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId))
+            && existsAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId))
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.userId == userId
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.type == 'tournament_entry'
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.amount == -(incoming().spentPoints - existing().spentPoints)
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.balanceAfter == incoming().availablePoints
+            && ('tournamentId' in getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data)
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.id == ('entry_' + getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.tournamentId + '_' + userId)
+            && ('entryCostPoints' in get(/databases/$(database)/documents/tournaments/$(getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.tournamentId)).data)
+            && get(/databases/$(database)/documents/tournaments/$(getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.tournamentId)).data.entryCostPoints == (incoming().spentPoints - existing().spentPoints))
+        );
 
       allow delete: if isSuperAdmin();
     }
 
-    // Wallet Transactions (Immutable Audit Log)
+    // Wallet Transactions (Immutable Audit Log; Admin can only append review/flag metadata)
     match /walletTransactions/{transactionId} {
-      allow get: if isValidId(transactionId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow get: if isValidId(transactionId) && (isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
       allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
 
       allow create: if isValidId(transactionId)
-        && isAdmin()
         && isValidWalletTransaction(incoming())
         && incoming().id == transactionId
-        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && (
+          (isAdmin() && incoming().createdBy == request.auth.uid) ||
+          (isVerifiedUser()
+            && isActiveAccount()
+            && incoming().userId == request.auth.uid
+            && incoming().createdBy == request.auth.uid
+            && incoming().type == 'tournament_entry'
+            && ('tournamentId' in incoming())
+            && isValidId(incoming().tournamentId)
+            && transactionId == ('entry_' + incoming().tournamentId + '_' + request.auth.uid)
+            && incoming().amount < 0
+            && ('entryCostPoints' in get(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)).data)
+            && incoming().amount == -(get(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)).data.entryCostPoints)
+            && getAfter(/databases/$(database)/documents/virtualWallets/$(request.auth.uid)).data.availablePoints == incoming().balanceAfter
+            && ('referenceId' in incoming())
+            && existsAfter(/databases/$(database)/documents/registrations/$(incoming().referenceId))
+            && !('flagged' in incoming())
+            && !('reviewStatus' in incoming()))
+        );
+
+      allow update: if isValidId(transactionId)
+        && isAdmin()
+        && isValidWalletTransaction(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().type == existing().type
+        && incoming().amount == existing().amount
+        && incoming().balanceAfter == existing().balanceAfter
+        && incoming().description == existing().description
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['flagged', 'flagReason', 'reviewStatus', 'reviewedBy', 'reviewedAt']);
+
+      allow delete: if false;
+    }
+
+    // PhonePe Scanner Settings (Strictly Super Admin manages; signed-in players can read config/enabled flag)
+    match /paymentSettings/{settingId} {
+      allow get: if isValidId(settingId) && isSignedIn();
+      allow list: if isSuperAdmin() || (isSignedIn() && existing().enabled == true);
+      allow create, update: if isValidId(settingId)
+        && isSuperAdmin()
+        && isValidPaymentSettings(incoming())
+        && incoming().id == settingId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(settingId) && isSuperAdmin();
+    }
+
+    // PhonePe Wallet Top-Up Requests (Verified player submits pending; ONLY Super Admin approves/rejects)
+    match /walletTopupRequests/{requestId} {
+      allow get: if isValidId(requestId) && (isSuperAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
+      allow list: if isSuperAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && isActiveAccount()
+        && isValidWalletTopupRequest(incoming())
+        && incoming().id == requestId
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && !('reviewedBy' in incoming())
+        && !('reviewedAt' in incoming())
+        && !('rejectionReason' in incoming())
         && incoming().createdAt == request.time;
 
-      allow update, delete: if false;
+      allow update: if isValidId(requestId)
+        && isSuperAdmin()
+        && isValidWalletTopupRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'rejected']
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().username == existing().username
+        && incoming().amount == existing().amount
+        && incoming().utrNumber == existing().utrNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().reviewedBy == request.auth.uid
+        && incoming().reviewedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'reviewedBy', 'reviewedAt'])
+        && (
+          incoming().status == 'rejected' ||
+          (
+            existsAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)) &&
+            getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.userId == existing().userId &&
+            getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.type == 'deposit' &&
+            getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.amount == existing().amount
+          )
+        );
+
+      allow delete: if isValidId(requestId) && isSuperAdmin();
+    }
+
+    // UPI Withdrawal Requests (Verified player submits pending; ONLY Super Admin approves/rejects)
+    match /walletWithdrawalRequests/{requestId} {
+      allow get: if isValidId(requestId) && (isSuperAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
+      allow list: if isSuperAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && isActiveAccount()
+        && isValidWalletWithdrawalRequest(incoming())
+        && incoming().id == requestId
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && !('reviewedBy' in incoming())
+        && !('reviewedAt' in incoming())
+        && !('rejectionReason' in incoming())
+        && !('payoutUtr' in incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(requestId)
+        && isSuperAdmin()
+        && isValidWalletWithdrawalRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'rejected']
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().username == existing().username
+        && incoming().amount == existing().amount
+        && incoming().upiId == existing().upiId
+        && incoming().createdAt == existing().createdAt
+        && incoming().reviewedBy == request.auth.uid
+        && incoming().reviewedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'payoutUtr', 'rejectionReason', 'reviewedBy', 'reviewedAt'])
+        && (
+          incoming().status == 'rejected' ||
+          (
+            existsAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)) &&
+            getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.userId == existing().userId &&
+            getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.type == 'withdrawal' &&
+            getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.amount == -existing().amount
+          )
+        );
+
+      allow delete: if isValidId(requestId) && isSuperAdmin();
     }
 
     // Player Support Reports
     match /reports/{reportId} {
-      allow get: if isValidId(reportId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow get: if isValidId(reportId) && (isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
       allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
 
       allow create: if isValidId(reportId)
@@ -799,7 +1058,7 @@ service cloud.firestore {
 
     // Result Disputes
     match /disputes/{disputeId} {
-      allow get: if isValidId(disputeId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow get: if isValidId(disputeId) && (isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
       allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
 
       allow create: if isValidId(disputeId)
@@ -825,7 +1084,7 @@ service cloud.firestore {
 
     // Announcements
     match /announcements/{announcementId} {
-      allow get: if isValidId(announcementId) && (isAdmin() || existing().active == true);
+      allow get: if isValidId(announcementId) && (isAdmin() || resource == null || existing().active == true);
       allow list: if isAdmin() || existing().active == true;
       allow create: if isValidId(announcementId) && isAdmin()
         && isValidAnnouncement(incoming())
@@ -861,6 +1120,18 @@ service cloud.firestore {
         && incoming().updatedBy == request.auth.uid
         && incoming().updatedAt == request.time;
       allow delete: if false;
+    }
+
+    // Tournament Winners (Published non-cash results & badge/achievement awards)
+    match /tournamentWinners/{winnerId} {
+      allow get: if isValidId(winnerId) && (isAdmin() || resource == null || existing().placement >= 1 || (isSignedIn() && existing().winnerUid == request.auth.uid));
+      allow list: if isAdmin() || existing().placement >= 1 || (isSignedIn() && existing().winnerUid == request.auth.uid);
+      allow create, update: if isValidId(winnerId) && isAdmin()
+        && isValidTournamentWinner(incoming())
+        && incoming().id == winnerId
+        && incoming().publishedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(winnerId) && isAdmin();
     }
   }
 }

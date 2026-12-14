@@ -2,7 +2,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getCountFromServer,
   getDoc,
   getDocs,
   limit,
@@ -18,7 +17,11 @@ import {
   AdminAuditLog,
   AdminRoleDoc,
   Announcement,
+  Match,
+  MatchResult,
   PlatformSettings,
+  ResultDispute,
+  Tournament,
   UserProfile,
   UserRole,
 } from '../types';
@@ -35,47 +38,53 @@ export interface AdminDashboardMetrics {
   pendingDisputes: number;
 }
 
+export function computeAdminMetricsFromLists(lists: {
+  players: Pick<UserProfile, 'status'>[];
+  tournaments: Pick<Tournament, 'status'>[];
+  matches: Pick<Match, 'id'>[];
+  results: Pick<MatchResult, 'status'>[];
+  disputes: Pick<ResultDispute, 'status'>[];
+}): AdminDashboardMetrics {
+  return {
+    totalPlayers: lists.players.length,
+    activePlayers: lists.players.filter((p) => p.status === 'active').length,
+    totalTournaments: lists.tournaments.length,
+    upcomingTournaments: lists.tournaments.filter(
+      (t) => t.status === 'upcoming' || t.status === 'registration_open'
+    ).length,
+    liveTournaments: lists.tournaments.filter((t) => t.status === 'live').length,
+    completedTournaments: lists.tournaments.filter((t) => t.status === 'completed').length,
+    totalMatches: lists.matches.length,
+    pendingResults: lists.results.filter(
+      (r) => r.status === 'pending' || r.status === 'under_review'
+    ).length,
+    pendingDisputes: lists.disputes.filter(
+      (d) => d.status === 'open' || d.status === 'in_progress'
+    ).length,
+  };
+}
+
 export async function fetchAdminDashboardMetrics(): Promise<AdminDashboardMetrics> {
   try {
-    const [
-      totalPlayersSnap,
-      activePlayersSnap,
-      totalTournamentsSnap,
-      upcomingTournamentsSnap,
-      liveTournamentsSnap,
-      completedTournamentsSnap,
-      totalMatchesSnap,
-      pendingResultsSnap,
-      pendingDisputesSnap,
-    ] = await Promise.all([
-      getCountFromServer(collection(db, 'users')),
-      getCountFromServer(query(collection(db, 'users'), where('status', '==', 'active'))),
-      getCountFromServer(collection(db, 'tournaments')),
-      getCountFromServer(
-        query(collection(db, 'tournaments'), where('status', 'in', ['upcoming', 'registration_open']))
+    const [usersSnap, tournamentsSnap, matchesSnap, resultsSnap, disputesSnap] = await Promise.all([
+      getDocs(query(collection(db, 'users'), limit(500))),
+      getDocs(query(collection(db, 'tournaments'), limit(500))),
+      getDocs(query(collection(db, 'matches'), limit(500))),
+      getDocs(
+        query(collection(db, 'results'), where('status', 'in', ['pending', 'under_review']), limit(500))
       ),
-      getCountFromServer(query(collection(db, 'tournaments'), where('status', '==', 'live'))),
-      getCountFromServer(query(collection(db, 'tournaments'), where('status', '==', 'completed'))),
-      getCountFromServer(collection(db, 'matches')),
-      getCountFromServer(
-        query(collection(db, 'results'), where('status', 'in', ['pending', 'under_review']))
-      ),
-      getCountFromServer(
-        query(collection(db, 'disputes'), where('status', 'in', ['open', 'in_progress']))
+      getDocs(
+        query(collection(db, 'disputes'), where('status', 'in', ['open', 'in_progress']), limit(500))
       ),
     ]);
 
-    return {
-      totalPlayers: totalPlayersSnap.data().count,
-      activePlayers: activePlayersSnap.data().count,
-      totalTournaments: totalTournamentsSnap.data().count,
-      upcomingTournaments: upcomingTournamentsSnap.data().count,
-      liveTournaments: liveTournamentsSnap.data().count,
-      completedTournaments: completedTournamentsSnap.data().count,
-      totalMatches: totalMatchesSnap.data().count,
-      pendingResults: pendingResultsSnap.data().count,
-      pendingDisputes: pendingDisputesSnap.data().count,
-    };
+    return computeAdminMetricsFromLists({
+      players: usersSnap.docs.map((d) => d.data() as UserProfile),
+      tournaments: tournamentsSnap.docs.map((d) => d.data() as Tournament),
+      matches: matchesSnap.docs.map((d) => d.data() as Match),
+      results: resultsSnap.docs.map((d) => d.data() as MatchResult),
+      disputes: disputesSnap.docs.map((d) => d.data() as ResultDispute),
+    });
   } catch (err) {
     handleFirestoreError(err, OperationType.LIST, 'admin_metrics');
   }

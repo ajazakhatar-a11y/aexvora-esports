@@ -36,5 +36,27 @@ service firebase.storage {
         && request.resource.size <= 4 * 1024 * 1024
         && request.resource.contentType.matches('image/(png|jpeg|jpg|webp)');
     }
+
+    // Owner PhonePe QR Scanner: Super Admin only up to 4MB
+    match /paymentQr/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'ajazakhatar@gmail.com'
+        && request.resource != null
+        && request.resource.size <= 4 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp)');
+    }
+
+    // Player payment screenshot proofs: verified owner up to 4MB
+    match /depositProofs/{userId}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId
+        && request.resource != null
+        && request.resource.size <= 4 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp)');
+    }
   }
 }

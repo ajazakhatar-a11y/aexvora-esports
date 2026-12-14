@@ -1,19 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { listTournaments, listUserRegistrations } from '../services/tournamentService';
-import { TeamFormat, Tournament, TournamentStatus } from '../types';
+import { TeamFormat, Tournament } from '../types';
+import {
+  TOURNAMENT_MODE_OPTIONS,
+  TournamentModeFilter,
+  getErrorMessage,
+  matchesTournamentMode,
+} from '../utils/format';
 import { EmptyState, SkeletonCards } from '../components/common/UIPrimitives';
 import { TournamentCard } from '../components/tournament/TournamentCard';
 
 export const TournamentsPage: React.FC = () => {
   const { firebaseUser } = useAuth();
+  const { showToast } = useToast();
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [registeredIds, setRegisteredIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [formatFilter, setFormatFilter] = useState<'all' | TeamFormat>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | TournamentStatus>('all');
+  const [modeFilter, setModeFilter] = useState<TournamentModeFilter>('all');
 
   useEffect(() => {
     let active = true;
@@ -25,8 +33,19 @@ export const TournamentsPage: React.FC = () => {
         if (firebaseUser) {
           const regs = await listUserRegistrations(firebaseUser.uid);
           if (active) {
-            setRegisteredIds(new Set(regs.map((r) => r.tournamentId)));
+            setRegisteredIds(
+              new Set(
+                regs
+                  .filter((r) => r.status !== 'cancelled')
+                  .map((r) => r.tournamentId)
+              )
+            );
           }
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          showToast(getErrorMessage(err, 'Failed to load tournaments.'), 'error');
         }
       })
       .finally(() => {
@@ -39,7 +58,7 @@ export const TournamentsPage: React.FC = () => {
 
   const filtered = tournaments.filter((t) => {
     if (formatFilter !== 'all' && t.teamFormat !== formatFilter) return false;
-    if (statusFilter !== 'all' && t.status !== statusFilter) return false;
+    if (!matchesTournamentMode(t, modeFilter)) return false;
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       return (
@@ -59,7 +78,7 @@ export const TournamentsPage: React.FC = () => {
             Community Tournaments
           </h2>
           <p className="text-xs text-[#8E95A5] mt-1">
-            All events are free to enter · Instant atomic slot reservation
+            Free &amp; Rupee entry community events · Instant atomic slot reservation
           </p>
         </div>
 
@@ -95,26 +114,18 @@ export const TournamentsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1 p-1 bg-[#13151A] border border-white/8 rounded-lg overflow-x-auto">
-          {(
-            [
-              { id: 'all', label: 'All Statuses' },
-              { id: 'registration_open', label: 'Open' },
-              { id: 'live', label: 'Live' },
-              { id: 'upcoming', label: 'Upcoming' },
-              { id: 'completed', label: 'Completed' },
-            ] as const
-          ).map((st) => (
+          {TOURNAMENT_MODE_OPTIONS.map((mode) => (
             <button
-              key={st.id}
+              key={mode.id}
               type="button"
-              onClick={() => setStatusFilter(st.id)}
+              onClick={() => setModeFilter(mode.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                statusFilter === st.id
-                  ? 'bg-[#1A1D24] text-[#F5F7FA]'
+                modeFilter === mode.id
+                  ? 'bg-[#A3FF12] text-[#0B0C0E]'
                   : 'text-[#8E95A5] hover:text-white'
               }`}
             >
-              {st.label}
+              {mode.label}
             </button>
           ))}
         </div>

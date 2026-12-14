@@ -40,3 +40,80 @@ export function formatDateTime(value?: Timestamp | Date | string | null): string
     minute: '2-digit',
   });
 }
+
+export function formatRupees(amount: number): string {
+  const safe = Math.round(Number(amount) || 0);
+  const abs = Math.abs(safe).toLocaleString('en-IN');
+  return safe < 0 ? `-₹${abs}` : `₹${abs}`;
+}
+
+export type TournamentModeFilter = 'all' | 'br' | 'cs' | 'lonewolf' | 'custom';
+
+export const TOURNAMENT_MODE_OPTIONS: ReadonlyArray<{
+  id: TournamentModeFilter;
+  label: string;
+}> = [
+  { id: 'all', label: 'All' },
+  { id: 'br', label: 'BR' },
+  { id: 'cs', label: 'CS' },
+  { id: 'lonewolf', label: 'Lone Wolf' },
+  { id: 'custom', label: 'Custom' },
+];
+
+export function matchesTournamentMode(
+  tournament: { gameMode: string; name: string },
+  filter: TournamentModeFilter
+): boolean {
+  if (filter === 'all') return true;
+  const mode = (tournament.gameMode || '').toLowerCase();
+  const combined = `${mode} ${(tournament.name || '').toLowerCase()}`;
+
+  if (filter === 'br') {
+    return (
+      /\bbr\b|battle\s*royale/.test(mode) ||
+      (/\bbr\b|battle\s*royale/.test(combined) &&
+        !/lone\s*wolf|lonewolf|clash|\bcs\b|custom/.test(mode))
+    );
+  }
+  if (filter === 'cs') {
+    return /\bcs\b|clash\s*squad|\bclash\b/.test(combined);
+  }
+  if (filter === 'lonewolf') {
+    return /lone\s*wolf|lonewolf/.test(combined);
+  }
+  if (filter === 'custom') {
+    return /\bcustom\b/.test(combined);
+  }
+  return true;
+}
+
+export function getErrorMessage(err: unknown, fallback: string): string {
+  const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
+  if (!raw) return fallback;
+
+  let extracted = raw.trim();
+  if (extracted.startsWith('{') && extracted.endsWith('}')) {
+    try {
+      const parsed = JSON.parse(extracted) as { error?: unknown };
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        extracted = parsed.error.trim();
+      }
+    } catch {
+      // Keep original message if not valid JSON
+    }
+  }
+
+  const lower = extracted.toLowerCase();
+  if (
+    lower.includes('missing or insufficient permissions') ||
+    lower.includes('permission-denied')
+  ) {
+    return 'Action blocked by permissions. Please verify your email or check your access.';
+  }
+  if (lower.includes('unavailable') || lower.includes('network')) {
+    return 'Network unavailable. Please check your connection and try again.';
+  }
+
+  return extracted.replace(/^Firebase:\s*/i, '').trim() || fallback;
+}
+

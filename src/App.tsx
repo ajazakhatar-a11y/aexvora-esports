@@ -1,23 +1,139 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { AexvoraLogo } from './components/common/Logo';
+import { OfflineIndicator } from './components/common/OfflineIndicator';
+import { SeoHead } from './components/common/SeoHead';
 import { AppShell } from './components/layout/AppShell';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AuthPage } from './pages/AuthPage';
 import { HomeDashboard } from './pages/HomeDashboard';
+import { LandingPage } from './pages/LandingPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
-import { MyMatchesPage } from './pages/MyMatchesPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { SettingsPage } from './pages/SettingsPage';
-import { SuperAdminPage } from './pages/SuperAdminPage';
-import { SupportPage } from './pages/SupportPage';
-import { TeamsPage } from './pages/TeamsPage';
 import { TournamentDetailsPage } from './pages/TournamentDetailsPage';
 import { TournamentsPage } from './pages/TournamentsPage';
-import { WalletPage } from './pages/WalletPage';
+
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const MyMatchesPage = lazy(() =>
+  import('./pages/MyMatchesPage').then((m) => ({ default: m.MyMatchesPage }))
+);
+const NotificationsPage = lazy(() =>
+  import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
+);
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const SuperAdminPage = lazy(() =>
+  import('./pages/SuperAdminPage').then((m) => ({ default: m.SuperAdminPage }))
+);
+const SupportPage = lazy(() =>
+  import('./pages/SupportPage').then((m) => ({ default: m.SupportPage }))
+);
+const TeamsPage = lazy(() =>
+  import('./pages/TeamsPage').then((m) => ({ default: m.TeamsPage }))
+);
+const WalletPage = lazy(() =>
+  import('./pages/WalletPage').then((m) => ({ default: m.WalletPage }))
+);
+
+const PageLoader: React.FC = () => (
+  <div className="min-h-[40vh] flex items-center justify-center">
+    <div className="w-7 h-7 rounded-full border-2 border-white/15 border-t-[#A3FF12] animate-spin" />
+  </div>
+);
+
+const AppRoutes: React.FC = () => {
+  const { authReady, firebaseUser } = useAuth();
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#0B0C0E] flex flex-col items-center justify-center gap-4 px-4">
+        <AexvoraLogo size="lg" showTagline />
+        <div className="w-8 h-8 rounded-full border-2 border-white/15 border-t-[#A3FF12] animate-spin" />
+      </div>
+    );
+  }
+
+  if (!firebaseUser) {
+    return (
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/auth"
+          element={
+            <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col justify-center px-4 py-8">
+              <AuthPage />
+            </div>
+          }
+        />
+        <Route
+          path="/tournaments"
+          element={
+            <AppShell>
+              <TournamentsPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/tournaments/:tournamentId"
+          element={
+            <AppShell>
+              <TournamentDetailsPage />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/leaderboard"
+          element={
+            <AppShell>
+              <LeaderboardPage />
+            </AppShell>
+          }
+        />
+        <Route path="/matches" element={<Navigate to="/auth" replace />} />
+        <Route path="/teams" element={<Navigate to="/auth" replace />} />
+        <Route path="/wallet" element={<Navigate to="/auth" replace />} />
+        <Route path="/notifications" element={<Navigate to="/auth" replace />} />
+        <Route path="/support" element={<Navigate to="/auth" replace />} />
+        <Route path="/profile" element={<Navigate to="/auth" replace />} />
+        <Route path="/settings" element={<Navigate to="/auth" replace />} />
+        <Route path="/admin" element={<Navigate to="/auth" replace />} />
+        <Route path="/super-admin" element={<Navigate to="/auth" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
+
+  return (
+    <AppShell>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<HomeDashboard />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/tournaments" element={<TournamentsPage />} />
+          <Route path="/tournaments/:tournamentId" element={<TournamentDetailsPage />} />
+          <Route path="/matches" element={<MyMatchesPage />} />
+          <Route path="/teams" element={<TeamsPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/wallet" element={<WalletPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/support" element={<SupportPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/super-admin" element={<SuperAdminPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </AppShell>
+  );
+};
 
 export default function App() {
   return (
@@ -25,25 +141,9 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
-            <AppShell>
-              <Routes>
-                <Route path="/" element={<HomeDashboard />} />
-                <Route path="/auth" element={<AuthPage />} />
-                <Route path="/tournaments" element={<TournamentsPage />} />
-                <Route path="/tournaments/:tournamentId" element={<TournamentDetailsPage />} />
-                <Route path="/matches" element={<MyMatchesPage />} />
-                <Route path="/teams" element={<TeamsPage />} />
-                <Route path="/leaderboard" element={<LeaderboardPage />} />
-                <Route path="/wallet" element={<WalletPage />} />
-                <Route path="/notifications" element={<NotificationsPage />} />
-                <Route path="/support" element={<SupportPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/admin" element={<AdminDashboardPage />} />
-                <Route path="/super-admin" element={<SuperAdminPage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </AppShell>
+            <SeoHead />
+            <AppRoutes />
+            <OfflineIndicator />
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>

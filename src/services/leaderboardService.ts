@@ -16,15 +16,15 @@ export async function listLeaderboard(
   scope: LeaderboardScope,
   tournamentId?: string
 ): Promise<LeaderboardEntry[]> {
+  if (scope === 'tournament' && !tournamentId) {
+    return [];
+  }
   try {
-    const constraints = [where('scope', '==', scope)];
-    if (scope === 'tournament' && tournamentId) {
-      constraints.push(where('tournamentId', '==', tournamentId));
-    }
-    const q = query(collection(db, 'leaderboard'), ...constraints, limit(100));
+    const q = query(collection(db, 'leaderboard'), where('scope', '==', scope), limit(200));
     const snap = await getDocs(q);
     return snap.docs
       .map((d) => d.data() as LeaderboardEntry)
+      .filter((entry) => scope !== 'tournament' || entry.tournamentId === tournamentId)
       .sort((a, b) => {
         if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
         return b.totalKills - a.totalKills;
@@ -106,88 +106,87 @@ export async function recalculateLeaderboardsFromVerifiedResults(): Promise<numb
       tournamentMap.set(tKey, curTrn);
     }
 
-    const batch = writeBatch(db);
+    let batch = writeBatch(db);
+    let opsInBatch = 0;
     let updatedCount = 0;
 
+    const enqueueSet = async (id: string, data: Record<string, unknown>) => {
+      batch.set(doc(db, 'leaderboard', id), data);
+      opsInBatch += 1;
+      updatedCount += 1;
+      if (opsInBatch >= 400) {
+        await batch.commit();
+        batch = writeBatch(db);
+        opsInBatch = 0;
+      }
+    };
+
+    const toSafeInt = (n: number) =>
+      Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+
     for (const [subjectId, agg] of overallMap.entries()) {
+      const baseFields = {
+        subjectId: agg.subjectId,
+        subjectName: (agg.subjectName || 'Player').slice(0, 80),
+        totalKills: toSafeInt(agg.totalKills),
+        placementPoints: toSafeInt(agg.placementPoints),
+        bonusPoints: toSafeInt(agg.bonusPoints),
+        totalPoints: toSafeInt(agg.totalPoints),
+        matchesPlayed: toSafeInt(agg.matchesPlayed),
+        wins: toSafeInt(agg.wins),
+        isDemo: false,
+        updatedAt: serverTimestamp(),
+      };
+
       const safeId = `overall_${subjectId}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
-      batch.set(doc(db, 'leaderboard', safeId), {
+      await enqueueSet(safeId, {
         id: safeId,
         scope: 'overall',
         tournamentId: null,
         periodKey: 'all_time',
-        subjectId: agg.subjectId,
-        subjectName: agg.subjectName,
-        totalKills: agg.totalKills,
-        placementPoints: agg.placementPoints,
-        bonusPoints: agg.bonusPoints,
-        totalPoints: agg.totalPoints,
-        matchesPlayed: agg.matchesPlayed,
-        wins: agg.wins,
-        isDemo: false,
-        updatedAt: serverTimestamp(),
+        ...baseFields,
       });
 
       const weekId = `weekly_${subjectId}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
-      batch.set(doc(db, 'leaderboard', weekId), {
+      await enqueueSet(weekId, {
         id: weekId,
         scope: 'weekly',
         tournamentId: null,
         periodKey: 'current_week',
-        subjectId: agg.subjectId,
-        subjectName: agg.subjectName,
-        totalKills: agg.totalKills,
-        placementPoints: agg.placementPoints,
-        bonusPoints: agg.bonusPoints,
-        totalPoints: agg.totalPoints,
-        matchesPlayed: agg.matchesPlayed,
-        wins: agg.wins,
-        isDemo: false,
-        updatedAt: serverTimestamp(),
+        ...baseFields,
       });
 
       const monthId = `monthly_${subjectId}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
-      batch.set(doc(db, 'leaderboard', monthId), {
+      await enqueueSet(monthId, {
         id: monthId,
         scope: 'monthly',
         tournamentId: null,
         periodKey: 'current_month',
-        subjectId: agg.subjectId,
-        subjectName: agg.subjectName,
-        totalKills: agg.totalKills,
-        placementPoints: agg.placementPoints,
-        bonusPoints: agg.bonusPoints,
-        totalPoints: agg.totalPoints,
-        matchesPlayed: agg.matchesPlayed,
-        wins: agg.wins,
-        isDemo: false,
-        updatedAt: serverTimestamp(),
+        ...baseFields,
       });
-      updatedCount += 3;
     }
 
     for (const [key, agg] of tournamentMap.entries()) {
       const safeId = `trn_${key}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
-      batch.set(doc(db, 'leaderboard', safeId), {
+      await enqueueSet(safeId, {
         id: safeId,
         scope: 'tournament',
         tournamentId: agg.tournamentId,
         periodKey: 'tournament',
         subjectId: agg.subjectId,
-        subjectName: agg.subjectName,
-        totalKills: agg.totalKills,
-        placementPoints: agg.placementPoints,
-        bonusPoints: agg.bonusPoints,
-        totalPoints: agg.totalPoints,
-        matchesPlayed: agg.matchesPlayed,
-        wins: agg.wins,
+        subjectName: (agg.subjectName || 'Player').slice(0, 80),
+        totalKills: toSafeInt(agg.totalKills),
+        placementPoints: toSafeInt(agg.placementPoints),
+        bonusPoints: toSafeInt(agg.bonusPoints),
+        totalPoints: toSafeInt(agg.totalPoints),
+        matchesPlayed: toSafeInt(agg.matchesPlayed),
+        wins: toSafeInt(agg.wins),
         isDemo: false,
         updatedAt: serverTimestamp(),
       });
-      updatedCount += 1;
     }
 
-    if (updatedCount > 0) {
+    if (opsInBatch > 0) {
       await batch.commit();
     }
     return updatedCount;
@@ -207,11 +206,12 @@ export async function syncPlayerStatsFromResult(
     const q = query(
       collection(db, 'results'),
       where('submittedBy', '==', uid),
-      where('status', 'in', ['verified', 'published']),
       limit(100)
     );
     const snap = await getDocs(q);
-    const rows = snap.docs.map((d) => d.data() as MatchResult);
+    const rows = snap.docs
+      .map((d) => d.data() as MatchResult)
+      .filter((r) => r.status === 'verified' || r.status === 'published');
     const totalKills = rows.reduce((s, r) => s + r.kills, 0) || kills;
     const sumPoints = rows.reduce((s, r) => s + r.totalPoints, 0) || totalPoints;
     const totalWins = rows.filter((r) => r.placement === 1).length || (won ? 1 : 0);

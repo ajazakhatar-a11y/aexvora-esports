@@ -1,9 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { User, onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../firebase/config';
 import { ensureUserDocuments, refreshAuthUser } from '../services/authService';
-import { subscribeUserNotifications } from '../services/notificationService';
-import { getUserWallet } from '../services/walletService';
+import {
+  showLocalBrowserNotification,
+  subscribeUserNotifications,
+} from '../services/notificationService';
+import { subscribeUserWallet } from '../services/walletService';
 import {
   AppNotification,
   UserPrivateAccount,
@@ -11,6 +14,7 @@ import {
   UserRole,
   VirtualWallet,
 } from '../types';
+import { getErrorMessage } from '../utils/format';
 
 interface AuthContextValue {
   authReady: boolean;
@@ -24,10 +28,22 @@ interface AuthContextValue {
   isVerified: boolean;
   notifications: AppNotification[];
   unreadCount: number;
+  connectionError: string | null;
+  retryingConnection: boolean;
   refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function isTransientOfflineError(err: unknown): boolean {
+  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  return (
+    msg.includes('client is offline') ||
+    msg.includes('could not reach cloud firestore') ||
+    msg.includes('unavailable') ||
+    msg.includes('network')
+  );
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [authReady, setAuthReady] = useState(false);
@@ -37,27 +53,57 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [wallet, setWallet] = useState<VirtualWallet | null>(null);
   const [effectiveRole, setEffectiveRole] = useState<UserRole>('player');
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [retryingConnection, setRetryingConnection] = useState(false);
+  const [, setSessionVersion] = useState(0);
+  const retryTimerRef = useRef<number | null>(null);
 
-  const hydrateUser = useCallback(async (user: User | null) => {
+  const clearRetryTimer = () => {
+    if (retryTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+  };
+
+  const hydrateUser = useCallback(async (user: User | null, attempt = 0) => {
+    clearRetryTimer();
     if (!user) {
       setProfile(null);
       setPrivateAccount(null);
       setWallet(null);
       setEffectiveRole('player');
       setNotifications([]);
+      setConnectionError(null);
+      setRetryingConnection(false);
       return;
     }
 
     try {
-      const [{ profile: p, privateAccount: priv, effectiveRole: role }, w] = await Promise.all([
-        ensureUserDocuments(user),
-        getUserWallet(user.uid),
-      ]);
+      const { profile: p, privateAccount: priv, wallet: w, effectiveRole: role } =
+        await ensureUserDocuments(user);
+      if (auth.currentUser?.uid !== user.uid) return;
       setProfile(p);
       setPrivateAccount(priv);
       setWallet(w);
       setEffectiveRole(role);
+      setConnectionError(null);
+      setRetryingConnection(false);
     } catch (err) {
+      if (auth.currentUser?.uid !== user.uid) return;
+      if (isTransientOfflineError(err) && attempt < 2 && typeof window !== 'undefined') {
+        setRetryingConnection(true);
+        const delayMs = attempt === 0 ? 1500 : 3500;
+        retryTimerRef.current = window.setTimeout(() => {
+          if (auth.currentUser?.uid === user.uid) {
+            void hydrateUser(auth.currentUser, attempt + 1);
+          }
+        }, delayMs);
+        return;
+      }
+      setRetryingConnection(false);
+      setConnectionError(
+        getErrorMessage(err, 'Unable to reach database. Please check your internet connection.')
+      );
       console.error('Failed to hydrate user session:', err);
     }
   }, []);
@@ -72,26 +118,68 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       setAuthReady(true);
     });
-    return unsub;
+    return () => {
+      clearRetryTimer();
+      unsub();
+    };
   }, [hydrateUser]);
 
-  const uid = firebaseUser?.uid;
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onOnline = () => {
+      if (auth.currentUser && (!profile || connectionError)) {
+        void hydrateUser(auth.currentUser, 0);
+      }
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [profile, connectionError, hydrateUser]);
+
+  const uid = firebaseUser?.uid;
+  const seenNotifIdsRef = useRef<Set<string> | null>(null);
+  const pushEnabledRef = useRef<boolean>(true);
+
+  useEffect(() => {
+    pushEnabledRef.current = privateAccount?.notificationPrefs?.pushEnabled !== false;
+  }, [privateAccount?.notificationPrefs?.pushEnabled]);
+
+  useEffect(() => {
+    seenNotifIdsRef.current = null;
     if (!authReady || !uid) {
       setNotifications([]);
+      setWallet(null);
       return;
     }
-    const unsub = subscribeUserNotifications(uid, (items) => {
+    const unsubNotifications = subscribeUserNotifications(uid, (items) => {
+      if (seenNotifIdsRef.current === null) {
+        seenNotifIdsRef.current = new Set(items.map((n) => n.id));
+      } else {
+        for (const item of items) {
+          if (!seenNotifIdsRef.current.has(item.id)) {
+            seenNotifIdsRef.current.add(item.id);
+            if (!item.read && pushEnabledRef.current) {
+              void showLocalBrowserNotification(item.title, item.message, item.id);
+            }
+          }
+        }
+      }
       setNotifications(items);
     });
-    return unsub;
+    const unsubWallet = subscribeUserWallet(uid, (nextWallet) => {
+      setWallet(nextWallet);
+    });
+    return () => {
+      unsubNotifications();
+      unsubWallet();
+    };
   }, [authReady, uid]);
 
   const refreshSession = useCallback(async () => {
     const refreshed = await refreshAuthUser();
     const target = refreshed || auth.currentUser;
-    setFirebaseUser(target ? { ...target } : null);
-    await hydrateUser(target);
+    setFirebaseUser(target);
+    setSessionVersion((v) => v + 1);
+    await hydrateUser(target, 0);
   }, [hydrateUser]);
 
   const isVerified = Boolean(firebaseUser?.emailVerified);
@@ -113,6 +201,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isVerified,
         notifications,
         unreadCount,
+        connectionError,
+        retryingConnection,
         refreshSession,
       }}
     >

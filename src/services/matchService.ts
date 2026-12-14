@@ -51,13 +51,13 @@ export async function listMatchesForTournament(tournamentId: string): Promise<Ma
   try {
     const q = query(
       collection(db, 'matches'),
-      where('tournamentId', '==', tournamentId),
       where('status', 'in', PUBLIC_MATCH_STATUSES),
-      limit(30)
+      limit(120)
     );
     const snap = await getDocs(q);
     return snap.docs
       .map((d) => d.data() as Match)
+      .filter((m) => m.tournamentId === tournamentId)
       .sort((a, b) => a.matchNumber - b.matchNumber);
   } catch (err) {
     handleFirestoreError(err, OperationType.LIST, 'matches');
@@ -75,17 +75,21 @@ export async function createMatch(input: {
   roomReleaseAt?: string;
 }): Promise<string> {
   const id = `mtc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const rawNum = Number(input.matchNumber);
+  const safeMatchNumber = Number.isFinite(rawNum)
+    ? Math.max(1, Math.min(100, Math.floor(rawNum)))
+    : 1;
   try {
     await setDoc(doc(db, 'matches', id), {
       id,
       tournamentId: input.tournamentId,
-      tournamentName: input.tournamentName.slice(0, 120),
-      matchNumber: Math.max(1, Math.floor(input.matchNumber)),
-      roundName: input.roundName.trim().slice(0, 60),
-      map: input.map.trim().slice(0, 40),
-      scheduledDate: input.scheduledDate,
-      scheduledTime: input.scheduledTime,
-      roomReleaseAt: input.roomReleaseAt || '',
+      tournamentName: input.tournamentName.trim().slice(0, 120),
+      matchNumber: safeMatchNumber,
+      roundName: (input.roundName || 'Main Lobby').trim().slice(0, 60) || 'Main Lobby',
+      map: (input.map || 'Bermuda').trim().slice(0, 40) || 'Bermuda',
+      scheduledDate: (input.scheduledDate || '').trim().slice(0, 20),
+      scheduledTime: (input.scheduledTime || '').trim().slice(0, 20),
+      roomReleaseAt: (input.roomReleaseAt || '').trim().slice(0, 40),
       roomPublished: false,
       status: 'scheduled' as MatchStatus,
       isDemo: false,
@@ -122,10 +126,16 @@ export async function saveRoomCredentials(
     publishNow: boolean;
   }
 ): Promise<void> {
+  const cleanRoomId = credentials.roomId.trim().slice(0, 64);
+  const cleanPassword = credentials.roomPassword.trim().slice(0, 64);
+  if (!cleanRoomId || !cleanPassword) {
+    throw new Error('Both Room ID and Room Password are required.');
+  }
+
   try {
     await setDoc(doc(db, 'matches', matchId, 'private', 'room'), {
-      roomId: credentials.roomId.trim().slice(0, 64),
-      roomPassword: credentials.roomPassword.trim().slice(0, 64),
+      roomId: cleanRoomId,
+      roomPassword: cleanPassword,
       releaseNotes: (credentials.releaseNotes || '').trim().slice(0, 300),
       updatedBy: adminUid,
       updatedAt: serverTimestamp(),
@@ -136,6 +146,9 @@ export async function saveRoomCredentials(
       updatedAt: serverTimestamp(),
     });
   } catch (err) {
+    if (err instanceof Error && !err.message.includes('Missing or insufficient permissions')) {
+      throw err;
+    }
     handleFirestoreError(err, OperationType.WRITE, `matches/${matchId}/private/room`);
   }
 }
@@ -164,11 +177,23 @@ export function calculateScoreFromConfig(
   bonusPoints: number;
   totalPoints: number;
 } {
-  const safeKills = Math.max(0, Math.floor(kills));
-  const safePlacement = Math.max(1, Math.floor(placement));
-  const safeBonus = Math.max(0, Math.floor(bonusPoints));
-  const killPoints = safeKills * Math.max(0, config.killPoints || 0);
-  const placementPoints = Math.max(0, config.placementPoints?.[String(safePlacement)] || 0);
+  const safeKills = Number.isFinite(Number(kills))
+    ? Math.max(0, Math.min(100, Math.floor(Number(kills))))
+    : 0;
+  const safePlacement = Number.isFinite(Number(placement))
+    ? Math.max(1, Math.min(200, Math.floor(Number(placement))))
+    : 1;
+  const safeBonus = Number.isFinite(Number(bonusPoints))
+    ? Math.max(0, Math.min(10000, Math.floor(Number(bonusPoints))))
+    : 0;
+  const killMultiplier = Number.isFinite(Number(config.killPoints))
+    ? Math.max(0, Math.floor(Number(config.killPoints)))
+    : 0;
+  const killPoints = Math.min(10000, safeKills * killMultiplier);
+  const rawPlacementPts = Number(config.placementPoints?.[String(safePlacement)] || 0);
+  const placementPoints = Number.isFinite(rawPlacementPts)
+    ? Math.max(0, Math.min(10000, Math.floor(rawPlacementPts)))
+    : 0;
   const totalPoints = killPoints + placementPoints + safeBonus;
   return { killPoints, placementPoints, bonusPoints: safeBonus, totalPoints };
 }
@@ -187,8 +212,13 @@ export async function uploadResultScreenshot(
   }
   const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
   const storageRef = ref(storage, `screenshots/${matchId}/${uid}/result_${Date.now()}.${ext}`);
-  await uploadBytes(storageRef, file, { contentType: file.type });
-  return getDownloadURL(storageRef);
+  try {
+    await uploadBytes(storageRef, file, { contentType: file.type });
+    return await getDownloadURL(storageRef);
+  } catch (err) {
+    console.warn('Screenshot upload error:', err);
+    throw new Error('Could not upload screenshot to storage. Please check storage permissions or submit without screenshot.');
+  }
 }
 
 export async function submitMatchResult(params: {
@@ -209,7 +239,13 @@ export async function submitMatchResult(params: {
     screenshotUrl = await uploadResultScreenshot(params.matchId, params.user.uid, params.screenshotFile);
   }
 
-  const calc = calculateScoreFromConfig(params.kills, params.placement, 0, params.scoringConfig);
+  const safeKills = Number.isFinite(Number(params.kills))
+    ? Math.max(0, Math.min(100, Math.floor(Number(params.kills))))
+    : 0;
+  const safePlacement = Number.isFinite(Number(params.placement))
+    ? Math.max(1, Math.min(200, Math.floor(Number(params.placement))))
+    : 1;
+  const calc = calculateScoreFromConfig(safeKills, safePlacement, 0, params.scoringConfig);
 
   try {
     await setDoc(doc(db, 'results', id), {
@@ -220,8 +256,8 @@ export async function submitMatchResult(params: {
       participantId: params.participantId,
       participantName: params.participantName.slice(0, 80),
       submittedBy: params.user.uid,
-      kills: Math.max(0, Math.floor(params.kills)),
-      placement: Math.max(1, Math.floor(params.placement)),
+      kills: safeKills,
+      placement: safePlacement,
       killPoints: calc.killPoints,
       placementPoints: calc.placementPoints,
       bonusPoints: calc.bonusPoints,
@@ -243,13 +279,13 @@ export async function listResultsForMatch(matchId: string): Promise<MatchResult[
   try {
     const q = query(
       collection(db, 'results'),
-      where('matchId', '==', matchId),
       where('status', '==', 'published'),
-      limit(100)
+      limit(120)
     );
     const snap = await getDocs(q);
     return snap.docs
       .map((d) => d.data() as MatchResult)
+      .filter((r) => r.matchId === matchId)
       .sort((a, b) => b.totalPoints - a.totalPoints);
   } catch (err) {
     handleFirestoreError(err, OperationType.LIST, 'results');
@@ -304,10 +340,20 @@ export async function adminUpdateResultAndVerify(params: {
   nextStatus: ResultStatus;
   reason: string;
 }): Promise<MatchResult> {
+  const safeKills = Number.isFinite(Number(params.kills))
+    ? Math.max(0, Math.min(100, Math.floor(Number(params.kills))))
+    : 0;
+  const safePlacement = Number.isFinite(Number(params.placement))
+    ? Math.max(1, Math.min(200, Math.floor(Number(params.placement))))
+    : 1;
+  const safeBonus = Number.isFinite(Number(params.bonusPoints))
+    ? Math.max(0, Math.min(10000, Math.floor(Number(params.bonusPoints))))
+    : 0;
+
   const calc = calculateScoreFromConfig(
-    params.kills,
-    params.placement,
-    params.bonusPoints,
+    safeKills,
+    safePlacement,
+    safeBonus,
     params.scoringConfig
   );
 
@@ -323,8 +369,8 @@ export async function adminUpdateResultAndVerify(params: {
 
   try {
     await updateDoc(doc(db, 'results', params.result.id), {
-      kills: Math.max(0, Math.floor(params.kills)),
-      placement: Math.max(1, Math.floor(params.placement)),
+      kills: safeKills,
+      placement: safePlacement,
       killPoints: calc.killPoints,
       placementPoints: calc.placementPoints,
       bonusPoints: calc.bonusPoints,

@@ -1,14 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { KeyRound, Save } from 'lucide-react';
+import { BellRing, KeyRound, Save } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
   sendForgotPasswordEmail,
   updateNotificationPrefs,
 } from '../services/authService';
+import {
+  BrowserNotificationPermission,
+  getBrowserNotificationPermission,
+  requestBrowserNotificationPermission,
+} from '../services/notificationService';
 import { NotificationPrefs } from '../types';
+import { getErrorMessage } from '../utils/format';
 import { EmptyState } from '../components/common/UIPrimitives';
+import { PWAInstallButton } from '../components/common/PWAInstallButton';
 
 export const SettingsPage: React.FC = () => {
   const { firebaseUser, privateAccount, refreshSession } = useAuth();
@@ -23,6 +30,9 @@ export const SettingsPage: React.FC = () => {
     pushEnabled: false,
   });
   const [saving, setSaving] = useState(false);
+  const [browserPerm, setBrowserPerm] = useState<BrowserNotificationPermission>(() =>
+    getBrowserNotificationPermission()
+  );
 
   useEffect(() => {
     if (privateAccount?.notificationPrefs) {
@@ -54,7 +64,7 @@ export const SettingsPage: React.FC = () => {
       await refreshSession();
       showToast('Notification preferences saved.', 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to save preferences.', 'error');
+      showToast(getErrorMessage(err, 'Failed to save preferences.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -65,9 +75,11 @@ export const SettingsPage: React.FC = () => {
       <div>
         <h2 className="font-display text-3xl font-bold text-[#F5F7FA]">Account Settings</h2>
         <p className="text-xs text-[#8E95A5] mt-1">
-          Notification preferences and security controls
+          Notification preferences, mobile app installation, and security controls
         </p>
       </div>
+
+      <PWAInstallButton variant="card" />
 
       <section className="bg-[#13151A] border border-white/8 rounded-xl p-6 space-y-4">
         <h3 className="font-display text-xl font-bold text-[#F5F7FA]">
@@ -97,6 +109,54 @@ export const SettingsPage: React.FC = () => {
             </label>
           ))}
         </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-white/6">
+          <div>
+            <p className="text-sm font-medium text-[#F5F7FA]">Device Push Alerts</p>
+            <p className="text-xs text-[#8E95A5]">
+              {browserPerm === 'granted'
+                ? 'Browser permission granted'
+                : browserPerm === 'denied'
+                  ? 'Blocked in browser settings'
+                  : browserPerm === 'unsupported'
+                    ? 'In-app alerts active on this browser'
+                    : 'Allow browser alerts for Room ID & wallet credits'}
+            </p>
+          </div>
+          {browserPerm === 'default' ? (
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const res = await requestBrowserNotificationPermission();
+                  setBrowserPerm(res);
+                  if (res === 'granted') {
+                    const next = { ...prefs, pushEnabled: true };
+                    setPrefs(next);
+                    await updateNotificationPrefs(firebaseUser.uid, next);
+                    await refreshSession();
+                    showToast('Device notifications enabled!', 'success');
+                  } else if (res === 'denied') {
+                    showToast('Notifications blocked in browser settings.', 'info');
+                  }
+                } catch (err) {
+                  showToast(getErrorMessage(err, 'Failed to enable device alerts.'), 'error');
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#A3FF12]/15 border border-[#A3FF12]/40 text-xs font-bold text-[#A3FF12] hover:bg-[#A3FF12]/25 cursor-pointer self-start"
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              Allow Notifications
+            </button>
+          ) : browserPerm === 'granted' ? (
+            <input
+              type="checkbox"
+              checked={prefs.pushEnabled}
+              onChange={(e) => setPrefs((p) => ({ ...p, pushEnabled: e.target.checked }))}
+              className="w-4 h-4 accent-[#A3FF12]"
+            />
+          ) : null}
+        </div>
         <button
           type="button"
           disabled={saving}
@@ -119,8 +179,15 @@ export const SettingsPage: React.FC = () => {
           onClick={async () => {
             const targetEmail = privateAccount?.email || firebaseUser.email;
             if (!targetEmail) return;
-            await sendForgotPasswordEmail(targetEmail);
-            showToast('Password reset link dispatched to your email.', 'success');
+            try {
+              await sendForgotPasswordEmail(targetEmail);
+              showToast('Password reset link dispatched to your email.', 'success');
+            } catch (err) {
+              showToast(
+                getErrorMessage(err, 'Failed to send password reset email.'),
+                'error'
+              );
+            }
           }}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1A1D24] border border-white/10 text-xs font-semibold text-[#F5F7FA] hover:bg-[#252932] cursor-pointer"
         >

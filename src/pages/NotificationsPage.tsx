@@ -1,23 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, BellRing, CheckCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { updateNotificationPrefs } from '../services/authService';
 import {
+  BrowserNotificationPermission,
   checkPushMessagingSupport,
+  getBrowserNotificationPermission,
   markAllNotificationsRead,
   markNotificationRead,
+  requestBrowserNotificationPermission,
+  showLocalBrowserNotification,
 } from '../services/notificationService';
-import { formatDateTime } from '../utils/format';
+import { formatDateTime, getErrorMessage } from '../utils/format';
 import { EmptyState } from '../components/common/UIPrimitives';
 
 export const NotificationsPage: React.FC = () => {
-  const { firebaseUser, notifications, unreadCount } = useAuth();
+  const { firebaseUser, privateAccount, notifications, unreadCount, refreshSession } = useAuth();
   const { showToast } = useToast();
   const [pushStatus, setPushStatus] = useState<string>('');
+  const [browserPerm, setBrowserPerm] = useState<BrowserNotificationPermission>(() =>
+    getBrowserNotificationPermission()
+  );
 
   useEffect(() => {
-    checkPushMessagingSupport().then((res) => setPushStatus(res.reason));
+    setBrowserPerm(getBrowserNotificationPermission());
+    checkPushMessagingSupport()
+      .then((res) => setPushStatus(res.reason))
+      .catch(() => setPushStatus('In-app notifications active'));
   }, []);
 
   if (!firebaseUser) {
@@ -47,19 +58,62 @@ export const NotificationsPage: React.FC = () => {
           <p className="text-xs text-[#8E95A5] mt-1">{pushStatus}</p>
         </div>
 
-        {unreadCount > 0 && (
-          <button
-            type="button"
-            onClick={async () => {
-              await markAllNotificationsRead(firebaseUser.uid);
-              showToast('All notifications marked as read.', 'success');
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1A1D24] border border-white/10 text-xs font-semibold text-[#F5F7FA] hover:bg-[#252932] cursor-pointer shrink-0"
-          >
-            <CheckCheck className="w-4 h-4 text-[#A3FF12]" />
-            Mark All as Read
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {browserPerm === 'default' && (
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const res = await requestBrowserNotificationPermission();
+                  setBrowserPerm(res);
+                  if (res === 'granted') {
+                    if (privateAccount?.notificationPrefs) {
+                      await updateNotificationPrefs(firebaseUser.uid, {
+                        ...privateAccount.notificationPrefs,
+                        pushEnabled: true,
+                      });
+                      await refreshSession();
+                    }
+                    await showLocalBrowserNotification(
+                      'CLUTCHZONE Alerts Enabled',
+                      'You will now receive match & wallet notifications.',
+                      'clutchzone_notif_enable'
+                    );
+                    showToast('Browser notifications enabled!', 'success');
+                  } else if (res === 'denied') {
+                    showToast('Notifications blocked in browser settings.', 'info');
+                  }
+                } catch (err) {
+                  showToast(getErrorMessage(err, 'Failed to enable notifications.'), 'error');
+                }
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-xs font-bold hover:bg-[#B8FF47] cursor-pointer"
+            >
+              <BellRing className="w-4 h-4" />
+              Enable Alerts
+            </button>
+          )}
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await markAllNotificationsRead(firebaseUser.uid);
+                  showToast('All notifications marked as read.', 'success');
+                } catch (err) {
+                  showToast(
+                    getErrorMessage(err, 'Failed to mark notifications as read.'),
+                    'error'
+                  );
+                }
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1A1D24] border border-white/10 text-xs font-semibold text-[#F5F7FA] hover:bg-[#252932] cursor-pointer"
+            >
+              <CheckCheck className="w-4 h-4 text-[#A3FF12]" />
+              Mark All as Read
+            </button>
+          )}
+        </div>
       </div>
 
       {notifications.length === 0 ? (
@@ -100,7 +154,16 @@ export const NotificationsPage: React.FC = () => {
                 {!item.read && (
                   <button
                     type="button"
-                    onClick={() => markNotificationRead(item.id)}
+                    onClick={async () => {
+                      try {
+                        await markNotificationRead(item.id);
+                      } catch (err) {
+                        showToast(
+                          getErrorMessage(err, 'Could not mark notification read.'),
+                          'error'
+                        );
+                      }
+                    }}
                     className="px-3 py-1.5 rounded-lg bg-[#1A1D24] text-xs font-medium text-[#F5F7FA] hover:bg-[#252932] cursor-pointer"
                   >
                     Mark Read

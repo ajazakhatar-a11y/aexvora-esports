@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /tournaments
+Allow: /leaderboard
+Allow: /auth
+
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /wallet
+Disallow: /settings
+Disallow: /profile
+Disallow: /matches
+Disallow: /teams
+Disallow: /notifications
+
+Sitemap: https://genuine-bulwark-sc43l.web.app/sitemap.xml

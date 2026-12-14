@@ -15,6 +15,7 @@ import {
   transferTeamLeadership,
 } from '../services/teamService';
 import { Team, TeamInvitation, UserProfile } from '../types';
+import { getErrorMessage } from '../utils/format';
 import { EmptyState, SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
 
 export const TeamsPage: React.FC = () => {
@@ -53,6 +54,8 @@ export const TeamsPage: React.FC = () => {
       if (tList.length > 0 && !inviteTeamId) {
         setInviteTeamId(tList[0].id);
       }
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to load teams.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -98,7 +101,7 @@ export const TeamsPage: React.FC = () => {
       showToast(`Team [${created.tag}] ${created.name} created.`, 'success');
       await loadTeamsData();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to create team.', 'error');
+      showToast(getErrorMessage(err, 'Failed to create team.'), 'error');
     } finally {
       setCreating(false);
     }
@@ -110,6 +113,8 @@ export const TeamsPage: React.FC = () => {
     try {
       const found = await searchActivePlayers(playerQuery);
       setSearchResults(found.filter((u) => u.uid !== profile.uid));
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Player search failed.'), 'error');
     } finally {
       setSearching(false);
     }
@@ -129,7 +134,7 @@ export const TeamsPage: React.FC = () => {
       await inviteTeammate(targetTeam, profile, target);
       showToast(`Invitation sent to @${target.username}.`, 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Could not send invite.', 'error');
+      showToast(getErrorMessage(err, 'Could not send invite.'), 'error');
     }
   };
 
@@ -146,7 +151,7 @@ export const TeamsPage: React.FC = () => {
       );
       await loadTeamsData();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Action failed.', 'error');
+      showToast(getErrorMessage(err, 'Action failed.'), 'error');
     }
   };
 
@@ -365,9 +370,13 @@ export const TeamsPage: React.FC = () => {
                             confirmLabel: 'Disband',
                           });
                           if (!ok) return;
-                          await deleteTeam(team.id);
-                          showToast('Team disbanded.', 'info');
-                          await loadTeamsData();
+                          try {
+                            await deleteTeam(team.id);
+                            showToast('Team disbanded.', 'info');
+                            await loadTeamsData();
+                          } catch (err) {
+                            showToast(getErrorMessage(err, 'Failed to disband team.'), 'error');
+                          }
                         }}
                         className="p-2 rounded-lg text-rose-400 hover:bg-rose-500/10 cursor-pointer"
                         title="Disband team"
@@ -399,9 +408,16 @@ export const TeamsPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={async () => {
-                                await transferTeamLeadership(team, m.uid);
-                                showToast(`Transferred leadership to @${m.username}.`, 'success');
-                                await loadTeamsData();
+                                try {
+                                  await transferTeamLeadership(team, m.uid);
+                                  showToast(`Transferred leadership to @${m.username}.`, 'success');
+                                  await loadTeamsData();
+                                } catch (err) {
+                                  showToast(
+                                    getErrorMessage(err, 'Failed to transfer leadership.'),
+                                    'error'
+                                  );
+                                }
                               }}
                               className="text-xs text-[#A3FF12] hover:underline cursor-pointer"
                             >
@@ -410,9 +426,16 @@ export const TeamsPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={async () => {
-                                await removeOrLeaveTeam(team, m.uid);
-                                showToast(`Removed @${m.username}.`, 'info');
-                                await loadTeamsData();
+                                try {
+                                  await removeOrLeaveTeam(team, m.uid);
+                                  showToast(`Removed @${m.username}.`, 'info');
+                                  await loadTeamsData();
+                                } catch (err) {
+                                  showToast(
+                                    getErrorMessage(err, 'Failed to remove teammate.'),
+                                    'error'
+                                  );
+                                }
                               }}
                               className="text-xs text-rose-400 hover:underline cursor-pointer"
                             >
@@ -425,9 +448,13 @@ export const TeamsPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={async () => {
-                              await removeOrLeaveTeam(team, profile.uid);
-                              showToast('Left team.', 'info');
-                              await loadTeamsData();
+                              try {
+                                await removeOrLeaveTeam(team, profile.uid);
+                                showToast('Left team.', 'info');
+                                await loadTeamsData();
+                              } catch (err) {
+                                showToast(getErrorMessage(err, 'Failed to leave team.'), 'error');
+                              }
                             }}
                             className="text-xs text-rose-400 hover:underline cursor-pointer"
                           >

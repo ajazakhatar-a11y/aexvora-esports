@@ -12,6 +12,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import {
+  Timestamp,
   collection,
   doc,
   getDoc,
@@ -32,6 +33,7 @@ import {
   handleFirestoreError,
   storage,
 } from '../firebase/config';
+import { DEFAULT_AVATAR_URL } from '../assets/media';
 import {
   AdminRoleDoc,
   NotificationPrefs,
@@ -39,9 +41,10 @@ import {
   UserProfile,
   UserRole,
   VALIDATION_LIMITS,
+  VirtualWallet,
 } from '../types';
 
-export const DEFAULT_AVATAR_URL = '/src/assets/images/avatar_pro_player_1_1797130824749.jpg';
+export { DEFAULT_AVATAR_URL };
 
 const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   registration: true,
@@ -70,15 +73,32 @@ export async function uploadAvatarFile(uid: string, file: File): Promise<string>
   }
   const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
   const storageRef = ref(storage, `avatars/${uid}/profile_${Date.now()}.${ext}`);
-  await uploadBytes(storageRef, file, { contentType: file.type });
-  return getDownloadURL(storageRef);
+  try {
+    await uploadBytes(storageRef, file, { contentType: file.type });
+    return await getDownloadURL(storageRef);
+  } catch (err) {
+    console.warn('Avatar upload error:', err);
+    throw new Error('Could not upload avatar image to storage. Please check storage permissions or try another image.');
+  }
 }
+
+const pendingRegistrationOverrides = new Map<
+  string,
+  {
+    fullName?: string;
+    username?: string;
+    avatarUrl?: string;
+  }
+>();
+
+const pendingSignupGates = new Map<string, Promise<void>>();
 
 const inFlightEnsureUser = new Map<
   string,
   Promise<{
     profile: UserProfile;
     privateAccount: UserPrivateAccount;
+    wallet: VirtualWallet;
     effectiveRole: UserRole;
   }>
 >();
@@ -93,8 +113,18 @@ export async function ensureUserDocuments(
 ): Promise<{
   profile: UserProfile;
   privateAccount: UserPrivateAccount;
+  wallet: VirtualWallet;
   effectiveRole: UserRole;
 }> {
+  const emailKey = (user.email || '').trim().toLowerCase();
+  if (!overrides && emailKey && pendingSignupGates.has(emailKey)) {
+    try {
+      await pendingSignupGates.get(emailKey);
+    } catch {
+      // Proceed even if signup gate rejected
+    }
+  }
+
   const existingTask = inFlightEnsureUser.get(user.uid);
   if (existingTask && !overrides) {
     return existingTask;
@@ -119,6 +149,7 @@ async function ensureUserDocumentsInternal(
 ): Promise<{
   profile: UserProfile;
   privateAccount: UserPrivateAccount;
+  wallet: VirtualWallet;
   effectiveRole: UserRole;
 }> {
   const uid = user.uid;
@@ -141,19 +172,30 @@ async function ensureUserDocumentsInternal(
     user.email?.toLowerCase() === SUPER_ADMIN_BOOTSTRAP_EMAIL.toLowerCase() &&
     user.emailVerified;
 
+  const emailKey = (user.email || '').trim().toLowerCase();
+  const effectiveOverrides =
+    overrides || (emailKey ? pendingRegistrationOverrides.get(emailKey) : undefined);
+  if (emailKey && pendingRegistrationOverrides.has(emailKey)) {
+    pendingRegistrationOverrides.delete(emailKey);
+  }
+
+  const resolvedEmail = (
+    user.email && user.email.trim().length >= 3 ? user.email.trim() : `${uid.slice(0, 8)}@clutchzone.local`
+  ).slice(0, 254);
+
   if (!existingProfile) {
-    const rawName = (overrides?.fullName || user.displayName || 'Aexvora Player').trim();
-    const fullName = rawName.slice(0, VALIDATION_LIMITS.FULL_NAME_MAX) || 'Aexvora Player';
+    const rawName = (effectiveOverrides?.fullName || user.displayName || 'CLUTCHZONE Player').trim();
+    const fullName = rawName.slice(0, VALIDATION_LIMITS.FULL_NAME_MAX) || 'CLUTCHZONE Player';
     const rawUsername =
-      overrides?.username ||
+      effectiveOverrides?.username ||
       (user.email ? user.email.split('@')[0] : '') ||
       `player_${uid.slice(0, 6)}`;
     const username = sanitizeUsername(rawUsername);
-    const avatarUrl = (overrides?.avatarUrl || user.photoURL || DEFAULT_AVATAR_URL).slice(0, 2048);
+    const avatarUrl = (effectiveOverrides?.avatarUrl || user.photoURL || DEFAULT_AVATAR_URL).slice(0, 2048);
 
     const newProfilePayload = {
       uid,
-      fullName: fullName.length >= 2 ? fullName : 'Aexvora Player',
+      fullName: fullName.length >= 2 ? fullName : 'CLUTCHZONE Player',
       username,
       avatarUrl,
       freeFireIgn: '',
@@ -181,7 +223,7 @@ async function ensureUserDocumentsInternal(
     try {
       await setDoc(privateDocRef, {
         uid,
-        email: (user.email || '').slice(0, 254),
+        email: resolvedEmail,
         emailVerified: Boolean(user.emailVerified),
         notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
         updatedAt: serverTimestamp(),
@@ -218,11 +260,22 @@ async function ensureUserDocumentsInternal(
 
     const freshProfileSnap = await getDoc(userDocRef);
     const freshPrivateSnap = await getDoc(privateDocRef);
+    const freshWalletSnap = await getDoc(walletDocRef);
     existingProfile = freshProfileSnap.data() as UserProfile;
     const privateAccount = freshPrivateSnap.data() as UserPrivateAccount;
+    const wallet: VirtualWallet = freshWalletSnap.exists()
+      ? (freshWalletSnap.data() as VirtualWallet)
+      : {
+          userId: uid,
+          availablePoints: 0,
+          earnedPoints: 0,
+          spentPoints: 0,
+          updatedAt: Timestamp.now(),
+        };
     return {
       profile: existingProfile,
       privateAccount,
+      wallet,
       effectiveRole: isBootstrapSuperAdmin ? 'super_admin' : existingProfile.role,
     };
   }
@@ -234,7 +287,7 @@ async function ensureUserDocumentsInternal(
     if (!privSnap.exists()) {
       await setDoc(privateDocRef, {
         uid,
-        email: (user.email || '').slice(0, 254),
+        email: resolvedEmail,
         emailVerified: Boolean(user.emailVerified),
         notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
         updatedAt: serverTimestamp(),
@@ -254,7 +307,14 @@ async function ensureUserDocumentsInternal(
     handleFirestoreError(err, OperationType.GET, `users/${uid}/private/account`);
   }
 
-  // Ensure wallet doc exists
+  // Ensure wallet doc exists and capture it
+  let wallet: VirtualWallet = {
+    userId: uid,
+    availablePoints: 0,
+    earnedPoints: 0,
+    spentPoints: 0,
+    updatedAt: Timestamp.now(),
+  };
   try {
     const wSnap = await getDoc(walletDocRef);
     if (!wSnap.exists()) {
@@ -265,6 +325,12 @@ async function ensureUserDocumentsInternal(
         spentPoints: 0,
         updatedAt: serverTimestamp(),
       });
+      const createdSnap = await getDoc(walletDocRef);
+      if (createdSnap.exists()) {
+        wallet = createdSnap.data() as VirtualWallet;
+      }
+    } else {
+      wallet = wSnap.data() as VirtualWallet;
     }
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, `virtualWallets/${uid}`);
@@ -302,7 +368,7 @@ async function ensureUserDocumentsInternal(
     }
   }
 
-  return { profile: existingProfile, privateAccount, effectiveRole };
+  return { profile: existingProfile, privateAccount, wallet, effectiveRole };
 }
 
 export async function loginWithGoogle(): Promise<User> {
@@ -336,23 +402,49 @@ export async function registerWithEmail(params: {
     throw new Error('Username must be 3-32 characters using letters, numbers, or underscores.');
   }
 
-  const cred = await createUserWithEmailAndPassword(auth, params.email.trim(), params.password);
-  let avatarUrl = DEFAULT_AVATAR_URL;
-  if (params.avatarFile) {
-    try {
-      avatarUrl = await uploadAvatarFile(cred.user.uid, params.avatarFile);
-    } catch (uploadErr) {
-      console.warn('Avatar upload skipped:', uploadErr);
-    }
-  }
-  await updateProfile(cred.user, { displayName: cleanFullName, photoURL: avatarUrl });
-  await sendEmailVerification(cred.user);
-  await ensureUserDocuments(cred.user, {
+  const normalizedEmail = params.email.trim().toLowerCase();
+  pendingRegistrationOverrides.set(normalizedEmail, {
     fullName: cleanFullName,
     username: cleanUsername,
-    avatarUrl,
   });
-  return cred.user;
+
+  let releaseGate!: () => void;
+  const gatePromise = new Promise<void>((resolve) => {
+    releaseGate = resolve;
+  });
+  pendingSignupGates.set(normalizedEmail, gatePromise);
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, params.email.trim(), params.password);
+    let avatarUrl = DEFAULT_AVATAR_URL;
+    if (params.avatarFile) {
+      try {
+        avatarUrl = await uploadAvatarFile(cred.user.uid, params.avatarFile);
+      } catch (uploadErr) {
+        console.warn('Avatar upload skipped:', uploadErr);
+      }
+    }
+    pendingRegistrationOverrides.set(normalizedEmail, {
+      fullName: cleanFullName,
+      username: cleanUsername,
+      avatarUrl,
+    });
+    await updateProfile(cred.user, { displayName: cleanFullName, photoURL: avatarUrl });
+    await sendEmailVerification(cred.user);
+    releaseGate();
+    pendingSignupGates.delete(normalizedEmail);
+
+    await ensureUserDocuments(cred.user, {
+      fullName: cleanFullName,
+      username: cleanUsername,
+      avatarUrl,
+    });
+    return cred.user;
+  } finally {
+    releaseGate();
+    pendingSignupGates.delete(normalizedEmail);
+    pendingRegistrationOverrides.delete(normalizedEmail);
+  }
 }
 
 export async function loginWithEmail(email: string, password: string): Promise<User> {
@@ -362,6 +454,13 @@ export async function loginWithEmail(email: string, password: string): Promise<U
 }
 
 export async function logoutUser(): Promise<void> {
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    Object.keys(window.sessionStorage).forEach((key) => {
+      if (key.startsWith('clutchzone_notif_prompt_dismissed_') || key.startsWith('aexvora_notif_prompt_dismissed_')) {
+        window.sessionStorage.removeItem(key);
+      }
+    });
+  }
   await signOut(auth);
 }
 
@@ -435,6 +534,35 @@ export async function updatePlayerProfile(
   try {
     await updateDoc(doc(db, 'users', uid), payload);
   } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
+  }
+}
+
+export async function updatePlayerFreeFireId(
+  uid: string,
+  freeFireIgn: string,
+  freeFireUid: string
+): Promise<void> {
+  const cleanIgn = freeFireIgn.trim();
+  const cleanUid = freeFireUid.trim();
+
+  if (cleanIgn.length < 2 || cleanIgn.length > VALIDATION_LIMITS.FF_IGN_MAX) {
+    throw new Error('Free Fire Username (IGN) must be 2–40 characters.');
+  }
+  if (cleanUid.length < 5 || cleanUid.length > VALIDATION_LIMITS.FF_UID_MAX) {
+    throw new Error('Free Fire UID must be 5–24 characters.');
+  }
+
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      freeFireIgn: cleanIgn,
+      freeFireUid: cleanUid,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (err instanceof Error && !err.message.includes('Missing or insufficient permissions')) {
+      throw err;
+    }
     handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
   }
 }

@@ -12,12 +12,13 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { getMessaging, isSupported } from 'firebase/messaging';
-import { OperationType, db, handleFirestoreError } from '../firebase/config';
+import { OperationType, auth, db, handleFirestoreError } from '../firebase/config';
 import { AppNotification } from '../types';
 
 export function subscribeUserNotifications(
   uid: string,
-  onData: (items: AppNotification[]) => void
+  onData: (items: AppNotification[]) => void,
+  onError?: (error: unknown) => void
 ): () => void {
   const q = query(
     collection(db, 'notifications'),
@@ -37,7 +38,10 @@ export function subscribeUserNotifications(
       onData(list);
     },
     (error) => {
-      handleFirestoreError(error, OperationType.LIST, 'notifications');
+      if (auth.currentUser) {
+        console.warn('Notifications subscription error:', error);
+      }
+      onError?.(error);
     }
   );
 }
@@ -161,3 +165,45 @@ export async function checkPushMessagingSupport(): Promise<{
     };
   }
 }
+
+export type BrowserNotificationPermission = NotificationPermission | 'unsupported';
+
+export function getBrowserNotificationPermission(): BrowserNotificationPermission {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return 'unsupported';
+  }
+  return Notification.permission;
+}
+
+export async function requestBrowserNotificationPermission(): Promise<BrowserNotificationPermission> {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return 'unsupported';
+  }
+  try {
+    return await Notification.requestPermission();
+  } catch {
+    return Notification.permission;
+  }
+}
+
+export async function showLocalBrowserNotification(
+  title: string,
+  body: string,
+  tag?: string
+): Promise<void> {
+  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) {
+        await reg.showNotification(title, { body, tag });
+        return;
+      }
+    }
+    new Notification(title, { body, tag });
+  } catch {
+    // Ignore environments where direct Notification constructor is restricted
+  }
+}
+
