@@ -33,6 +33,7 @@ jobs:
       - name: Install dependencies and build web app
         run: |
           npm install --legacy-peer-deps
+          npm run lint
           npm run build
 
       - name: Initialize Capacitor Android project
@@ -68,14 +69,31 @@ jobs:
           cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk CLUTCHZONE.apk
 
+      - name: Verify generated APK archive
+        run: |
+          test -s CLUTCHZONE.apk
+          unzip -t CLUTCHZONE.apk > /dev/null
+          ls -lh CLUTCHZONE.apk
+
       - name: Upload CLUTCHZONE.apk Artifact
         uses: actions/upload-artifact@v4
         with:
           name: CLUTCHZONE-APK
           path: CLUTCHZONE.apk
 
-      - name: Attach APK to GitHub Release (on version tags)
+      - name: Create Draft GitHub Release with APK (on version tags)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          draft: true
+          name: CLUTCHZONE v1.0.0
+          body: |
+            CLUTCHZONE — Initial Android Release
+
+            - Initial application release.
+            - Modern gaming interface.
+            - User authentication.
+            - Tournament dashboard.
+            - Firebase integration.
+            - Performance and UI improvements.
           files: CLUTCHZONE.apk
