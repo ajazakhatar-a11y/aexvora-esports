@@ -9,8 +9,9 @@ import {
 } from '../services/authService';
 import {
   BrowserNotificationPermission,
+  checkAppNotificationPermission,
   getBrowserNotificationPermission,
-  requestBrowserNotificationPermission,
+  requestAppNotificationPermission,
 } from '../services/notificationService';
 import { NotificationPrefs } from '../types';
 import { getErrorMessage } from '../utils/format';
@@ -33,6 +34,16 @@ export const SettingsPage: React.FC = () => {
   const [browserPerm, setBrowserPerm] = useState<BrowserNotificationPermission>(() =>
     getBrowserNotificationPermission()
   );
+
+  useEffect(() => {
+    let active = true;
+    void checkAppNotificationPermission().then((perm) => {
+      if (active) setBrowserPerm(perm);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (privateAccount?.notificationPrefs) {
@@ -115,12 +126,12 @@ export const SettingsPage: React.FC = () => {
             <p className="text-sm font-medium text-[#F5F7FA]">Device Push Alerts</p>
             <p className="text-xs text-[#8E95A5]">
               {browserPerm === 'granted'
-                ? 'Browser permission granted'
+                ? 'Device permission granted'
                 : browserPerm === 'denied'
-                  ? 'Blocked in browser settings'
+                  ? 'Blocked in device settings'
                   : browserPerm === 'unsupported'
-                    ? 'In-app alerts active on this browser'
-                    : 'Allow browser alerts for Room ID & wallet credits'}
+                    ? 'In-app alerts active on this device'
+                    : 'Allow device alerts for Room ID & wallet credits'}
             </p>
           </div>
           {browserPerm === 'default' ? (
@@ -128,7 +139,7 @@ export const SettingsPage: React.FC = () => {
               type="button"
               onClick={async () => {
                 try {
-                  const res = await requestBrowserNotificationPermission();
+                  const res = await requestAppNotificationPermission();
                   setBrowserPerm(res);
                   if (res === 'granted') {
                     const next = { ...prefs, pushEnabled: true };
@@ -137,7 +148,7 @@ export const SettingsPage: React.FC = () => {
                     await refreshSession();
                     showToast('Device notifications enabled!', 'success');
                   } else if (res === 'denied') {
-                    showToast('Notifications blocked in browser settings.', 'info');
+                    showToast('Notifications blocked in device settings.', 'info');
                   }
                 } catch (err) {
                   showToast(getErrorMessage(err, 'Failed to enable device alerts.'), 'error');

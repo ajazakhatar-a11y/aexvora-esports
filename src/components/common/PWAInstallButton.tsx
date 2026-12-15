@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Check, Copy, Download, Share, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 
+import { isNativeAndroidApp } from '../../utils/platform';
+
 interface PWAInstallButtonProps {
   variant?: 'header' | 'inline' | 'card';
 }
@@ -11,7 +13,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
   const [showGuide, setShowGuide] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  if (isInstalled) {
+  if (isInstalled || isNativeAndroidApp()) {
     return null;
   }
 

@@ -5,10 +5,21 @@ import { useToast } from '../../context/ToastContext';
 import { updateNotificationPrefs } from '../../services/authService';
 import {
   BrowserNotificationPermission,
+  checkAppNotificationPermission,
   getBrowserNotificationPermission,
-  requestBrowserNotificationPermission,
+  requestAppNotificationPermission,
   showLocalBrowserNotification,
 } from '../../services/notificationService';
+import { NotificationPrefs } from '../../types';
+
+const FALLBACK_PREFS: NotificationPrefs = {
+  registration: true,
+  roomPublished: true,
+  results: true,
+  teamInvites: true,
+  announcements: true,
+  pushEnabled: true,
+};
 
 export const NotificationPermissionPrompt: React.FC = () => {
   const { authReady, firebaseUser, privateAccount, refreshSession } = useAuth();
@@ -25,39 +36,51 @@ export const NotificationPermissionPrompt: React.FC = () => {
   const sessionKey = uid ? `clutchzone_notif_prompt_dismissed_${uid}` : '';
 
   useEffect(() => {
+    let active = true;
+
     if (!authReady || !uid) {
       setVisible(false);
-      return;
+      return () => {
+        active = false;
+      };
     }
 
-    const currentPerm = getBrowserNotificationPermission();
-    setPermission(currentPerm);
+    const syncPermissions = async () => {
+      const currentPerm = await checkAppNotificationPermission();
+      if (!active) return;
+      setPermission(currentPerm);
 
-    // Keep Firestore preference aligned if permission was already granted
-    if (
-      currentPerm === 'granted' &&
-      privateAccount?.notificationPrefs &&
-      !privateAccount.notificationPrefs.pushEnabled &&
-      syncedUidRef.current !== uid
-    ) {
-      syncedUidRef.current = uid;
-      void updateNotificationPrefs(uid, {
-        ...privateAccount.notificationPrefs,
-        pushEnabled: true,
-      }).catch(() => {});
-    }
+      if (
+        currentPerm === 'granted' &&
+        privateAccount?.notificationPrefs &&
+        !privateAccount.notificationPrefs.pushEnabled &&
+        syncedUidRef.current !== uid
+      ) {
+        syncedUidRef.current = uid;
+        void updateNotificationPrefs(uid, {
+          ...privateAccount.notificationPrefs,
+          pushEnabled: true,
+        }).catch(() => {});
+      }
 
-    if (currentPerm !== 'default') {
-      setVisible(false);
-      return;
-    }
+      if (currentPerm !== 'default') {
+        setVisible(false);
+        return;
+      }
 
-    const dismissed =
-      typeof window !== 'undefined' &&
-      window.sessionStorage?.getItem(sessionKey) === '1';
-    if (!dismissed) {
-      setVisible(true);
-    }
+      const dismissed =
+        typeof window !== 'undefined' &&
+        window.sessionStorage?.getItem(sessionKey) === '1';
+      if (!dismissed) {
+        setVisible(true);
+      }
+    };
+
+    void syncPermissions();
+
+    return () => {
+      active = false;
+    };
   }, [authReady, uid, sessionKey, privateAccount]);
 
   if (!visible || !uid || permission !== 'default') {
@@ -74,33 +97,30 @@ export const NotificationPermissionPrompt: React.FC = () => {
   const handleAllow = async () => {
     setRequesting(true);
     try {
-      const result = await requestBrowserNotificationPermission();
+      const result = await requestAppNotificationPermission();
       setPermission(result);
+      const basePrefs = privateAccount?.notificationPrefs || FALLBACK_PREFS;
 
       if (result === 'granted') {
-        if (privateAccount?.notificationPrefs) {
-          await updateNotificationPrefs(uid, {
-            ...privateAccount.notificationPrefs,
-            pushEnabled: true,
-          });
-          await refreshSession();
-        }
+        await updateNotificationPrefs(uid, {
+          ...basePrefs,
+          pushEnabled: true,
+        }).catch(() => {});
+        await refreshSession().catch(() => {});
         await showLocalBrowserNotification(
           'CLUTCHZONE Alerts Enabled',
           'You will now get Room ID, match, and Rupee wallet updates.',
           'clutchzone_welcome'
         );
-        showToast('Notifications enabled!', 'success');
+        showToast('Permissions & match notifications enabled!', 'success');
         setVisible(false);
       } else if (result === 'denied') {
-        if (privateAccount?.notificationPrefs) {
-          await updateNotificationPrefs(uid, {
-            ...privateAccount.notificationPrefs,
-            pushEnabled: false,
-          }).catch(() => {});
-        }
+        await updateNotificationPrefs(uid, {
+          ...basePrefs,
+          pushEnabled: false,
+        }).catch(() => {});
         markDismissed();
-        showToast('Notifications blocked in browser settings.', 'info');
+        showToast('Notifications blocked in device settings. You can enable them anytime in Settings.', 'info');
       } else {
         markDismissed();
       }
@@ -136,7 +156,7 @@ export const NotificationPermissionPrompt: React.FC = () => {
             Allow Match Notifications
           </h3>
           <p className="text-xs text-[#8E95A5] leading-relaxed">
-            Get instant alerts for Room ID &amp; Password drops, tournament updates, and PhonePe wallet credits.
+            Allow CLUTCHZONE permissions to receive instant Room ID &amp; Password alerts, match updates, and wallet rewards.
           </p>
         </div>
 

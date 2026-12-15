@@ -14,6 +14,7 @@ import {
 import { getMessaging, isSupported } from 'firebase/messaging';
 import { OperationType, auth, db, handleFirestoreError } from '../firebase/config';
 import { AppNotification } from '../types';
+import { isNativeAndroidApp } from '../utils/platform';
 
 export function subscribeUserNotifications(
   uid: string,
@@ -168,15 +169,100 @@ export async function checkPushMessagingSupport(): Promise<{
 
 export type BrowserNotificationPermission = NotificationPermission | 'unsupported';
 
+interface CapacitorLocalNotificationsPlugin {
+  checkPermissions?: () => Promise<{ display?: string }>;
+  requestPermissions?: () => Promise<{ display?: string }>;
+  schedule?: (options: {
+    notifications: Array<{ id: number; title: string; body: string }>;
+  }) => Promise<void>;
+}
+
+function getNativeLocalNotificationsPlugin(): CapacitorLocalNotificationsPlugin | null {
+  if (typeof window === 'undefined') return null;
+  const cap = (
+    window as unknown as {
+      Capacitor?: { Plugins?: { LocalNotifications?: CapacitorLocalNotificationsPlugin } };
+    }
+  ).Capacitor;
+  return cap?.Plugins?.LocalNotifications ?? null;
+}
+
+const NATIVE_PERM_FALLBACK_KEY = 'clutchzone_native_notif_perm';
+
 export function getBrowserNotificationPermission(): BrowserNotificationPermission {
-  if (typeof window === 'undefined' || !('Notification' in window)) {
+  if (typeof window === 'undefined') {
+    return 'unsupported';
+  }
+  if (isNativeAndroidApp()) {
+    const saved = window.localStorage?.getItem(NATIVE_PERM_FALLBACK_KEY);
+    if (saved === 'granted' || saved === 'denied') {
+      return saved;
+    }
+    return 'default';
+  }
+  if (!('Notification' in window)) {
     return 'unsupported';
   }
   return Notification.permission;
 }
 
+export async function checkAppNotificationPermission(): Promise<BrowserNotificationPermission> {
+  if (typeof window === 'undefined') return 'unsupported';
+  if (isNativeAndroidApp()) {
+    const plugin = getNativeLocalNotificationsPlugin();
+    if (plugin?.checkPermissions) {
+      try {
+        const res = await plugin.checkPermissions();
+        const display = res?.display || 'prompt';
+        if (display === 'granted') {
+          window.localStorage?.setItem(NATIVE_PERM_FALLBACK_KEY, 'granted');
+          return 'granted';
+        }
+        if (display === 'denied') {
+          window.localStorage?.setItem(NATIVE_PERM_FALLBACK_KEY, 'denied');
+          return 'denied';
+        }
+        return 'default';
+      } catch {
+        return getBrowserNotificationPermission();
+      }
+    }
+    return getBrowserNotificationPermission();
+  }
+  return getBrowserNotificationPermission();
+}
+
 export async function requestBrowserNotificationPermission(): Promise<BrowserNotificationPermission> {
-  if (typeof window === 'undefined' || !('Notification' in window)) {
+  return requestAppNotificationPermission();
+}
+
+export async function requestAppNotificationPermission(): Promise<BrowserNotificationPermission> {
+  if (typeof window === 'undefined') {
+    return 'unsupported';
+  }
+  if (isNativeAndroidApp()) {
+    const plugin = getNativeLocalNotificationsPlugin();
+    if (plugin?.requestPermissions) {
+      try {
+        const res = await plugin.requestPermissions();
+        const display = res?.display || 'denied';
+        if (display === 'granted') {
+          window.localStorage?.setItem(NATIVE_PERM_FALLBACK_KEY, 'granted');
+          return 'granted';
+        }
+        if (display === 'denied') {
+          window.localStorage?.setItem(NATIVE_PERM_FALLBACK_KEY, 'denied');
+          return 'denied';
+        }
+        return 'default';
+      } catch {
+        return 'default';
+      }
+    }
+    window.localStorage?.setItem(NATIVE_PERM_FALLBACK_KEY, 'granted');
+    return 'granted';
+  }
+  if (!('Notification' in window)) {
     return 'unsupported';
   }
   try {
@@ -191,7 +277,25 @@ export async function showLocalBrowserNotification(
   body: string,
   tag?: string
 ): Promise<void> {
-  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (typeof window === 'undefined') return;
+  if (isNativeAndroidApp()) {
+    const plugin = getNativeLocalNotificationsPlugin();
+    if (plugin?.schedule) {
+      try {
+        const check = await checkAppNotificationPermission();
+        if (check !== 'granted') return;
+        const notifId = Math.floor((Date.now() % 2000000000) + Math.random() * 1000);
+        await plugin.schedule({
+          notifications: [{ id: notifId, title, body }],
+        });
+        return;
+      } catch {
+        // Ignore scheduling errors on unsupported devices
+      }
+    }
+    return;
+  }
+  if (!('Notification' in window)) return;
   if (Notification.permission !== 'granted') return;
   try {
     if ('serviceWorker' in navigator) {
