@@ -41,6 +41,7 @@ function isTransientOfflineError(err: unknown): boolean {
     msg.includes('client is offline') ||
     msg.includes('could not reach cloud firestore') ||
     msg.includes('unavailable') ||
+    msg.includes('operation could not be completed') ||
     msg.includes('network')
   );
 }
@@ -90,9 +91,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setRetryingConnection(false);
     } catch (err) {
       if (auth.currentUser?.uid !== user.uid) return;
-      if (isTransientOfflineError(err) && attempt < 2 && typeof window !== 'undefined') {
+      if (isTransientOfflineError(err) && attempt < 3 && typeof window !== 'undefined') {
         setRetryingConnection(true);
-        const delayMs = attempt === 0 ? 1500 : 3500;
+        const delayMs = attempt === 0 ? 1200 : attempt === 1 ? 2500 : 4000;
         retryTimerRef.current = window.setTimeout(() => {
           if (auth.currentUser?.uid === user.uid) {
             void hydrateUser(auth.currentUser, attempt + 1);
