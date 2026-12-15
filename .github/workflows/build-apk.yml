@@ -85,19 +85,28 @@ jobs:
           cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk CLUTCHZONE.apk
 
-      - name: Verify generated APK archive and print SHA-1
+      - name: Verify generated APK archive and print SHA-1 & SHA-256
         run: |
           test -s CLUTCHZONE.apk
           unzip -t CLUTCHZONE.apk > /dev/null
           ls -lh CLUTCHZONE.apk
-          SHA1=$(keytool -printcert -jarfile CLUTCHZONE.apk | grep -m1 "SHA1:" | sed 's/.*SHA1:[[:space:]]*//')
+          CERT_INFO=$(keytool -printcert -jarfile CLUTCHZONE.apk 2>/dev/null || true)
+          if ! echo "$CERT_INFO" | grep -qiE "sha-?1:"; then
+            CERT_INFO=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android 2>/dev/null || true)
+          fi
+          SHA1=$(echo "$CERT_INFO" | grep -iE -m1 "sha-?1:" | sed -E 's/.*SHA-?1:[[:space:]]*//i')
+          SHA256=$(echo "$CERT_INFO" | grep -iE -m1 "sha-?256:" | sed -E 's/.*SHA-?256:[[:space:]]*//i')
+          echo "APK Package Name: com.clutchzone.app"
           echo "APK Signing SHA-1: $SHA1"
+          echo "APK Signing SHA-256: $SHA256"
           {
-            echo "### CLUTCHZONE APK Signing Fingerprint"
+            echo "### CLUTCHZONE APK Signing Fingerprints"
             echo "- Package Name: \`com.clutchzone.app\`"
-            echo "- SHA-1: \`$SHA1\`"
+            echo "- **SHA-1 (Add this in Firebase Project Settings):** \`$SHA1\`"
+            echo "- **SHA-256:** \`$SHA256\`"
+            echo "- **Web OAuth Client ID:** \`871134227596-3d6fqgkbrn8grq25abm3dioo9vrf8o1j.apps.googleusercontent.com\`"
             echo ""
-            echo "Add this Android app package name and SHA-1 in **Firebase Console → Project Settings → Your apps → Android** to enable native Gmail / Google Sign-In."
+            echo "In **Firebase Console → Project Settings → Your apps → com.clutchzone.app**, add the **SHA-1** fingerprint above (not SHA-256 alone), and ensure **Google** is enabled in **Authentication → Sign-in method**."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload CLUTCHZONE.apk Artifact

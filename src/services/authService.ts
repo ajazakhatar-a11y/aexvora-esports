@@ -442,10 +442,14 @@ async function loginWithGoogleNative(): Promise<User> {
     if (rawCode.startsWith('auth/') || rawMessage.startsWith('native/') || rawMessage.startsWith('auth/')) {
       throw err;
     }
+    console.error('Native Google Sign-In failed:', { code: rawCode, message: rawMessage });
     if (rawCode === '12501' || /cancel/i.test(rawMessage)) {
       throw new Error('native/google-signin-cancelled');
     }
-    if (rawCode === '10' || /developer_error|\b10\b/i.test(rawMessage)) {
+    if (
+      rawCode === '10' ||
+      /developer_error|apiexception:\s*10\b|status(?:\s*code)?[:=\s]*10\b/i.test(rawMessage)
+    ) {
       throw new Error('native/google-signin-sha1');
     }
     if (rawCode === '7' || /network/i.test(rawMessage)) {

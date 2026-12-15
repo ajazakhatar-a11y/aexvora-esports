@@ -95,7 +95,7 @@ export const AuthPage: React.FC = () => {
       return 'Google sign-in returned an invalid or expired token. Please try again.';
     }
     if (msg.includes('native/google-signin-sha1')) {
-      return 'Google Sign-In setup is incomplete: add Android app com.clutchzone.app and your APK SHA-1 fingerprint in Firebase Console → Project Settings.';
+      return 'Google Sign-In error (code 10): Add the exact APK SHA-1 fingerprint from GitHub Actions Build Summary to Android app com.clutchzone.app in Firebase Console → Project Settings, and make sure Google Sign-In is enabled.';
     }
     if (msg.includes('native/google-plugin-missing')) {
       return 'Please download and install the latest CLUTCHZONE APK update to enable Google Sign-In.';
