@@ -92,6 +92,66 @@ jobs:
           test -s CLUTCHZONE.apk
           ls -lh CLUTCHZONE.apk
 
+      - name: Extract APK SHA-1 and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          APK="CLUTCHZONE.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK not found: $APK"
+            exit 1
+          fi
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+
+          APKSIGNER_BIN="$(find "$SDK_ROOT/build-tools" \
+            -type f -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+
+          if [ -z "$APKSIGNER_BIN" ]; then
+            echo "ERROR: apksigner not found"
+            exit 1
+          fi
+
+          set +e
+          OUTPUT=$("$APKSIGNER_BIN" verify --verbose --print-certs "$APK" 2>&1)
+          STATUS=$?
+          set -e
+
+          echo "$OUTPUT"
+
+          if [ "$STATUS" -ne 0 ]; then
+            echo "ERROR: APK signature verification failed"
+            exit 1
+          fi
+
+          SHA1=$(echo "$OUTPUT" | sed -nE \
+            's/.*Signer #1 certificate SHA-1 digest: ([0-9a-fA-F:]+).*/\1/p' \
+            | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+
+          SHA256=$(echo "$OUTPUT" | sed -nE \
+            's/.*Signer #1 certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' \
+            | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+
+          if ! [[ "$SHA1" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ERROR: Invalid or missing SHA-1"
+            exit 1
+          fi
+
+          if ! [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "ERROR: Invalid or missing SHA-256"
+            exit 1
+          fi
+
+          {
+            echo "## APK SIGNING CERTIFICATE"
+            echo "- SHA-1: \`$SHA1\`"
+            echo "- SHA-256: \`$SHA256\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "SHA-1 and SHA-256 successfully extracted."
+
       - name: Upload CLUTCHZONE.apk Artifact
         uses: actions/upload-artifact@v4
         with:
