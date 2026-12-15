@@ -417,10 +417,10 @@ async function loginWithGoogleNative(): Promise<User> {
     await googleAuth.initialize({
       clientId: GOOGLE_WEB_OAUTH_CLIENT_ID,
       scopes: 'profile,email',
-      grantOfflineAccess: true,
+      grantOfflineAccess: false,
     });
     const googleUser = await googleAuth.signIn();
-    const idToken = googleUser?.authentication?.idToken || googleUser?.idToken;
+    const idToken = (googleUser?.authentication?.idToken || googleUser?.idToken || '').trim();
     if (!idToken) {
       throw new Error('native/google-missing-token');
     }
@@ -436,7 +436,10 @@ async function loginWithGoogleNative(): Promise<User> {
         : '';
     const rawMessage = err instanceof Error ? err.message : String(err);
 
-    if (rawMessage.startsWith('native/') || rawMessage.startsWith('auth/')) {
+    if (rawCode === 'auth/invalid-credential' || rawCode === 'auth/invalid-id-token') {
+      throw new Error('native/google-invalid-token');
+    }
+    if (rawCode.startsWith('auth/') || rawMessage.startsWith('native/') || rawMessage.startsWith('auth/')) {
       throw err;
     }
     if (rawCode === '12501' || /cancel/i.test(rawMessage)) {
@@ -448,7 +451,7 @@ async function loginWithGoogleNative(): Promise<User> {
     if (rawCode === '7' || /network/i.test(rawMessage)) {
       throw new Error('auth/network-request-failed');
     }
-    if (rawCode === '12500' || rawCode === '12502') {
+    if (rawCode === '12500' || rawCode === '12502' || /play services/i.test(rawMessage)) {
       throw new Error('native/google-signin-failed');
     }
     throw err;

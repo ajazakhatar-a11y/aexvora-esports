@@ -79,11 +79,20 @@ export const AuthPage: React.FC = () => {
     if (msg.includes('auth/popup-closed-by-user')) {
       return 'Sign-in popup was closed before completion.';
     }
+    if (msg.includes('auth/account-exists-with-different-credential')) {
+      return 'An account with this email already exists using a different sign-in method. Please sign in with your Email & Password.';
+    }
+    if (msg.includes('auth/user-disabled')) {
+      return 'This account has been suspended or disabled. Please contact support.';
+    }
     if (msg.includes('auth/expired-action-code') || msg.includes('auth/invalid-action-code')) {
       return 'This password reset link has expired or is invalid. Please request a new one.';
     }
     if (msg.includes('native/google-signin-cancelled')) {
       return 'Google sign-in was cancelled.';
+    }
+    if (msg.includes('native/google-invalid-token')) {
+      return 'Google sign-in returned an invalid or expired token. Please try again.';
     }
     if (msg.includes('native/google-signin-sha1')) {
       return 'Google Sign-In setup is incomplete: add Android app com.clutchzone.app and your APK SHA-1 fingerprint in Firebase Console → Project Settings.';
@@ -173,7 +182,7 @@ export const AuthPage: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={handleGoogleSignIn}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#1A1D24] border border-white/12 text-[#F5F7FA] text-sm font-semibold hover:bg-[#252932] transition-colors disabled:opacity-50 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#1A1D24] border border-white/12 text-[#F5F7FA] text-sm font-semibold hover:bg-[#252932] hover:border-[#A3FF12]/40 transition-colors disabled:opacity-50 cursor-pointer"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -193,7 +202,7 @@ export const AuthPage: React.FC = () => {
                   d="M12 6.05c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.07 2.99 14.76 2 12 2a10 10 0 0 0-9.14 5.62l3.42 2.65C7.09 7.85 9.34 6.05 12 6.05z"
                 />
               </svg>
-              Continue with Google (Gmail)
+              {busy ? 'Connecting...' : 'Continue with Google'}
             </button>
 
             <div className="relative flex items-center justify-center">

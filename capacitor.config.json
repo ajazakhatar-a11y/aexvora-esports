@@ -8,7 +8,11 @@
   },
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#0B0C0E"
+    "backgroundColor": "#0B0C0E",
+    "includePlugins": [
+      "@capacitor/status-bar",
+      "@codetrix-studio/capacitor-google-auth"
+    ]
   },
   "plugins": {
     "StatusBar": {
@@ -21,7 +25,7 @@
       "serverClientId": "871134227596-3d6fqgkbrn8grq25abm3dioo9vrf8o1j.apps.googleusercontent.com",
       "clientId": "871134227596-3d6fqgkbrn8grq25abm3dioo9vrf8o1j.apps.googleusercontent.com",
       "androidClientId": "871134227596-3d6fqgkbrn8grq25abm3dioo9vrf8o1j.apps.googleusercontent.com",
-      "forceCodeForRefreshToken": true
+      "forceCodeForRefreshToken": false
     }
   }
 }
