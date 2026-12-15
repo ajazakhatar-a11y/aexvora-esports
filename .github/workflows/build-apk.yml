@@ -85,28 +85,44 @@ jobs:
           cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk CLUTCHZONE.apk
 
-      - name: Verify generated APK archive and print SHA-1 & SHA-256
+      - name: Verify APK and print SHA-1 only
         run: |
           test -s CLUTCHZONE.apk
           unzip -t CLUTCHZONE.apk > /dev/null
           ls -lh CLUTCHZONE.apk
+          SHA1=""
           CERT_INFO=$(keytool -printcert -jarfile CLUTCHZONE.apk 2>/dev/null || true)
-          if ! echo "$CERT_INFO" | grep -qiE "sha-?1:"; then
-            CERT_INFO=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android 2>/dev/null || true)
+          if echo "$CERT_INFO" | grep -qiE "sha-?1:"; then
+            SHA1=$(echo "$CERT_INFO" | grep -iE -m1 "sha-?1:" | sed -E 's/.*SHA-?1:[[:space:]]*//i' | tr -d '[:space:]')
           fi
-          SHA1=$(echo "$CERT_INFO" | grep -iE -m1 "sha-?1:" | sed -E 's/.*SHA-?1:[[:space:]]*//i')
-          SHA256=$(echo "$CERT_INFO" | grep -iE -m1 "sha-?256:" | sed -E 's/.*SHA-?256:[[:space:]]*//i')
-          echo "APK Package Name: com.clutchzone.app"
-          echo "APK Signing SHA-1: $SHA1"
-          echo "APK Signing SHA-256: $SHA256"
+          if [ -z "$SHA1" ]; then
+            CERT_INFO=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android 2>/dev/null || true)
+            SHA1=$(echo "$CERT_INFO" | grep -iE -m1 "sha-?1:" | sed -E 's/.*SHA-?1:[[:space:]]*//i' | tr -d '[:space:]')
+          fi
+          if [ -z "$SHA1" ]; then
+            CERT_FILE=$(unzip -Z1 CLUTCHZONE.apk 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' 2>/dev/null | head -n1 || true)
+            if [ -n "$CERT_FILE" ]; then
+              SHA1=$(unzip -p CLUTCHZONE.apk "$CERT_FILE" | openssl pkcs7 -inform DER -print_certs 2>/dev/null | openssl x509 -noout -fingerprint -sha1 2>/dev/null | sed -E 's/.*=//' | tr -d '[:space:]')
+            fi
+          fi
+          if [ -z "$SHA1" ]; then
+            echo "ERROR: Could not extract SHA-1 fingerprint from APK or debug.keystore"
+            exit 1
+          fi
+          echo "=========================================="
+          echo "Package Name : com.clutchzone.app"
+          echo "APK SHA-1    : $SHA1"
+          echo "=========================================="
           {
-            echo "### CLUTCHZONE APK Signing Fingerprints"
-            echo "- Package Name: \`com.clutchzone.app\`"
-            echo "- **SHA-1 (Add this in Firebase Project Settings):** \`$SHA1\`"
-            echo "- **SHA-256:** \`$SHA256\`"
-            echo "- **Web OAuth Client ID:** \`871134227596-3d6fqgkbrn8grq25abm3dioo9vrf8o1j.apps.googleusercontent.com\`"
+            echo "## CLUTCHZONE APK — SHA-1 Fingerprint"
             echo ""
-            echo "In **Firebase Console → Project Settings → Your apps → com.clutchzone.app**, add the **SHA-1** fingerprint above (not SHA-256 alone), and ensure **Google** is enabled in **Authentication → Sign-in method**."
+            echo "Copy **ONLY** this SHA-1 into **Firebase Console → Project Settings → Your apps → \`com.clutchzone.app\` → Add fingerprint**:"
+            echo ""
+            echo "\`\`\`text"
+            echo "$SHA1"
+            echo "\`\`\`"
+            echo ""
+            echo "> **Note:** GitHub automatically shows a \`sha256:...\` hash next to the Artifacts download link at the bottom of this page. Ignore that — Firebase only needs the \`SHA-1\` above."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload CLUTCHZONE.apk Artifact
