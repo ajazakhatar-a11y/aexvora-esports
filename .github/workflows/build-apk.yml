@@ -92,7 +92,7 @@ jobs:
           test -s CLUTCHZONE.apk
           ls -lh CLUTCHZONE.apk
 
-      - name: Extract APK SHA-1 and SHA-256
+      - name: Verify APK and extract SHA-1 & SHA-256
         shell: bash
         run: |
           set -euo pipefail
@@ -115,20 +115,20 @@ jobs:
           fi
 
           set +e
-          OUTPUT=$("$APKSIGNER_BIN" verify --verbose --print-certs "$APK" 2>&1)
+          OUTPUT=$("$APKSIGNER_BIN" verify --print-certs "$APK" 2>&1)
           STATUS=$?
           set -e
 
-          echo "$OUTPUT"
+          printf '%s\n' "$OUTPUT" | grep -v '^WARNING: META-INF/' || true
 
           if [ "$STATUS" -ne 0 ]; then
-            echo "ERROR: APK signature verification failed"
+            echo "ERROR: APK signature verification failed (exit $STATUS)"
             exit 1
           fi
 
           SHA1=$(printf '%s\n' "$OUTPUT" | awk -F': ' '
-            /Signer #1 certificate SHA-1 digest:/ && !found {
-              val = $2;
+            /certificate SHA-1 digest:/ && !found {
+              val = $NF;
               gsub(/[^0-9a-fA-F]/, "", val);
               print tolower(val);
               found = 1;
@@ -136,8 +136,8 @@ jobs:
           ')
 
           SHA256=$(printf '%s\n' "$OUTPUT" | awk -F': ' '
-            /Signer #1 certificate SHA-256 digest:/ && !found {
-              val = $2;
+            /certificate SHA-256 digest:/ && !found {
+              val = $NF;
               gsub(/[^0-9a-fA-F]/, "", val);
               print tolower(val);
               found = 1;
@@ -154,10 +154,19 @@ jobs:
             exit 1
           fi
 
+          SHA1_COLON=$(printf '%s' "$SHA1" | tr '[:lower:]' '[:upper:]' | sed -E 's/../&:/g; s/:$//')
+          SHA256_COLON=$(printf '%s' "$SHA256" | tr '[:lower:]' '[:upper:]' | sed -E 's/../&:/g; s/:$//')
+
+          echo "APK SIGNING CERTIFICATE"
+          echo "- SHA-1: $SHA1_COLON"
+          echo "- SHA-256: $SHA256_COLON"
+
           {
             echo "## APK SIGNING CERTIFICATE"
-            echo "- SHA-1: \`$SHA1\`"
-            echo "- SHA-256: \`$SHA256\`"
+            echo "- SHA-1 (Firebase Console): \`$SHA1_COLON\`"
+            echo "- SHA-1 (hex): \`$SHA1\`"
+            echo "- SHA-256 (Firebase Console): \`$SHA256_COLON\`"
+            echo "- SHA-256 (hex): \`$SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
           echo "SHA-1 and SHA-256 successfully extracted."
