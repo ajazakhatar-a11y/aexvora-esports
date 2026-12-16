@@ -212,9 +212,9 @@ export async function syncPlayerStatsFromResult(
     const rows = snap.docs
       .map((d) => d.data() as MatchResult)
       .filter((r) => r.status === 'verified' || r.status === 'published');
-    const totalKills = rows.reduce((s, r) => s + r.kills, 0) || kills;
-    const sumPoints = rows.reduce((s, r) => s + r.totalPoints, 0) || totalPoints;
-    const totalWins = rows.filter((r) => r.placement === 1).length || (won ? 1 : 0);
+    const totalKills = rows.length > 0 ? rows.reduce((s, r) => s + r.kills, 0) : kills;
+    const sumPoints = rows.length > 0 ? rows.reduce((s, r) => s + r.totalPoints, 0) : totalPoints;
+    const totalWins = rows.length > 0 ? rows.filter((r) => r.placement === 1).length : won ? 1 : 0;
     const uniqueTournaments = new Set(rows.map((r) => r.tournamentId)).size;
 
     await setDoc(

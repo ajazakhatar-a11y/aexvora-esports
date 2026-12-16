@@ -57,7 +57,8 @@ service cloud.firestore {
     function isValidImageSource(url) {
       return url is string && url.size() >= 10 && url.size() <= 250000 && (
         url.matches('^https://.*') ||
-        url.matches('^/assets/aistudio/[a-zA-Z0-9_./\\-]+$') ||
+        url.matches('^/assets/[a-zA-Z0-9_./\\-]+$') ||
+        url.matches('^/src/assets/[a-zA-Z0-9_./\\-]+$') ||
         url.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')
       );
     }
@@ -71,7 +72,7 @@ service cloud.firestore {
         && isValidId(data.uid)
         && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80
         && data.username is string && data.username.size() >= 3 && data.username.size() <= 32 && data.username.matches('^[a-zA-Z0-9_]+$')
-        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 2048))
+        && (!('avatarUrl' in data) || data.avatarUrl == '' || (data.avatarUrl.size() <= 2048 && isValidImageSource(data.avatarUrl)))
         && (!('freeFireIgn' in data) || (data.freeFireIgn is string && data.freeFireIgn.size() <= 40))
         && (!('freeFireUid' in data) || (data.freeFireUid is string && data.freeFireUid.size() <= 24))
         && data.role in ['player', 'admin', 'super_admin']
@@ -108,7 +109,7 @@ service cloud.firestore {
         && isValidId(data.id)
         && data.name is string && data.name.size() >= 3 && data.name.size() <= 120
         && data.description is string && data.description.size() <= 2000
-        && (!('bannerUrl' in data) || (data.bannerUrl is string && data.bannerUrl.size() <= 2048))
+        && (!('bannerUrl' in data) || data.bannerUrl == '' || (data.bannerUrl.size() <= 2048 && isValidImageSource(data.bannerUrl)))
         && data.game is string && data.game.size() >= 2 && data.game.size() <= 40
         && data.gameMode is string && data.gameMode.size() >= 2 && data.gameMode.size() <= 60
         && data.teamFormat in ['solo', 'duo', 'squad']
@@ -250,7 +251,7 @@ service cloud.firestore {
         && data.placementPoints is int && data.placementPoints >= 0 && data.placementPoints <= 10000
         && data.bonusPoints is int && data.bonusPoints >= 0 && data.bonusPoints <= 10000
         && data.totalPoints is int && data.totalPoints == (data.killPoints + data.placementPoints + data.bonusPoints)
-        && (!('screenshotUrl' in data) || (data.screenshotUrl is string && data.screenshotUrl.size() <= 2048))
+        && (!('screenshotUrl' in data) || data.screenshotUrl == '' || (data.screenshotUrl.size() <= 2048 && isValidImageSource(data.screenshotUrl)))
         && data.status in ['pending', 'under_review', 'verified', 'published', 'disputed']
         && (!('verifiedBy' in data) || data.verifiedBy == null || isValidId(data.verifiedBy))
         && data.scoreHistory is list && data.scoreHistory.size() <= 30
@@ -267,7 +268,7 @@ service cloud.firestore {
         && (!('periodKey' in data) || (data.periodKey is string && data.periodKey.size() <= 32))
         && isValidId(data.subjectId)
         && data.subjectName is string && data.subjectName.size() <= 80
-        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 2048))
+        && (!('avatarUrl' in data) || data.avatarUrl == '' || (data.avatarUrl.size() <= 2048 && isValidImageSource(data.avatarUrl)))
         && data.totalKills is int && data.totalKills >= 0
         && data.placementPoints is int && data.placementPoints >= 0
         && data.bonusPoints is int && data.bonusPoints >= 0
@@ -608,7 +609,8 @@ service cloud.firestore {
         && isValidRegistration(incoming())
         && incoming().id == existing().id
         && incoming().tournamentId == existing().tournamentId
-        && incoming().createdAt == existing().createdAt;
+        && incoming().createdAt == existing().createdAt
+        && !('approvalStatus' in existing() && existing().approvalStatus == 'rejected' && incoming().approvalStatus == 'approved');
 
       allow delete: if isValidId(registrationId) && isAdmin();
     }

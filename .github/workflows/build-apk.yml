@@ -126,13 +126,23 @@ jobs:
             exit 1
           fi
 
-          SHA1=$(echo "$OUTPUT" | sed -nE \
-            's/.*Signer #1 certificate SHA-1 digest: ([0-9a-fA-F:]+).*/\1/p' \
-            | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          SHA1=$(printf '%s\n' "$OUTPUT" | awk -F': ' '
+            /Signer #1 certificate SHA-1 digest:/ && !found {
+              val = $2;
+              gsub(/[^0-9a-fA-F]/, "", val);
+              print tolower(val);
+              found = 1;
+            }
+          ')
 
-          SHA256=$(echo "$OUTPUT" | sed -nE \
-            's/.*Signer #1 certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' \
-            | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          SHA256=$(printf '%s\n' "$OUTPUT" | awk -F': ' '
+            /Signer #1 certificate SHA-256 digest:/ && !found {
+              val = $2;
+              gsub(/[^0-9a-fA-F]/, "", val);
+              print tolower(val);
+              found = 1;
+            }
+          ')
 
           if ! [[ "$SHA1" =~ ^[0-9a-f]{40}$ ]]; then
             echo "ERROR: Invalid or missing SHA-1"

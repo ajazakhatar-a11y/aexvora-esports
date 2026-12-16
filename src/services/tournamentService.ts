@@ -623,6 +623,11 @@ export async function adminReviewRegistration(params: {
       if (latestReg.approvalStatus === decision) {
         return;
       }
+      if (latestReg.status === 'cancelled' || latestReg.approvalStatus === 'rejected') {
+        throw new Error(
+          'Rejected registrations cannot be re-approved. Ask the player to register again.'
+        );
+      }
 
       if (decision === 'approved') {
         tx.update(regRef, {
@@ -637,7 +642,7 @@ export async function adminReviewRegistration(params: {
       // Rejecting: release slot, remove participant locks, refund VP if entry fee was paid
       const tSnap = await tx.get(tRef);
       let wSnap = null;
-      if (refundAmount > 0 && latestReg.status !== 'cancelled') {
+      if (refundAmount > 0) {
         wSnap = await tx.get(walletRef);
       }
 
@@ -648,7 +653,7 @@ export async function adminReviewRegistration(params: {
         reviewedBy: adminUid,
       });
 
-      if (tSnap.exists() && latestReg.status !== 'cancelled') {
+      if (tSnap.exists()) {
         const trn = tSnap.data() as Tournament;
         const nextCount = Math.max(0, trn.registeredCount - 1);
         const nextStatus: TournamentStatus =
@@ -664,7 +669,7 @@ export async function adminReviewRegistration(params: {
         tx.delete(doc(db, 'tournamentParticipants', `${latestReg.tournamentId}_${memberUid}`));
       }
 
-      if (refundAmount > 0 && latestReg.status !== 'cancelled') {
+      if (refundAmount > 0) {
         const wData = wSnap?.exists()
           ? (wSnap.data() as { availablePoints: number; earnedPoints: number; spentPoints: number })
           : { availablePoints: 0, earnedPoints: 0, spentPoints: 0 };
@@ -824,6 +829,9 @@ export async function adminPublishTournamentWinner(params: {
 
   const cleanPlacement = Math.max(1, Math.min(100, Math.floor(placement)));
   const cleanPoints = Math.max(0, Math.floor(awardedPoints || 0));
+  const safeKills = Number.isFinite(Number(kills))
+    ? Math.max(0, Math.min(100, Math.floor(Number(kills))))
+    : 0;
   const winnerDocId = `win_${tournament.id}_p${cleanPlacement}_${winnerUid}`.replace(
     /[^a-zA-Z0-9_-]/g,
     '_'
@@ -845,7 +853,15 @@ export async function adminPublishTournamentWinner(params: {
     payload.awardedAchievement = awardedAchievement.trim().slice(0, 100);
 
   try {
-    await setDoc(doc(db, 'tournamentWinners', winnerDocId), payload);
+    const winnerRef = doc(db, 'tournamentWinners', winnerDocId);
+    const existingWinnerSnap = await getDoc(winnerRef);
+    if (existingWinnerSnap.exists()) {
+      throw new Error(
+        `#${cleanPlacement} Place award has already been published for ${participantName.trim()}.`
+      );
+    }
+
+    await setDoc(winnerRef, payload);
 
     // 1. Award virtual points atomically if > 0
     if (cleanPoints > 0) {
@@ -881,8 +897,9 @@ export async function adminPublishTournamentWinner(params: {
         totalPoints: 0,
       };
       const placementPts =
-        tournament.scoringConfig?.placementPoints?.[String(cleanPlacement)] || 0;
-      const killPts = Math.max(0, kills) * (tournament.scoringConfig?.killPoints || 10);
+        tournament.scoringConfig?.placementPoints?.[String(cleanPlacement)] ||
+        Math.max(0, 150 - (cleanPlacement - 1) * 30);
+      const killPts = safeKills * (tournament.scoringConfig?.killPoints || 10);
       const earnedMatchPts = placementPts + killPts;
 
       await updateDoc(userRef, {
@@ -890,7 +907,7 @@ export async function adminPublishTournamentWinner(params: {
         stats: {
           totalTournaments: prevStats.totalTournaments + 1,
           totalMatches: prevStats.totalMatches + 1,
-          totalKills: prevStats.totalKills + Math.max(0, Math.floor(kills)),
+          totalKills: prevStats.totalKills + safeKills,
           totalWins: prevStats.totalWins + (cleanPlacement === 1 ? 1 : 0),
           totalPoints: prevStats.totalPoints + earnedMatchPts,
         },

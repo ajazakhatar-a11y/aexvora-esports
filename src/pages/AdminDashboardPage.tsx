@@ -70,6 +70,7 @@ import {
   adminAdjustVirtualPoints,
   adminListAllWallets,
   adminReviewWalletTransaction,
+  isExternalHttpsUrl,
   isSuspiciousTransaction,
   listAllWalletTransactions,
 } from '../services/walletService';
@@ -1307,7 +1308,7 @@ export const AdminDashboardPage: React.FC = () => {
                                       className="bg-[#0B0C0E] border border-white/10 rounded px-2.5 py-1 text-xs w-44"
                                     />
                                   )}
-                                  {approval !== 'approved' && (
+                                  {approval === 'pending' && (
                                     <button
                                       type="button"
                                       onClick={async () => {
@@ -1885,11 +1886,11 @@ export const AdminDashboardPage: React.FC = () => {
                           Rank #{r.placement} · {r.kills} Kills · {r.totalPoints} Total Pts ·{' '}
                           {r.scoreHistory.length} edits
                         </p>
-                        {r.screenshotUrl && (
+                        {isExternalHttpsUrl(r.screenshotUrl) && (
                           <a
                             href={r.screenshotUrl}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="text-xs text-[#A3FF12] underline mt-1 inline-block"
                           >
                             Inspect Screenshot

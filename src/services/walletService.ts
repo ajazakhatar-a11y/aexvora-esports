@@ -51,7 +51,7 @@ export function isSafeImageUrl(url?: string | null): boolean {
   return (
     trimmed.startsWith('https://') ||
     trimmed.startsWith('/src/assets/') ||
-    /^\/assets\/aistudio\/[a-zA-Z0-9_./-]+$/.test(trimmed) ||
+    /^\/assets\/[a-zA-Z0-9_./-]+$/.test(trimmed) ||
     /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)
   );
 }

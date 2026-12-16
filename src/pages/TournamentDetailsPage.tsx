@@ -642,7 +642,7 @@ export const TournamentDetailsPage: React.FC = () => {
                           <StatusLabel status={approval} />
                         </td>
                         <td className="py-2.5 text-right space-x-2">
-                          {approval !== 'approved' && (
+                          {approval === 'pending' && (
                             <button
                               type="button"
                               onClick={async () => {
