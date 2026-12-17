@@ -384,7 +384,7 @@ async function ensureUserDocumentsInternal(
 interface NativeGoogleAuthPlugin {
   initialize: (options: {
     clientId: string;
-    scopes: string[];
+    scopes: string;
     grantOfflineAccess: boolean;
   }) => Promise<void>;
   signIn: () => Promise<{
@@ -416,7 +416,7 @@ async function loginWithGoogleNative(): Promise<User> {
   try {
     await googleAuth.initialize({
       clientId: GOOGLE_WEB_OAUTH_CLIENT_ID,
-      scopes: ['profile', 'email'],
+      scopes: 'profile,email',
       grantOfflineAccess: false,
     });
     const googleUser = await googleAuth.signIn();

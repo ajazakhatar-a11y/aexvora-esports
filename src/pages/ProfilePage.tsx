@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Award, Crown, Edit3, HelpCircle, LogOut, Save, Settings, Shield, ShieldCheck, Trophy, Upload, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -9,12 +9,14 @@ import { listUserRegistrations, listUserWinnerAwards } from '../services/tournam
 import { MatchResult, Registration, TournamentWinner } from '../types';
 import { formatRupees, formatTimestamp, getErrorMessage } from '../utils/format';
 import { DEFAULT_AVATAR_URL, resolveAssetUrl } from '../assets/media';
+import { AppPermissionsSection } from '../components/common/AppPermissionsSection';
 import { EmptyState, SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
 
 export const ProfilePage: React.FC = () => {
   const { firebaseUser, profile, privateAccount, isVerified, isAdmin, isSuperAdmin, refreshSession } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -37,6 +39,15 @@ export const ProfilePage: React.FC = () => {
       setFreeFireUid(profile.freeFireUid || '');
     }
   }, [profile]);
+
+  useEffect(() => {
+    if (location.hash === '#app-permissions') {
+      const target = document.getElementById('app-permissions');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }, [location.hash]);
 
   useEffect(() => {
     if (!firebaseUser?.uid) {
@@ -209,24 +220,35 @@ export const ProfilePage: React.FC = () => {
       </section>
 
       {/* Player Utilities Strip */}
-      <section className="grid grid-cols-3 gap-3">
+      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Link
           to="/teams"
-          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
+          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 min-h-[44px] flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
         >
           <Users className="w-4 h-4 text-[#A3FF12]" />
           My Teams
         </Link>
+        <a
+          href="#app-permissions"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById('app-permissions')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 min-h-[44px] flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
+        >
+          <ShieldCheck className="w-4 h-4 text-[#A3FF12]" />
+          App Permissions
+        </a>
         <Link
           to="/support"
-          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
+          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 min-h-[44px] flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
         >
           <HelpCircle className="w-4 h-4 text-[#A3FF12]" />
           Support
         </Link>
         <Link
           to="/settings"
-          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
+          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 min-h-[44px] flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
         >
           <Settings className="w-4 h-4 text-[#A3FF12]" />
           Settings
@@ -486,6 +508,9 @@ export const ProfilePage: React.FC = () => {
           )}
         </section>
       </div>
+
+      {/* App Permissions Control Panel */}
+      <AppPermissionsSection />
     </div>
   );
 };

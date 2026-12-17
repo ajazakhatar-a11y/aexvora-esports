@@ -18,7 +18,7 @@ import { logoutUser, resendVerificationEmail } from '../../services/authService'
 import { formatRupees, getErrorMessage } from '../../utils/format';
 import { DEFAULT_AVATAR_URL, resolveAssetUrl } from '../../assets/media';
 import { AexvoraLogo } from '../common/Logo';
-import { NotificationPermissionPrompt } from '../common/NotificationPermissionPrompt';
+import { PermissionOnboardingModal } from '../common/PermissionOnboardingModal';
 import { PWAInstallButton } from '../common/PWAInstallButton';
 import { DisclaimerFooter, VerificationBanner } from '../common/UIPrimitives';
 
@@ -367,7 +367,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </nav>
       </div>
 
-      {firebaseUser && <NotificationPermissionPrompt />}
+      {firebaseUser && <PermissionOnboardingModal />}
     </div>
   );
 };

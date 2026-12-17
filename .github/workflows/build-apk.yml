@@ -44,14 +44,21 @@ jobs:
 
       - name: Initialize Capacitor Android project
         run: |
-          npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6 @capacitor/local-notifications@6 @codetrix-studio/capacitor-google-auth@3.4.0-rc.4
+          npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/status-bar@6 @capacitor/local-notifications@6 @capacitor/device@6.0.3 @capacitor/app@6.0.3 capacitor-native-settings@6.0.6 @codetrix-studio/capacitor-google-auth@3.4.0-rc.4
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
           grep -q "GoogleAuth" android/app/src/main/assets/capacitor.plugins.json
-          grep -q "capacitor-google-auth" android/capacitor.settings.gradle
           grep -q "LocalNotifications" android/app/src/main/assets/capacitor.plugins.json
+          grep -q "Device" android/app/src/main/assets/capacitor.plugins.json
+          grep -q "App" android/app/src/main/assets/capacitor.plugins.json
+          grep -q "NativeSettings" android/app/src/main/assets/capacitor.plugins.json
+          grep -q "capacitor-google-auth" android/capacitor.settings.gradle
+          grep -q "capacitor-local-notifications" android/capacitor.settings.gradle
+          grep -q "capacitor-device" android/capacitor.settings.gradle
+          grep -q "capacitor-app" android/capacitor.settings.gradle
+          grep -q "capacitor-native-settings" android/capacitor.settings.gradle
           if [ -f "android/app/src/main/res/layout/activity_main.xml" ]; then
             grep -q "fitsSystemWindows" android/app/src/main/res/layout/activity_main.xml || \
               sed -i 's/<androidx.coordinatorlayout.widget.CoordinatorLayout/<androidx.coordinatorlayout.widget.CoordinatorLayout android:fitsSystemWindows="true"/' android/app/src/main/res/layout/activity_main.xml
@@ -63,6 +70,10 @@ jobs:
           if [ -f "android/app/src/main/AndroidManifest.xml" ]; then
             grep -q "android.permission.POST_NOTIFICATIONS" android/app/src/main/AndroidManifest.xml || \
               sed -i 's|<application|    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n\n    <application|' android/app/src/main/AndroidManifest.xml
+            if grep -qE "android\.permission\.(CAMERA|RECORD_AUDIO|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|ACCESS_BACKGROUND_LOCATION|READ_MEDIA_IMAGES|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE)" android/app/src/main/AndroidManifest.xml; then
+              echo "ERROR: Unnecessary permission detected in AndroidManifest.xml"
+              exit 1
+            fi
           fi
 
       - name: Apply CLUTCHZONE app icon

@@ -70,8 +70,10 @@ const AppRoutes: React.FC = () => {
           path="/"
           element={
             isApk ? (
-              <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col justify-center px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)]">
-                <AuthPage />
+              <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]">
+                <div className="my-auto w-full">
+                  <AuthPage />
+                </div>
               </div>
             ) : (
               <LandingPage />
@@ -81,8 +83,10 @@ const AppRoutes: React.FC = () => {
         <Route
           path="/auth"
           element={
-            <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col justify-center px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)]">
-              <AuthPage />
+            <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]">
+              <div className="my-auto w-full">
+                <AuthPage />
+              </div>
             </div>
           }
         />
