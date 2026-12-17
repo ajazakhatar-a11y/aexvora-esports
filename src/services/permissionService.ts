@@ -64,11 +64,13 @@ interface CapacitorDevicePlugin {
   }>;
 }
 
+type PluginListenerHandleLike = { remove?: () => void | Promise<void> };
+
 interface CapacitorAppPlugin {
   addListener?: (
     eventName: 'appStateChange',
     listenerFunc: (state: { isActive: boolean }) => void
-  ) => Promise<{ remove: () => Promise<void> }>;
+  ) => PluginListenerHandleLike | Promise<PluginListenerHandleLike>;
 }
 
 interface CapacitorNativeSettingsPlugin {
@@ -426,25 +428,32 @@ export function subscribeAppResume(onResume: () => void): () => void {
     onResume();
   };
 
-  let capHandle: { remove: () => Promise<void> } | null = null;
+  let capHandle: PluginListenerHandleLike | null = null;
   let unmounted = false;
 
   const appPlugin = getCapacitorPlugins()?.App;
   if (appPlugin?.addListener) {
-    void appPlugin
-      .addListener('appStateChange', ({ isActive }) => {
+    try {
+      const maybePromise = appPlugin.addListener('appStateChange', ({ isActive }) => {
         if (isActive && !unmounted) {
           trigger();
         }
-      })
-      .then((handle) => {
-        if (unmounted) {
-          void handle.remove().catch(() => {});
-        } else {
-          capHandle = handle;
-        }
-      })
-      .catch(() => {});
+      });
+      void Promise.resolve(maybePromise)
+        .then((handle) => {
+          if (!handle) return;
+          if (unmounted) {
+            if (typeof handle.remove === 'function') {
+              void Promise.resolve(handle.remove()).catch(() => {});
+            }
+          } else {
+            capHandle = handle;
+          }
+        })
+        .catch(() => {});
+    } catch {
+      // Fall back to window focus & visibilitychange listeners
+    }
   }
 
   const handleVisibility = () => {
@@ -460,8 +469,12 @@ export function subscribeAppResume(onResume: () => void): () => void {
     unmounted = true;
     window.removeEventListener('focus', trigger);
     document.removeEventListener('visibilitychange', handleVisibility);
-    if (capHandle) {
-      void capHandle.remove().catch(() => {});
+    if (capHandle && typeof capHandle.remove === 'function') {
+      try {
+        void Promise.resolve(capHandle.remove()).catch(() => {});
+      } catch {
+        // Ignore cleanup errors on unmount
+      }
     }
   };
 }
