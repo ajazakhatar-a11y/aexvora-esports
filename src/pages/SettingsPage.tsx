@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, ExternalLink, KeyRound, Save, ShieldCheck } from 'lucide-react';
+import { BellRing, ExternalLink, KeyRound, Save } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
@@ -94,18 +94,9 @@ export const SettingsPage: React.FC = () => {
       <PWAInstallButton variant="card" />
 
       <section className="bg-[#13151A] border border-white/8 rounded-xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-xl font-bold text-[#F5F7FA]">
-            Notification Preferences
-          </h3>
-          <Link
-            to="/profile#app-permissions"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A3FF12] hover:underline"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Profile → App Permissions
-          </Link>
-        </div>
+        <h3 className="font-display text-xl font-bold text-[#F5F7FA]">
+          Notification Preferences
+        </h3>
 
         <div className="space-y-3">
           {(

@@ -105,7 +105,7 @@ export const PermissionOnboardingModal: React.FC = () => {
     markPermissionOnboardingCompleted(uid);
     setVisible(false);
     showToast(
-      'You can review or enable permissions anytime in Profile → App Permissions.',
+      'You can enable or manage notifications anytime in Settings.',
       'info'
     );
   };

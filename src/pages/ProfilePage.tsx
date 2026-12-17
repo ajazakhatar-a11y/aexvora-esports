@@ -1,22 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Award, Crown, Edit3, HelpCircle, LogOut, Save, Settings, Shield, ShieldCheck, Trophy, Upload, Users } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Crown, Edit3, HelpCircle, LogOut, Save, Settings, Shield, ShieldCheck, Upload, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { logoutUser, updatePlayerProfile, uploadAvatarFile } from '../services/authService';
-import { listMySubmittedResults } from '../services/matchService';
-import { listUserRegistrations, listUserWinnerAwards } from '../services/tournamentService';
-import { MatchResult, Registration, TournamentWinner } from '../types';
-import { formatRupees, formatTimestamp, getErrorMessage } from '../utils/format';
+import { formatTimestamp, getErrorMessage } from '../utils/format';
 import { DEFAULT_AVATAR_URL, resolveAssetUrl } from '../assets/media';
-import { AppPermissionsSection } from '../components/common/AppPermissionsSection';
-import { EmptyState, SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
+import { EmptyState, StatusLabel } from '../components/common/UIPrimitives';
 
 export const ProfilePage: React.FC = () => {
   const { firebaseUser, profile, privateAccount, isVerified, isAdmin, isSuperAdmin, refreshSession } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -25,11 +20,6 @@ export const ProfilePage: React.FC = () => {
   const [freeFireUid, setFreeFireUid] = useState('');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const [registrations, setRegistrations] = useState<Registration[]>([]);
-  const [results, setResults] = useState<MatchResult[]>([]);
-  const [winnerAwards, setWinnerAwards] = useState<TournamentWinner[]>([]);
-  const [loadingHistory, setLoadingHistory] = useState(true);
 
   useEffect(() => {
     if (profile) {
@@ -40,51 +30,11 @@ export const ProfilePage: React.FC = () => {
     }
   }, [profile]);
 
-  useEffect(() => {
-    if (location.hash === '#app-permissions') {
-      const target = document.getElementById('app-permissions');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-  }, [location.hash]);
-
-  useEffect(() => {
-    if (!firebaseUser?.uid) {
-      setLoadingHistory(false);
-      return;
-    }
-    let active = true;
-    setLoadingHistory(true);
-    Promise.all([
-      listUserRegistrations(firebaseUser.uid),
-      listMySubmittedResults(firebaseUser.uid),
-      listUserWinnerAwards(firebaseUser.uid),
-    ])
-      .then(([regs, res, wins]) => {
-        if (!active) return;
-        setRegistrations(regs);
-        setResults(res);
-        setWinnerAwards(wins);
-      })
-      .catch((err) => {
-        if (active) {
-          showToast(getErrorMessage(err, 'Failed to load profile history.'), 'error');
-        }
-      })
-      .finally(() => {
-        if (active) setLoadingHistory(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [firebaseUser?.uid]);
-
   if (!firebaseUser || !profile) {
     return (
       <EmptyState
         title="Sign In to View Your Player Profile"
-        description="Track your Free Fire IGN, UID, career stats, tournament history, match logs, and competitive achievements."
+        description="Manage your Free Fire IGN, UID, career stats, teams, and account settings."
         action={
           <Link
             to="/auth"
@@ -220,7 +170,7 @@ export const ProfilePage: React.FC = () => {
       </section>
 
       {/* Player Utilities Strip */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <section className="grid grid-cols-3 gap-3">
         <Link
           to="/teams"
           className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 min-h-[44px] flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
@@ -228,17 +178,6 @@ export const ProfilePage: React.FC = () => {
           <Users className="w-4 h-4 text-[#A3FF12]" />
           My Teams
         </Link>
-        <a
-          href="#app-permissions"
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById('app-permissions')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-          className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 min-h-[44px] flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
-        >
-          <ShieldCheck className="w-4 h-4 text-[#A3FF12]" />
-          App Permissions
-        </a>
         <Link
           to="/support"
           className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 min-h-[44px] flex items-center justify-center gap-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors"
@@ -381,136 +320,6 @@ export const ProfilePage: React.FC = () => {
           </div>
         ))}
       </section>
-
-      {/* Badges & Achievements */}
-      <section className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <Award className="w-4 h-4 text-[#A3FF12]" />
-          <h3 className="font-display text-lg font-bold text-[#F5F7FA]">Badges & Achievements</h3>
-        </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-[#F5F7FA]">
-          {(profile.achievements?.length ? profile.achievements : ['Founding Competitor']).map(
-            (ach, i) => (
-              <span key={i} className="inline-flex items-center gap-1.5">
-                <span className="text-[#A3FF12]">◆</span>
-                {ach}
-              </span>
-            )
-          )}
-        </div>
-      </section>
-
-      {/* Official Tournament Results & Rewards */}
-      <section className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-display text-lg font-bold text-[#F5F7FA] flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-[#A3FF12]" />
-            Tournament Results & Rewards
-          </h3>
-          <Link to="/wallet" className="text-xs font-semibold text-[#A3FF12] hover:underline">
-            View Wallet Ledger →
-          </Link>
-        </div>
-        {loadingHistory ? (
-          <SkeletonRows rows={2} />
-        ) : winnerAwards.length === 0 ? (
-          <p className="text-xs text-[#8E95A5]">
-            Official tournament placements, Rupee rewards, and awarded badges will appear here when published by admins.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {winnerAwards.map((w) => (
-              <div
-                key={w.id}
-                className="bg-[#0B0C0E] border border-white/8 rounded-lg p-4 flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#F5F7FA] truncate">
-                    #{w.placement} Place · {w.tournamentName}
-                  </p>
-                  <p className="text-xs text-[#8E95A5] mt-0.5">
-                    {[w.awardedBadge, w.awardedAchievement].filter(Boolean).join(' · ') ||
-                      'Official Podium Finish'}
-                  </p>
-                </div>
-                <span className="font-mono text-sm font-bold text-[#A3FF12] shrink-0">
-                  +{formatRupees(w.awardedPoints)}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Tournament & Match History */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="space-y-3">
-          <h3 className="font-display text-xl font-bold text-[#F5F7FA]">Tournament History</h3>
-          {loadingHistory ? (
-            <SkeletonRows rows={3} />
-          ) : registrations.length === 0 ? (
-            <EmptyState
-              title="No Tournament Entries Yet"
-              description="Join an open tournament to reserve your lobby slot."
-            />
-          ) : (
-            <div className="bg-[#13151A] border border-white/8 rounded-xl divide-y divide-white/6">
-              {registrations.map((reg) => (
-                <Link
-                  key={reg.id}
-                  to={`/tournaments/${reg.tournamentId}`}
-                  className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#1A1D24]/60 transition-colors"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#F5F7FA] truncate">
-                      {reg.tournamentName}
-                    </p>
-                    <p className="text-xs text-[#8E95A5] mt-0.5">
-                      {reg.teamFormat.toUpperCase()} · Slot #{reg.slotNumber} · {reg.participantName}
-                      {reg.entryCostPaid ? ` · ${formatRupees(reg.entryCostPaid)}` : ''}
-                    </p>
-                  </div>
-                  <StatusLabel status={reg.approvalStatus || reg.status} />
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="space-y-3">
-          <h3 className="font-display text-xl font-bold text-[#F5F7FA]">Match History</h3>
-          {loadingHistory ? (
-            <SkeletonRows rows={3} />
-          ) : results.length === 0 ? (
-            <EmptyState
-              title="No Match Results Recorded"
-              description="Submitted and verified match scorecards will appear here."
-            />
-          ) : (
-            <div className="bg-[#13151A] border border-white/8 rounded-xl divide-y divide-white/6">
-              {results.map((res) => (
-                <div
-                  key={res.id}
-                  className="px-5 py-4 flex items-center justify-between gap-4"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#F5F7FA] truncate">
-                      {res.tournamentName}
-                    </p>
-                    <p className="text-xs font-mono text-[#8E95A5] mt-0.5 tabular-nums">
-                      Rank #{res.placement} · {res.kills} Kills · {res.totalPoints} Pts
-                    </p>
-                  </div>
-                  <StatusLabel status={res.status} />
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* App Permissions Control Panel */}
-      <AppPermissionsSection />
     </div>
   );
 };
