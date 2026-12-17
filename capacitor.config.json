@@ -12,6 +12,9 @@
     "includePlugins": [
       "@capacitor/status-bar",
       "@capacitor/local-notifications",
+      "@capacitor/device",
+      "@capacitor/app",
+      "capacitor-native-settings",
       "@codetrix-studio/capacitor-google-auth"
     ]
   },
