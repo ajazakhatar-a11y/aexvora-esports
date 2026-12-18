@@ -98,14 +98,43 @@ export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
       'resolved',
       'confirmed',
       'approved',
+      'paid',
+      'success',
       'clear',
       'reviewed',
     ].includes(normalized)
   ) {
     color = 'text-[#A3FF12]';
-  } else if (['live', 'in_progress', 'under_review', 'pending', 'unpublished'].includes(normalized)) {
+  } else if (
+    [
+      'live',
+      'in_progress',
+      'under_review',
+      'pending',
+      'requested',
+      'processing',
+      'correction_requested',
+      'created',
+      'payment_submitted',
+      'verification_pending',
+      'unpublished',
+    ].includes(normalized)
+  ) {
     color = 'text-amber-400';
-  } else if (['cancelled', 'suspended', 'disputed', 'rejected', 'full', 'flagged'].includes(normalized)) {
+  } else if (
+    [
+      'cancelled',
+      'suspended',
+      'disputed',
+      'rejected',
+      'failed',
+      'expired',
+      'reversed',
+      'refunded',
+      'full',
+      'flagged',
+    ].includes(normalized)
+  ) {
     color = 'text-rose-400';
   }
 

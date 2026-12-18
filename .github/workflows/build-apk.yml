@@ -36,10 +36,12 @@ jobs:
           path: ~/.android/debug.keystore
           key: clutchzone-debug-keystore-v1
 
-      - name: Install dependencies and build web app
+      - name: Install dependencies, run security/audit checks, and build web app
         run: |
           npm install --legacy-peer-deps
           npm run lint
+          npx eslint .
+          npx tsx --test tests/auditVerification.test.ts
           npm run build
 
       - name: Initialize Capacitor Android project

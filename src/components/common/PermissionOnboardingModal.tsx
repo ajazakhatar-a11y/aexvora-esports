@@ -23,7 +23,7 @@ import {
   subscribeAppResume,
 } from '../../services/permissionService';
 import { NotificationPrefs } from '../../types';
-import { AexvoraLogo } from './Logo';
+import { ClutchZoneLogo } from './Logo';
 
 const FALLBACK_PREFS: NotificationPrefs = {
   registration: true,
@@ -179,7 +179,7 @@ export const PermissionOnboardingModal: React.FC = () => {
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2">
-            <AexvoraLogo size="sm" />
+            <ClutchZoneLogo size="sm" />
             <h2
               id="permission-onboarding-title"
               className="font-display text-2xl font-bold text-[#F5F7FA] leading-tight"

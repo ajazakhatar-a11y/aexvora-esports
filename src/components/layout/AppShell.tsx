@@ -17,7 +17,7 @@ import { useToast } from '../../context/ToastContext';
 import { logoutUser, resendVerificationEmail } from '../../services/authService';
 import { formatRupees, getErrorMessage } from '../../utils/format';
 import { DEFAULT_AVATAR_URL, resolveAssetUrl } from '../../assets/media';
-import { AexvoraLogo } from '../common/Logo';
+import { ClutchZoneLogo } from '../common/Logo';
 import { PermissionOnboardingModal } from '../common/PermissionOnboardingModal';
 import { PWAInstallButton } from '../common/PWAInstallButton';
 import { DisclaimerFooter, VerificationBanner } from '../common/UIPrimitives';
@@ -58,10 +58,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     isSuperAdmin,
     isVerified,
     unreadCount,
+    pendingOwnerTopupsCount,
+    pendingOwnerWithdrawalsCount,
     connectionError,
     retryingConnection,
     refreshSession,
   } = useAuth();
+  const pendingOwnerCount = pendingOwnerTopupsCount + pendingOwnerWithdrawalsCount;
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -100,7 +103,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:fixed lg:inset-y-0 bg-[#13151A] border-r border-white/8 z-30">
         <div className="px-5 py-5 border-b border-white/8">
           <NavLink to="/" className="block focus:outline-none">
-            <AexvoraLogo size="md" showTagline />
+            <ClutchZoneLogo size="md" showTagline />
           </NavLink>
         </div>
 
@@ -157,15 +160,22 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <NavLink
                   to="/super-admin"
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                    `flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? 'bg-[#1A1D24] text-[#A3FF12]'
                         : 'text-[#8E95A5] hover:text-[#F5F7FA] hover:bg-[#1A1D24]/60'
                     }`
                   }
                 >
-                  <Crown className="w-4 h-4 shrink-0" />
-                  <span>Super Admin</span>
+                  <span className="flex items-center gap-3">
+                    <Crown className="w-4 h-4 shrink-0" />
+                    <span>Super Admin</span>
+                  </span>
+                  {pendingOwnerCount > 0 && (
+                    <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 tabular-nums">
+                      {pendingOwnerCount}
+                    </span>
+                  )}
                 </NavLink>
               )}
             </div>
@@ -223,7 +233,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="flex items-center gap-3 min-w-0">
             <div className="lg:hidden">
               <NavLink to="/">
-                <AexvoraLogo size="sm" />
+                <ClutchZoneLogo size="sm" />
               </NavLink>
             </div>
             <h1 className="hidden lg:block font-display text-xl font-bold tracking-wide text-[#F5F7FA] truncate">
@@ -263,6 +273,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               >
                 <Crown className="w-3.5 h-3.5" />
                 Owner
+                {pendingOwnerCount > 0 && (
+                  <span className="ml-0.5 font-mono text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-amber-400 text-[#0B0C0E] tabular-nums">
+                    {pendingOwnerCount}
+                  </span>
+                )}
               </NavLink>
             )}
             {isAdmin && (

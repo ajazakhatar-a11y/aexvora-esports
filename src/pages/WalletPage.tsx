@@ -1,29 +1,42 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
+  ExternalLink,
   Landmark,
   PlusCircle,
   QrCode,
   RefreshCw,
+  Search,
   ShieldCheck,
   Trophy,
   Upload,
   X,
+  ArrowDownLeft,
+  ArrowUpRight,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
+  buildUpiIntentLinks,
+  isCreditedTopupStatus,
+  isPendingTopupStatus,
+  validatePaymentReference,
+} from '../services/paymentGatewayService';
+import {
   buildDefaultPhonePeConfig,
   getPhonePeConfig,
+  isActiveWithdrawalStatus,
+  isPaidWithdrawalStatus,
   isSafeImageUrl,
   listUserTopupRequests,
   listUserWithdrawalRequests,
   listWalletTransactions,
+  maskUpiId,
   submitWalletTopupRequest,
   submitWithdrawalRequest,
   subscribePhonePeConfig,
@@ -32,18 +45,22 @@ import {
   subscribeUserWithdrawalRequests,
 } from '../services/walletService';
 import {
+  PaymentMethod,
   PaymentSettings,
   WalletTopupRequest,
   WalletTransaction,
+  WalletTransactionType,
   WalletWithdrawalRequest,
 } from '../types';
 import { formatDateTime, formatRupees, getErrorMessage } from '../utils/format';
-import { SkeletonRows } from '../components/common/UIPrimitives';
+import { filterWalletTransactions } from '../utils/walletAudit';
+import { SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
 
 type WalletTab = 'ledger' | 'withdrawals';
 type ActiveSheet = 'none' | 'add' | 'withdraw';
 
 const PRESET_AMOUNTS = [20, 50, 100, 200, 500];
+const LEDGER_PAGE_SIZE = 15;
 
 export const WalletPage: React.FC = () => {
   const { firebaseUser, profile, wallet, isVerified, isSuperAdmin, refreshSession } = useAuth();
@@ -61,8 +78,14 @@ export const WalletPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<WalletTab>('ledger');
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>('none');
 
+  // Ledger filters & pagination
+  const [ledgerSearch, setLedgerSearch] = useState('');
+  const [ledgerTypeFilter, setLedgerTypeFilter] = useState<'all' | WalletTransactionType>('all');
+  const [ledgerPage, setLedgerPage] = useState(1);
+
   // Add Money form
   const [addAmount, setAddAmount] = useState<number>(100);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('phonepe');
   const [utrNumber, setUtrNumber] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [submittingTopup, setSubmittingTopup] = useState(false);
@@ -163,24 +186,61 @@ export const WalletPage: React.FC = () => {
     for (const tx of transactions) {
       if (tx.amount <= 0) continue;
       if (tx.type === 'deposit') deposit += tx.amount;
-      else if (tx.type === 'reward' || tx.type === 'tournament_activity') winnings += tx.amount;
-      else if (tx.type === 'admin_adjustment') bonus += tx.amount;
+      else if (
+        tx.type === 'reward' ||
+        (tx.type === 'tournament_activity' &&
+          !tx.description.toLowerCase().includes('refund'))
+      ) {
+        winnings += tx.amount;
+      } else if (tx.type === 'admin_adjustment') {
+        bonus += tx.amount;
+      }
     }
     return { deposit, winnings, bonus };
   }, [transactions]);
 
+  const filteredTransactions = useMemo(
+    () =>
+      filterWalletTransactions(transactions, {
+        search: ledgerSearch,
+        type: ledgerTypeFilter,
+      }),
+    [transactions, ledgerSearch, ledgerTypeFilter]
+  );
+
+  const totalLedgerPages = Math.max(1, Math.ceil(filteredTransactions.length / LEDGER_PAGE_SIZE));
+  const safeLedgerPage = Math.min(ledgerPage, totalLedgerPages);
+  const paginatedTransactions = useMemo(() => {
+    const start = (safeLedgerPage - 1) * LEDGER_PAGE_SIZE;
+    return filteredTransactions.slice(start, start + LEDGER_PAGE_SIZE);
+  }, [filteredTransactions, safeLedgerPage]);
+
+  useEffect(() => {
+    setLedgerPage(1);
+  }, [ledgerSearch, ledgerTypeFilter]);
+
   if (!firebaseUser) return null;
 
   const availableBalance = wallet?.availablePoints ?? 0;
-  const pendingWithdrawTotal = withdrawals
-    .filter((w) => w.status === 'pending')
+  const reservedBalance = wallet?.reservedPoints ?? 0;
+  const legacyPendingTotal = withdrawals
+    .filter((w) => !w.fundsReserved && w.status === 'pending')
     .reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
-  const withdrawableBalance = Math.max(0, availableBalance - pendingWithdrawTotal);
+  const pendingWithdrawTotal = reservedBalance + legacyPendingTotal;
+  const withdrawableBalance = Math.max(0, availableBalance - legacyPendingTotal);
   const scannerAvailable = Boolean(
     phonePeConfig && phonePeConfig.enabled && isSafeImageUrl(phonePeConfig.qrImageUrl)
   );
-  const unapprovedTopups = topupRequests.filter((r) => r.status !== 'approved');
+  const unapprovedTopups = topupRequests.filter((r) => !isCreditedTopupStatus(r.status));
   const ledgerTotalCount = transactions.length + unapprovedTopups.length;
+  const upiLinks = buildUpiIntentLinks({
+    upiId: phonePeConfig?.upiId || '',
+    merchantName: phonePeConfig?.merchantName || 'CLUTCHZONE',
+    amount: addAmount >= 1 ? addAmount : 100,
+    note: `CLUTCHZONE @${profile?.username || 'player'}`,
+    transactionRef: `CZ${Date.now().toString().slice(-8)}`,
+  });
+  const refCheck = utrNumber.trim() ? validatePaymentReference(utrNumber) : null;
 
   const openWithdrawSheet = () => {
     setWithdrawAmount(
@@ -218,6 +278,7 @@ export const WalletPage: React.FC = () => {
         username: profile?.username || 'player',
         amount: addAmount,
         utrNumber,
+        paymentMethod,
         screenshotFile: proofFile,
       });
       setUtrNumber('');
@@ -271,7 +332,10 @@ export const WalletPage: React.FC = () => {
       setWithdrawName('');
       setActiveSheet('none');
       setActiveTab('withdrawals');
-      showToast('Withdrawal request submitted! Payout will be processed to your UPI.', 'success');
+      showToast(
+        'Withdrawal submitted! Amount has been reserved while payout is verified.',
+        'success'
+      );
       void loadWalletData(true);
     } catch (err) {
       showToast(getErrorMessage(err, 'Failed to request withdrawal.'), 'error');
@@ -294,7 +358,8 @@ export const WalletPage: React.FC = () => {
             </p>
             {pendingWithdrawTotal > 0 && (
               <p className="text-[11px] font-mono text-amber-300 mt-1">
-                {formatRupees(pendingWithdrawTotal)} pending payout · {formatRupees(withdrawableBalance)} withdrawable
+                {formatRupees(pendingWithdrawTotal)} reserved in active withdrawals ·{' '}
+                {formatRupees(withdrawableBalance)} withdrawable
               </p>
             )}
           </div>
@@ -436,105 +501,175 @@ export const WalletPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {unapprovedTopups.map((req) => (
-              <div
-                key={req.id}
-                className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-[#0B0C0E] border border-white/8 flex items-center justify-center shrink-0">
-                    <Clock
-                      className={`w-4 h-4 ${
-                        req.status === 'pending' ? 'text-amber-400' : 'text-rose-400'
-                      }`}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-wide text-[#F5F7FA]">
-                      Deposit Request
-                    </p>
-                    <p className="text-xs text-[#8E95A5] truncate">
-                      {req.status === 'pending'
-                        ? 'Awaiting PhonePe verification'
-                        : req.rejectionReason || 'Payment rejected'}
-                    </p>
-                    <p className="text-[11px] font-mono text-[#8E95A5] truncate mt-0.5">
-                      {formatDateTime(req.createdAt)} · Ref: {req.utrNumber}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <p
-                    className={`font-mono text-sm font-extrabold tabular-nums ${
-                      req.status === 'pending' ? 'text-amber-300' : 'text-rose-400'
-                    }`}
-                  >
-                    {formatRupees(req.amount)}
-                  </p>
-                  <p
-                    className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
-                      req.status === 'pending' ? 'text-amber-400' : 'text-rose-400'
-                    }`}
-                  >
-                    {req.status}
-                  </p>
-                </div>
-              </div>
-            ))}
-
-            {transactions.map((tx) => {
-              const isCredit = tx.amount >= 0;
-              const title =
-                tx.type === 'deposit'
-                  ? 'DEPOSIT'
-                  : tx.type === 'withdrawal'
-                    ? 'WITHDRAWAL'
-                    : tx.type === 'tournament_entry'
-                      ? 'MATCH ENTRY'
-                      : tx.type === 'reward'
-                        ? 'WINNINGS'
-                        : tx.type.replace(/_/g, ' ').toUpperCase();
+          <div className="space-y-3">
+            {unapprovedTopups.map((req) => {
+              const isPending = isPendingTopupStatus(req.status);
               return (
                 <div
-                  key={tx.id}
+                  key={req.id}
                   className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-lg bg-[#0B0C0E] border border-white/8 flex items-center justify-center shrink-0">
-                      {isCredit ? (
-                        <ArrowDownLeft className="w-4 h-4 text-[#A3FF12]" />
-                      ) : (
-                        <ArrowUpRight className="w-4 h-4 text-rose-400" />
-                      )}
+                      <Clock
+                        className={`w-4 h-4 ${
+                          isPending ? 'text-amber-400' : 'text-rose-400'
+                        }`}
+                      />
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-bold uppercase tracking-wide text-[#F5F7FA]">
-                        {title}
+                        Deposit Request {req.paymentMethod ? `· ${req.paymentMethod.toUpperCase()}` : ''}
                       </p>
-                      <p className="text-xs text-[#8E95A5] truncate">{tx.description}</p>
+                      <p className="text-xs text-[#8E95A5] truncate">
+                        {isPending
+                          ? 'Awaiting bank statement verification'
+                          : req.rejectionReason || `Deposit ${req.status}`}
+                      </p>
                       <p className="text-[11px] font-mono text-[#8E95A5] truncate mt-0.5">
-                        {formatDateTime(tx.createdAt)}
-                        {tx.referenceId ? ` · Ref: ${tx.referenceId}` : ''}
+                        {formatDateTime(req.createdAt)} · Ref: {req.utrNumber}
                       </p>
                     </div>
                   </div>
-
                   <div className="text-right shrink-0">
                     <p
                       className={`font-mono text-sm font-extrabold tabular-nums ${
-                        isCredit ? 'text-[#A3FF12]' : 'text-rose-400'
+                        isPending ? 'text-amber-300' : 'text-rose-400'
                       }`}
                     >
-                      {isCredit ? `+${formatRupees(tx.amount)}` : formatRupees(tx.amount)}
+                      {formatRupees(req.amount)}
                     </p>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3FF12]/80 mt-0.5">
-                      COMPLETED
-                    </p>
+                    <div className="mt-0.5">
+                      <StatusLabel status={req.status} />
+                    </div>
                   </div>
                 </div>
               );
             })}
+
+            {transactions.length > 0 && (
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                <div className="relative flex-1">
+                  <Search className="w-3.5 h-3.5 text-[#8E95A5] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="search"
+                    value={ledgerSearch}
+                    onChange={(e) => setLedgerSearch(e.target.value)}
+                    placeholder="Search UTR, tournament, or reason..."
+                    className="w-full bg-[#13151A] border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-[#F5F7FA]"
+                  />
+                </div>
+                <select
+                  value={ledgerTypeFilter}
+                  onChange={(e) =>
+                    setLedgerTypeFilter(e.target.value as 'all' | WalletTransactionType)
+                  }
+                  className="bg-[#13151A] border border-white/10 rounded-lg px-3 py-2 text-xs text-[#F5F7FA]"
+                >
+                  <option value="all">All Types ({transactions.length})</option>
+                  <option value="deposit">Deposits</option>
+                  <option value="reward">Winnings / Rewards</option>
+                  <option value="tournament_entry">Match Entries</option>
+                  <option value="refund">Refunds</option>
+                  <option value="reversal">Reversals</option>
+                  <option value="withdrawal">Withdrawals</option>
+                  <option value="admin_adjustment">Adjustments</option>
+                </select>
+              </div>
+            )}
+
+            {filteredTransactions.length === 0 && transactions.length > 0 ? (
+              <div className="bg-[#13151A] border border-white/8 rounded-xl p-6 text-center text-xs text-[#8E95A5]">
+                No ledger entries match your search/filter.
+              </div>
+            ) : (
+              paginatedTransactions.map((tx) => {
+                const isCredit = tx.amount >= 0;
+                const title =
+                  tx.type === 'deposit'
+                    ? 'DEPOSIT'
+                    : tx.type === 'withdrawal'
+                      ? 'WITHDRAWAL'
+                      : tx.type === 'tournament_entry'
+                        ? 'MATCH ENTRY'
+                        : tx.type === 'reward'
+                          ? 'WINNINGS'
+                          : tx.type === 'refund'
+                            ? 'REFUND'
+                            : tx.type === 'reversal'
+                              ? 'REVERSAL'
+                              : tx.type.replace(/_/g, ' ').toUpperCase();
+                return (
+                  <div
+                    key={tx.id}
+                    className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-lg bg-[#0B0C0E] border border-white/8 flex items-center justify-center shrink-0">
+                        {isCredit ? (
+                          <ArrowDownLeft className="w-4 h-4 text-[#A3FF12]" />
+                        ) : (
+                          <ArrowUpRight className="w-4 h-4 text-rose-400" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold uppercase tracking-wide text-[#F5F7FA]">
+                          {title}
+                        </p>
+                        <p className="text-xs text-[#8E95A5] truncate">{tx.description}</p>
+                        <p className="text-[11px] font-mono text-[#8E95A5] truncate mt-0.5">
+                          {formatDateTime(tx.createdAt)}
+                          {tx.paymentReference || tx.referenceId
+                            ? ` · Ref: ${tx.paymentReference || tx.referenceId}`
+                            : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <p
+                        className={`font-mono text-sm font-extrabold tabular-nums ${
+                          isCredit ? 'text-[#A3FF12]' : 'text-rose-400'
+                        }`}
+                      >
+                        {isCredit ? `+${formatRupees(tx.amount)}` : formatRupees(tx.amount)}
+                      </p>
+                      <p className="text-[10px] font-mono text-[#8E95A5] mt-0.5">
+                        Bal: {formatRupees(tx.balanceAfter)}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+
+            {totalLedgerPages > 1 && (
+              <div className="flex items-center justify-between pt-2 text-xs text-[#8E95A5]">
+                <span className="font-mono">
+                  Page {safeLedgerPage} / {totalLedgerPages} ({filteredTransactions.length} entries)
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safeLedgerPage <= 1}
+                    onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#13151A] border border-white/10 disabled:opacity-40 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    Prev
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safeLedgerPage >= totalLedgerPages}
+                    onClick={() => setLedgerPage((p) => Math.min(totalLedgerPages, p + 1))}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#13151A] border border-white/10 disabled:opacity-40 cursor-pointer"
+                  >
+                    Next
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )
       ) : withdrawals.length === 0 ? (
@@ -558,55 +693,77 @@ export const WalletPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-2.5">
-          {withdrawals.map((req) => (
-            <div
-              key={req.id}
-              className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 flex items-center justify-between gap-3"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-[#0B0C0E] border border-white/8 flex items-center justify-center shrink-0">
-                  <Landmark
-                    className={`w-4 h-4 ${
-                      req.status === 'approved'
-                        ? 'text-[#A3FF12]'
-                        : req.status === 'pending'
-                          ? 'text-amber-400'
-                          : 'text-rose-400'
-                    }`}
-                  />
+          <div className="bg-[#13151A] border border-white/8 rounded-xl px-3.5 py-2.5 text-[11px] text-[#8E95A5]">
+            Withdrawal amounts are reserved immediately. Failed, rejected, or reversed payouts are credited back to your wallet automatically.
+          </div>
+          {withdrawals.map((req) => {
+            const paid = isPaidWithdrawalStatus(req.status);
+            const active = isActiveWithdrawalStatus(req.status);
+            const maskedUpi = req.maskedUpiId || maskUpiId(req.upiId);
+            return (
+              <div
+                key={req.id}
+                className="bg-[#13151A] border border-white/8 rounded-xl p-3.5 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#0B0C0E] border border-white/8 flex items-center justify-center shrink-0">
+                      <Landmark
+                        className={`w-4 h-4 ${
+                          paid
+                            ? 'text-[#A3FF12]'
+                            : active
+                              ? 'text-amber-400'
+                              : 'text-rose-400'
+                        }`}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#F5F7FA]">
+                        UPI WITHDRAWAL
+                      </p>
+                      <p className="text-xs font-mono text-[#8E95A5] truncate">{maskedUpi}</p>
+                      <p className="text-[11px] font-mono text-[#8E95A5] truncate mt-0.5">
+                        {formatDateTime(req.createdAt)}
+                        {req.payoutUtr ? ` · UTR: ${req.payoutUtr}` : ''}
+                      </p>
+                      {req.rejectionReason && (
+                        <p className="text-[11px] text-rose-400 mt-0.5">{req.rejectionReason}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-mono text-sm font-extrabold text-[#F5F7FA] tabular-nums">
+                      {formatRupees(req.amount)}
+                    </p>
+                    <div className="mt-1">
+                      <StatusLabel status={paid ? 'paid' : req.status} />
+                    </div>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#F5F7FA]">
-                    UPI WITHDRAWAL
-                  </p>
-                  <p className="text-xs font-mono text-[#8E95A5] truncate">{req.upiId}</p>
-                  <p className="text-[11px] font-mono text-[#8E95A5] truncate mt-0.5">
-                    {formatDateTime(req.createdAt)}
-                    {req.payoutUtr ? ` · UTR: ${req.payoutUtr}` : ''}
-                  </p>
-                  {req.rejectionReason && (
-                    <p className="text-[11px] text-rose-400 mt-0.5">{req.rejectionReason}</p>
-                  )}
-                </div>
+
+                {(req.providerReference ||
+                  req.ledgerTransactionId ||
+                  (Array.isArray(req.statusHistory) && req.statusHistory.length > 0)) && (
+                  <details className="text-[11px] text-[#8E95A5] border-t border-white/6 pt-2">
+                    <summary className="cursor-pointer hover:text-[#F5F7FA]">
+                      Payout Reference &amp; Timeline
+                    </summary>
+                    <div className="mt-1.5 space-y-1 font-mono">
+                      {req.ledgerTransactionId && <p>Ledger Ref: {req.ledgerTransactionId}</p>}
+                      {req.providerReference && <p>Provider Ref: {req.providerReference}</p>}
+                      {Array.isArray(req.statusHistory) &&
+                        req.statusHistory.map((h, idx) => (
+                          <p key={idx}>
+                            {h.previousStatus} → {h.newStatus} · {h.reason}
+                          </p>
+                        ))}
+                    </div>
+                  </details>
+                )}
               </div>
-              <div className="text-right shrink-0">
-                <p className="font-mono text-sm font-extrabold text-[#F5F7FA] tabular-nums">
-                  {formatRupees(req.amount)}
-                </p>
-                <p
-                  className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${
-                    req.status === 'approved'
-                      ? 'text-[#A3FF12]'
-                      : req.status === 'pending'
-                        ? 'text-amber-400'
-                        : 'text-rose-400'
-                  }`}
-                >
-                  {req.status === 'approved' ? 'PAID' : req.status}
-                </p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -707,30 +864,100 @@ export const WalletPage: React.FC = () => {
                     <p className="text-sm font-bold text-[#F5F7FA]">
                       {phonePeConfig!.merchantName}
                     </p>
+                    {phonePeConfig!.bankAccountHint && (
+                      <p className="text-[11px] font-mono text-[#8E95A5] mt-0.5">
+                        Receiving Bank: {phonePeConfig!.bankAccountHint}
+                      </p>
+                    )}
                     {phonePeConfig!.note && (
                       <p className="text-[11px] text-[#8E95A5] mt-0.5">
                         {phonePeConfig!.note}
                       </p>
                     )}
                     <p className="text-[11px] text-[#A3FF12]/90 mt-1 font-medium">
-                      Pay &amp; submit UTR below — balance updates live once verified.
+                      Pay via PhonePe, GPay, Paytm, or FamPay &amp; submit the 12-digit Bank UTR/RRN below.
                     </p>
                   </div>
                   {phonePeConfig!.upiId && (
-                    <div className="w-full bg-[#13151A] border border-white/10 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[#F5F7FA] truncate">
-                        {phonePeConfig!.upiId}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleCopyUpi}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A3FF12] shrink-0 cursor-pointer"
-                      >
-                        {copiedUpi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                        {copiedUpi ? 'Copied' : 'Copy'}
-                      </button>
+                    <div className="w-full space-y-2">
+                      <div className="w-full bg-[#13151A] border border-white/10 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs text-[#F5F7FA] truncate">
+                          {phonePeConfig!.upiId}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleCopyUpi}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A3FF12] shrink-0 cursor-pointer"
+                        >
+                          {copiedUpi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedUpi ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                      {upiLinks && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 w-full">
+                          <a
+                            href={upiLinks.phonepe}
+                            onClick={() => setPaymentMethod('phonepe')}
+                            className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-[#13151A] border border-white/10 text-[11px] font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/50"
+                          >
+                            PhonePe <ExternalLink className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={upiLinks.gpay}
+                            onClick={() => setPaymentMethod('gpay')}
+                            className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-[#13151A] border border-white/10 text-[11px] font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/50"
+                          >
+                            GPay <ExternalLink className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={upiLinks.paytm}
+                            onClick={() => setPaymentMethod('paytm')}
+                            className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-[#13151A] border border-white/10 text-[11px] font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/50"
+                          >
+                            Paytm <ExternalLink className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={upiLinks.genericUpi}
+                            onClick={() => setPaymentMethod('fampay')}
+                            className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-[#13151A] border border-white/10 text-[11px] font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/50"
+                          >
+                            FamPay / UPI <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   )}
+                </div>
+
+                {/* App Paid From selector */}
+                <div>
+                  <label className="block text-[11px] text-[#8E95A5] mb-1">
+                    App You Paid With
+                  </label>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {(
+                      [
+                        ['phonepe', 'PhonePe'],
+                        ['gpay', 'GPay'],
+                        ['paytm', 'Paytm'],
+                        ['fampay', 'FamPay'],
+                        ['upi_qr', 'Other'],
+                      ] as Array<[PaymentMethod, string]>
+                    ).map(([m, label]) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setPaymentMethod(m)}
+                        className={`py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                          paymentMethod === m
+                            ? 'bg-[#A3FF12]/15 border-[#A3FF12] text-[#A3FF12]'
+                            : 'bg-[#0B0C0E] border-white/10 text-[#8E95A5] hover:text-white'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {!isVerified && (
@@ -743,7 +970,7 @@ export const WalletPage: React.FC = () => {
                 <div className="space-y-3">
                   <div>
                     <label className="block text-[11px] text-[#8E95A5] mb-1">
-                      PhonePe UTR / Reference ID
+                      12-Digit Bank UTR / UPI Reference ID
                     </label>
                     <input
                       type="text"
@@ -752,15 +979,28 @@ export const WalletPage: React.FC = () => {
                       maxLength={64}
                       value={utrNumber}
                       onChange={(e) => setUtrNumber(e.target.value)}
-                      placeholder="Enter 12-digit UTR after paying"
+                      placeholder="Enter 12-digit Bank UTR / RRN"
                       className="w-full bg-[#0B0C0E] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase"
                     />
+                    {refCheck && (
+                      <p
+                        className={`text-[11px] mt-1 ${
+                          !refCheck.valid
+                            ? 'text-rose-400'
+                            : refCheck.kind === 'npci_rrn'
+                              ? 'text-[#A3FF12]'
+                              : 'text-amber-300'
+                        }`}
+                      >
+                        {refCheck.hint}
+                      </p>
+                    )}
                   </div>
 
                   <label className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#0B0C0E] border border-white/10 text-xs font-semibold text-[#F5F7FA] hover:border-[#A3FF12]/40 cursor-pointer">
                     <Upload className="w-4 h-4 text-[#A3FF12]" />
                     <span className="truncate">
-                      {proofFile ? proofFile.name : 'Upload Screenshot (Optional)'}
+                      {proofFile ? proofFile.name : 'Upload Screenshot (Recommended for FamPay / UPI)'}
                     </span>
                     <input
                       type="file"
@@ -833,7 +1073,7 @@ export const WalletPage: React.FC = () => {
             {withdrawableBalance < 10 && (
               <div className="rounded-xl bg-[#0B0C0E] border border-white/10 p-3 text-xs text-[#8E95A5]">
                 {pendingWithdrawTotal > 0
-                  ? `You have ${formatRupees(pendingWithdrawTotal)} awaiting payout. At least ₹10 remaining balance is required for a new withdrawal.`
+                  ? `You have ${formatRupees(pendingWithdrawTotal)} reserved in active withdrawals. At least ₹10 withdrawable balance is required.`
                   : `Minimum ₹10 wallet balance is required to withdraw (current balance: ${formatRupees(availableBalance)}).`}
               </div>
             )}
@@ -921,6 +1161,10 @@ export const WalletPage: React.FC = () => {
                   className="w-full bg-[#0B0C0E] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </div>
+
+              <p className="text-[11px] text-[#8E95A5]">
+                Manual UPI verification: payouts are settled manually after check, and the requested amount is reserved immediately.
+              </p>
 
               <button
                 type="submit"

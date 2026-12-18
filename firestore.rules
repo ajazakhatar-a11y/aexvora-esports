@@ -284,7 +284,7 @@ service cloud.firestore {
         && data.keys().hasOnly(['id', 'userId', 'type', 'title', 'message', 'link', 'read', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.userId)
-        && data.type in ['registration', 'reminder', 'room_published', 'results', 'cancellation', 'schedule_change', 'team_invite', 'announcement', 'wallet_topup']
+        && data.type in ['registration', 'reminder', 'room_published', 'results', 'cancellation', 'schedule_change', 'team_invite', 'announcement', 'wallet_topup', 'wallet_withdrawal', 'kill_reward', 'admin_payment_alert']
         && data.title is string && data.title.size() <= 120
         && data.message is string && data.message.size() <= 500
         && (!('link' in data) || (data.link is string && data.link.size() <= 200))
@@ -294,9 +294,10 @@ service cloud.firestore {
 
     function isValidWallet(data) {
       return data.keys().hasAll(['userId', 'availablePoints', 'earnedPoints', 'spentPoints', 'updatedAt'])
-        && data.keys().hasOnly(['userId', 'availablePoints', 'earnedPoints', 'spentPoints', 'lastTransactionId', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'availablePoints', 'reservedPoints', 'earnedPoints', 'spentPoints', 'lastTransactionId', 'updatedAt'])
         && isValidId(data.userId)
         && data.availablePoints is int && data.availablePoints >= 0
+        && (!('reservedPoints' in data) || (data.reservedPoints is int && data.reservedPoints >= 0))
         && data.earnedPoints is int && data.earnedPoints >= 0
         && data.spentPoints is int && data.spentPoints >= 0
         && (!('lastTransactionId' in data) || isValidId(data.lastTransactionId))
@@ -305,14 +306,22 @@ service cloud.firestore {
 
     function isValidWalletTransaction(data) {
       return data.keys().hasAll(['id', 'userId', 'type', 'amount', 'balanceAfter', 'description', 'createdBy', 'createdAt'])
-        && data.keys().hasOnly(['id', 'userId', 'type', 'amount', 'balanceAfter', 'description', 'referenceId', 'tournamentId', 'flagged', 'flagReason', 'reviewStatus', 'reviewedBy', 'reviewedAt', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'type', 'amount', 'balanceAfter', 'currency', 'direction', 'previousBalance', 'updatedBalance', 'description', 'referenceId', 'paymentReference', 'gatewayReference', 'status', 'idempotencyKey', 'tournamentId', 'flagged', 'flagReason', 'reviewStatus', 'reviewedBy', 'reviewedAt', 'createdBy', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.userId)
-        && data.type in ['reward', 'tournament_activity', 'tournament_entry', 'admin_adjustment', 'deposit', 'withdrawal']
+        && data.type in ['reward', 'tournament_activity', 'tournament_entry', 'admin_adjustment', 'deposit', 'withdrawal', 'refund', 'reversal']
         && data.amount is int
         && data.balanceAfter is int && data.balanceAfter >= 0
+        && (!('currency' in data) || data.currency == 'INR')
+        && (!('direction' in data) || ((data.direction == 'credit' && data.amount >= 0) || (data.direction == 'debit' && data.amount <= 0)))
+        && (!('previousBalance' in data) || (data.previousBalance is int && data.previousBalance >= 0))
+        && (!('updatedBalance' in data) || (data.updatedBalance is int && data.updatedBalance >= 0 && data.updatedBalance == data.balanceAfter))
         && data.description is string && data.description.size() <= 240
         && (!('referenceId' in data) || (data.referenceId is string && data.referenceId.size() <= 128))
+        && (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 128))
+        && (!('gatewayReference' in data) || (data.gatewayReference is string && data.gatewayReference.size() <= 128))
+        && (!('status' in data) || data.status in ['pending', 'completed', 'failed', 'reversed'])
+        && (!('idempotencyKey' in data) || (data.idempotencyKey is string && data.idempotencyKey.size() <= 128))
         && (!('tournamentId' in data) || isValidId(data.tournamentId))
         && (!('flagged' in data) || data.flagged is bool)
         && (!('flagReason' in data) || (data.flagReason is string && data.flagReason.size() <= 300))
@@ -325,12 +334,15 @@ service cloud.firestore {
 
     function isValidPaymentSettings(data) {
       return data.keys().hasAll(['id', 'qrImageUrl', 'merchantName', 'enabled', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'qrImageUrl', 'upiId', 'merchantName', 'note', 'enabled', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'qrImageUrl', 'upiId', 'merchantName', 'note', 'bankAccountHint', 'verificationMode', 'gatewayActive', 'enabled', 'updatedBy', 'updatedAt'])
         && isValidId(data.id)
         && isValidImageSource(data.qrImageUrl)
         && (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 100))
         && data.merchantName is string && data.merchantName.size() >= 2 && data.merchantName.size() <= 80
         && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && (!('bankAccountHint' in data) || (data.bankAccountHint is string && data.bankAccountHint.size() <= 80))
+        && (!('verificationMode' in data) || data.verificationMode in ['manual_upi', 'razorpay', 'cashfree'])
+        && (!('gatewayActive' in data) || data.gatewayActive is bool)
         && data.enabled is bool
         && isValidId(data.updatedBy)
         && data.updatedAt is timestamp;
@@ -338,36 +350,84 @@ service cloud.firestore {
 
     function isValidWalletTopupRequest(data) {
       return data.keys().hasAll(['id', 'userId', 'username', 'amount', 'utrNumber', 'status', 'createdAt'])
-        && data.keys().hasOnly(['id', 'userId', 'username', 'amount', 'utrNumber', 'screenshotUrl', 'note', 'status', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'username', 'amount', 'currency', 'utrNumber', 'paymentMethod', 'verificationSource', 'gatewayProvider', 'gatewayOrderId', 'gatewayPaymentId', 'verifiedAmount', 'screenshotUrl', 'note', 'status', 'statusHistory', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'reversedBy', 'reversedAt', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.userId)
         && data.username is string && data.username.size() >= 1 && data.username.size() <= 32
         && data.amount is int && data.amount >= 1 && data.amount <= 50000
+        && (!('currency' in data) || data.currency == 'INR')
         && data.utrNumber is string && data.utrNumber.size() >= 6 && data.utrNumber.size() <= 64 && data.utrNumber.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('paymentMethod' in data) || data.paymentMethod in ['phonepe', 'gpay', 'paytm', 'fampay', 'upi_qr', 'upi_intent', 'gateway', 'manual_upi', 'razorpay', 'cashfree'])
+        && (!('verificationSource' in data) || data.verificationSource in ['manual_bank_check', 'gateway_webhook', 'gateway_api', 'sms_webhook'])
+        && (!('gatewayProvider' in data) || data.gatewayProvider in ['manual_upi', 'razorpay', 'cashfree'])
+        && (!('gatewayOrderId' in data) || (data.gatewayOrderId is string && data.gatewayOrderId.size() <= 128))
+        && (!('gatewayPaymentId' in data) || (data.gatewayPaymentId is string && data.gatewayPaymentId.size() <= 128))
+        && (!('verifiedAmount' in data) || (data.verifiedAmount is int && data.verifiedAmount >= 0 && data.verifiedAmount <= 50000))
         && (!('screenshotUrl' in data) || data.screenshotUrl == '' || isValidImageSource(data.screenshotUrl))
         && (!('note' in data) || (data.note is string && data.note.size() <= 200))
-        && data.status in ['pending', 'approved', 'rejected']
+        && data.status in ['pending', 'created', 'payment_submitted', 'verification_pending', 'verified', 'approved', 'success', 'rejected', 'failed', 'cancelled', 'expired', 'refunded', 'reversed']
+        && (!('statusHistory' in data) || (data.statusHistory is list && data.statusHistory.size() <= 20 && (data.statusHistory.size() == 0 || data.statusHistory[0] is map)))
         && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300))
         && (!('reviewedBy' in data) || isValidId(data.reviewedBy))
         && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && (!('reversedBy' in data) || isValidId(data.reversedBy))
+        && (!('reversedAt' in data) || data.reversedAt is timestamp)
         && data.createdAt is timestamp;
     }
 
     function isValidWalletWithdrawalRequest(data) {
       return data.keys().hasAll(['id', 'userId', 'username', 'amount', 'upiId', 'status', 'createdAt'])
-        && data.keys().hasOnly(['id', 'userId', 'username', 'amount', 'upiId', 'accountName', 'status', 'payoutUtr', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'username', 'amount', 'currency', 'upiId', 'maskedUpiId', 'accountName', 'payoutMethod', 'fundsReserved', 'status', 'statusHistory', 'payoutUtr', 'providerReference', 'ledgerTransactionId', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'settledAt', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.userId)
         && data.username is string && data.username.size() >= 1 && data.username.size() <= 32
         && data.amount is int && data.amount >= 10 && data.amount <= 50000
+        && (!('currency' in data) || data.currency == 'INR')
         && data.upiId is string && data.upiId.size() >= 3 && data.upiId.size() <= 100
+        && (!('maskedUpiId' in data) || (data.maskedUpiId is string && data.maskedUpiId.size() <= 100))
         && (!('accountName' in data) || (data.accountName is string && data.accountName.size() <= 80))
-        && data.status in ['pending', 'approved', 'rejected']
+        && (!('payoutMethod' in data) || data.payoutMethod == 'upi')
+        && (!('fundsReserved' in data) || data.fundsReserved is bool)
+        && data.status in ['REQUESTED', 'PROCESSING', 'PAID', 'FAILED', 'REJECTED', 'REVERSED', 'pending', 'approved', 'rejected']
+        && (!('statusHistory' in data) || (data.statusHistory is list && data.statusHistory.size() <= 20 && (data.statusHistory.size() == 0 || data.statusHistory[0] is map)))
         && (!('payoutUtr' in data) || (data.payoutUtr is string && data.payoutUtr.size() <= 64))
+        && (!('providerReference' in data) || (data.providerReference is string && data.providerReference.size() <= 80))
+        && (!('ledgerTransactionId' in data) || isValidId(data.ledgerTransactionId))
         && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300))
         && (!('reviewedBy' in data) || isValidId(data.reviewedBy))
         && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && (!('settledAt' in data) || data.settledAt is timestamp)
         && data.createdAt is timestamp;
+    }
+
+    function isValidKillRewardRequest(data) {
+      return data.keys().hasAll(['id', 'tournamentId', 'tournamentName', 'matchId', 'participantId', 'participantName', 'userId', 'playerName', 'verifiedKills', 'perKillRateInr', 'rewardAmount', 'currency', 'resultId', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'tournamentId', 'tournamentName', 'matchId', 'matchNumber', 'participantId', 'participantName', 'userId', 'playerName', 'gameUid', 'verifiedKills', 'perKillRateInr', 'rewardAmount', 'currency', 'screenshotUrl', 'resultId', 'status', 'adminNotes', 'approvedBy', 'approvedAt', 'reviewedBy', 'reviewedAt', 'ledgerTransactionId', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.tournamentId)
+        && data.tournamentName is string && data.tournamentName.size() <= 120
+        && isValidId(data.matchId)
+        && (!('matchNumber' in data) || (data.matchNumber is int && data.matchNumber >= 1 && data.matchNumber <= 100))
+        && isValidId(data.participantId)
+        && data.participantName is string && data.participantName.size() <= 80
+        && isValidId(data.userId)
+        && data.playerName is string && data.playerName.size() <= 80
+        && (!('gameUid' in data) || (data.gameUid is string && data.gameUid.size() <= 40))
+        && data.verifiedKills is int && data.verifiedKills >= 0 && data.verifiedKills <= 100
+        && data.perKillRateInr is int && data.perKillRateInr >= 0 && data.perKillRateInr <= 10000
+        && data.rewardAmount is int && data.rewardAmount >= 0 && data.rewardAmount == (data.verifiedKills * data.perKillRateInr)
+        && data.currency == 'INR'
+        && (!('screenshotUrl' in data) || data.screenshotUrl == '' || (data.screenshotUrl.size() <= 2048 && isValidImageSource(data.screenshotUrl)))
+        && isValidId(data.resultId)
+        && data.status in ['pending', 'paid', 'rejected', 'correction_requested']
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 500))
+        && (!('approvedBy' in data) || data.approvedBy == null || isValidId(data.approvedBy))
+        && (!('approvedAt' in data) || data.approvedAt is timestamp)
+        && (!('reviewedBy' in data) || data.reviewedBy == null || isValidId(data.reviewedBy))
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && (!('ledgerTransactionId' in data) || isValidId(data.ledgerTransactionId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     function isValidTournamentWinner(data) {
@@ -436,7 +496,7 @@ service cloud.firestore {
 
     function isValidAdminLog(data) {
       return data.keys().hasAll(['id', 'actorId', 'actorEmail', 'actorRole', 'action', 'targetType', 'targetId', 'details', 'createdAt'])
-        && data.keys().hasOnly(['id', 'actorId', 'actorEmail', 'actorRole', 'action', 'targetType', 'targetId', 'details', 'createdAt'])
+        && data.keys().hasOnly(['id', 'actorId', 'actorEmail', 'actorRole', 'action', 'targetType', 'targetId', 'details', 'previousState', 'newState', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.actorId)
         && data.actorEmail is string && data.actorEmail.size() <= 254
@@ -445,6 +505,8 @@ service cloud.firestore {
         && data.targetType is string && data.targetType.size() <= 60
         && data.targetId is string && data.targetId.size() <= 128
         && data.details is string && data.details.size() <= 1000
+        && (!('previousState' in data) || (data.previousState is string && data.previousState.size() <= 300))
+        && (!('newState' in data) || (data.newState is string && data.newState.size() <= 300))
         && data.createdAt is timestamp;
     }
 
@@ -570,7 +632,8 @@ service cloud.firestore {
             && existsAfter(/databases/$(database)/documents/tournamentParticipants/$(tournamentId + '_' + request.auth.uid)))
         );
 
-      allow delete: if isValidId(tournamentId) && isAdmin();
+      allow delete: if isValidId(tournamentId) && isAdmin()
+        && (existing().registeredCount == 0 || existing().status in ['cancelled', 'completed']);
     }
 
     // Registrations
@@ -823,7 +886,15 @@ service cloud.firestore {
         && (
           isAdmin() ||
           // Verified user can dispatch a team_invite notification when inviting someone
-          (isVerifiedUser() && incoming().type == 'team_invite')
+          (isVerifiedUser()
+            && incoming().type == 'team_invite'
+            && incoming().read == false
+            && (!('link' in incoming()) || incoming().link == '/teams')) ||
+          // Verified user can record their own registration confirmation notification
+          (isVerifiedUser()
+            && incoming().userId == request.auth.uid
+            && incoming().type == 'registration'
+            && incoming().read == false)
         );
 
       allow update: if isValidId(notificationId)
@@ -851,7 +922,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (
           isAdmin() ||
-          (isOwner(userId) && incoming().availablePoints == 0 && incoming().earnedPoints == 0 && incoming().spentPoints == 0)
+          (isOwner(userId) && incoming().availablePoints == 0 && (!('reservedPoints' in incoming()) || incoming().reservedPoints == 0) && incoming().earnedPoints == 0 && incoming().spentPoints == 0)
         );
 
       allow update: if isValidId(userId)
@@ -879,7 +950,29 @@ service cloud.firestore {
             && ('tournamentId' in getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data)
             && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.id == ('entry_' + getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.tournamentId + '_' + userId)
             && ('entryCostPoints' in get(/databases/$(database)/documents/tournaments/$(getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.tournamentId)).data)
-            && get(/databases/$(database)/documents/tournaments/$(getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.tournamentId)).data.entryCostPoints == (incoming().spentPoints - existing().spentPoints))
+            && get(/databases/$(database)/documents/tournaments/$(getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.tournamentId)).data.entryCostPoints == (incoming().spentPoints - existing().spentPoints)) ||
+          // Verified active player can reserve funds into reservedPoints atomically when submitting a UPI withdrawal request
+          (isVerifiedUser()
+            && isOwner(userId)
+            && isActiveAccount()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['availablePoints', 'reservedPoints', 'lastTransactionId', 'updatedAt'])
+            && incoming().earnedPoints == existing().earnedPoints
+            && incoming().spentPoints == existing().spentPoints
+            && incoming().availablePoints >= 0
+            && incoming().availablePoints < existing().availablePoints
+            && ('reservedPoints' in incoming())
+            && ((!('reservedPoints' in existing()) && incoming().reservedPoints == (existing().availablePoints - incoming().availablePoints)) ||
+                (('reservedPoints' in existing()) && incoming().reservedPoints == existing().reservedPoints + (existing().availablePoints - incoming().availablePoints)))
+            && ('lastTransactionId' in incoming())
+            && !exists(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId))
+            && existsAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId))
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.userId == userId
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.type == 'withdrawal'
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.amount == -(existing().availablePoints - incoming().availablePoints)
+            && getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.balanceAfter == incoming().availablePoints
+            && ('referenceId' in getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data)
+            && incoming().lastTransactionId == ('wdr_res_' + getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.referenceId)
+            && existsAfter(/databases/$(database)/documents/walletWithdrawalRequests/$(getAfter(/databases/$(database)/documents/walletTransactions/$(incoming().lastTransactionId)).data.referenceId)))
         );
 
       allow delete: if isSuperAdmin();
@@ -910,6 +1003,23 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/virtualWallets/$(request.auth.uid)).data.availablePoints == incoming().balanceAfter
             && ('referenceId' in incoming())
             && existsAfter(/databases/$(database)/documents/registrations/$(incoming().referenceId))
+            && !('flagged' in incoming())
+            && !('reviewStatus' in incoming())) ||
+          (isVerifiedUser()
+            && isActiveAccount()
+            && incoming().userId == request.auth.uid
+            && incoming().createdBy == request.auth.uid
+            && incoming().type == 'withdrawal'
+            && ('referenceId' in incoming())
+            && isValidId(incoming().referenceId)
+            && transactionId == ('wdr_res_' + incoming().referenceId)
+            && incoming().amount <= -10
+            && incoming().amount >= -50000
+            && existsAfter(/databases/$(database)/documents/walletWithdrawalRequests/$(incoming().referenceId))
+            && getAfter(/databases/$(database)/documents/walletWithdrawalRequests/$(incoming().referenceId)).data.userId == request.auth.uid
+            && getAfter(/databases/$(database)/documents/walletWithdrawalRequests/$(incoming().referenceId)).data.amount == -incoming().amount
+            && getAfter(/databases/$(database)/documents/walletWithdrawalRequests/$(incoming().referenceId)).data.status == 'REQUESTED'
+            && getAfter(/databases/$(database)/documents/virtualWallets/$(request.auth.uid)).data.availablePoints == incoming().balanceAfter
             && !('flagged' in incoming())
             && !('reviewStatus' in incoming()))
         );
@@ -943,7 +1053,7 @@ service cloud.firestore {
       allow delete: if isValidId(settingId) && isSuperAdmin();
     }
 
-    // PhonePe Wallet Top-Up Requests (Verified player submits pending; ONLY Super Admin approves/rejects)
+    // PhonePe / UPI Wallet Top-Up Requests (Verified player submits pending; ONLY Super Admin approves/rejects/reverses)
     match /walletTopupRequests/{requestId} {
       allow get: if isValidId(requestId) && (isSuperAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
       allow list: if isSuperAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
@@ -955,39 +1065,63 @@ service cloud.firestore {
         && incoming().id == requestId
         && incoming().userId == request.auth.uid
         && incoming().status == 'pending'
+        && (!('verificationSource' in incoming()) || incoming().verificationSource == 'manual_bank_check')
+        && (!('gatewayProvider' in incoming()) || incoming().gatewayProvider == 'manual_upi')
         && !('reviewedBy' in incoming())
         && !('reviewedAt' in incoming())
+        && !('reversedBy' in incoming())
+        && !('reversedAt' in incoming())
+        && !('verifiedAmount' in incoming())
+        && !('gatewayOrderId' in incoming())
+        && !('gatewayPaymentId' in incoming())
         && !('rejectionReason' in incoming())
         && incoming().createdAt == request.time;
 
       allow update: if isValidId(requestId)
         && isSuperAdmin()
         && isValidWalletTopupRequest(incoming())
-        && existing().status == 'pending'
-        && incoming().status in ['approved', 'rejected']
         && incoming().id == existing().id
         && incoming().userId == existing().userId
         && incoming().username == existing().username
         && incoming().amount == existing().amount
         && incoming().utrNumber == existing().utrNumber
         && incoming().createdAt == existing().createdAt
-        && incoming().reviewedBy == request.auth.uid
-        && incoming().reviewedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'reviewedBy', 'reviewedAt'])
         && (
-          incoming().status == 'rejected' ||
+          // Action A: Super Admin approves, marks verified, or rejects/fails a pending deposit
           (
-            existsAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)) &&
-            getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.userId == existing().userId &&
-            getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.type == 'deposit' &&
-            getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.amount == existing().amount
+            existing().status in ['pending', 'created', 'payment_submitted', 'verification_pending']
+            && incoming().status in ['approved', 'success', 'verified', 'rejected', 'failed', 'cancelled', 'expired']
+            && incoming().reviewedBy == request.auth.uid
+            && incoming().reviewedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'verifiedAmount', 'verificationSource', 'gatewayProvider', 'gatewayOrderId', 'gatewayPaymentId', 'statusHistory'])
+            && (
+              incoming().status in ['rejected', 'failed', 'cancelled', 'expired'] ||
+              (
+                existsAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)) &&
+                getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.userId == existing().userId &&
+                getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.type == 'deposit' &&
+                getAfter(/databases/$(database)/documents/walletTransactions/$('topup_' + requestId)).data.amount == existing().amount
+              )
+            )
+          ) ||
+          // Action B: Super Admin reverses an erroneously credited deposit with an atomic debit ledger entry
+          (
+            existing().status in ['approved', 'success', 'verified']
+            && incoming().status in ['reversed', 'refunded']
+            && incoming().reversedBy == request.auth.uid
+            && incoming().reversedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'statusHistory', 'reversedBy', 'reversedAt'])
+            && existsAfter(/databases/$(database)/documents/walletTransactions/$('rev_' + requestId))
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('rev_' + requestId)).data.userId == existing().userId
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('rev_' + requestId)).data.type == 'reversal'
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('rev_' + requestId)).data.amount == -existing().amount
           )
         );
 
       allow delete: if isValidId(requestId) && isSuperAdmin();
     }
 
-    // UPI Withdrawal Requests (Verified player submits pending; ONLY Super Admin approves/rejects)
+    // UPI Withdrawal Requests (Verified player submits REQUESTED with atomic reservation; ONLY Super Admin updates lifecycle)
     match /walletWithdrawalRequests/{requestId} {
       allow get: if isValidId(requestId) && (isSuperAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
       allow list: if isSuperAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
@@ -998,9 +1132,13 @@ service cloud.firestore {
         && isValidWalletWithdrawalRequest(incoming())
         && incoming().id == requestId
         && incoming().userId == request.auth.uid
-        && incoming().status == 'pending'
+        && incoming().status == 'REQUESTED'
+        && ('fundsReserved' in incoming()) && incoming().fundsReserved == true
+        && ('ledgerTransactionId' in incoming()) && incoming().ledgerTransactionId == ('wdr_res_' + requestId)
+        && existsAfter(/databases/$(database)/documents/walletTransactions/$('wdr_res_' + requestId))
         && !('reviewedBy' in incoming())
         && !('reviewedAt' in incoming())
+        && !('settledAt' in incoming())
         && !('rejectionReason' in incoming())
         && !('payoutUtr' in incoming())
         && incoming().createdAt == request.time;
@@ -1008,8 +1146,6 @@ service cloud.firestore {
       allow update: if isValidId(requestId)
         && isSuperAdmin()
         && isValidWalletWithdrawalRequest(incoming())
-        && existing().status == 'pending'
-        && incoming().status in ['approved', 'rejected']
         && incoming().id == existing().id
         && incoming().userId == existing().userId
         && incoming().username == existing().username
@@ -1018,18 +1154,100 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().reviewedBy == request.auth.uid
         && incoming().reviewedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'payoutUtr', 'rejectionReason', 'reviewedBy', 'reviewedAt'])
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'payoutUtr', 'providerReference', 'ledgerTransactionId', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'settledAt', 'statusHistory'])
         && (
-          incoming().status == 'rejected' ||
+          // Action A: Move to PROCESSING
           (
-            existsAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)) &&
-            getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.userId == existing().userId &&
-            getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.type == 'withdrawal' &&
-            getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.amount == -existing().amount
+            existing().status in ['REQUESTED', 'pending']
+            && incoming().status == 'PROCESSING'
+          ) ||
+          // Action B: Confirm PAID (requires verified payoutUtr >= 6 chars)
+          (
+            existing().status in ['REQUESTED', 'PROCESSING', 'pending']
+            && incoming().status in ['PAID', 'approved']
+            && ('payoutUtr' in incoming()) && incoming().payoutUtr is string && incoming().payoutUtr.size() >= 6
+            && (
+              (('fundsReserved' in existing()) && existing().fundsReserved == true && exists(/databases/$(database)/documents/walletTransactions/$('wdr_res_' + requestId))) ||
+              ((!('fundsReserved' in existing()) || existing().fundsReserved == false)
+                && existsAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId))
+                && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.userId == existing().userId
+                && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.type == 'withdrawal'
+                && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_' + requestId)).data.amount == -existing().amount)
+            )
+          ) ||
+          // Action C: Reject / Fail active request (releases reserved funds atomically if fundsReserved == true)
+          (
+            existing().status in ['REQUESTED', 'PROCESSING', 'pending']
+            && incoming().status in ['REJECTED', 'FAILED', 'rejected']
+            && (
+              !('fundsReserved' in existing()) || existing().fundsReserved == false ||
+              (
+                existsAfter(/databases/$(database)/documents/walletTransactions/$('wdr_rel_' + requestId))
+                && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_rel_' + requestId)).data.userId == existing().userId
+                && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_rel_' + requestId)).data.type == 'refund'
+                && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_rel_' + requestId)).data.amount == existing().amount
+              )
+            )
+          ) ||
+          // Action D: Reverse a settled PAID withdrawal (restores funds atomically via wdr_rel_)
+          (
+            existing().status in ['PAID', 'approved']
+            && incoming().status == 'REVERSED'
+            && existsAfter(/databases/$(database)/documents/walletTransactions/$('wdr_rel_' + requestId))
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_rel_' + requestId)).data.userId == existing().userId
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_rel_' + requestId)).data.type == 'refund'
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('wdr_rel_' + requestId)).data.amount == existing().amount
           )
         );
 
       allow delete: if isValidId(requestId) && isSuperAdmin();
+    }
+
+    // Per-Kill Reward Payout Requests (Created from verified results; Admin approves/rejects/requests correction without self-approval)
+    match /killRewardRequests/{requestId} {
+      allow get: if isValidId(requestId) && (isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid)));
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+
+      allow create: if isValidId(requestId)
+        && isAdmin()
+        && isValidKillRewardRequest(incoming())
+        && incoming().id == requestId
+        && incoming().status == 'pending'
+        && incoming().approvedBy == null
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/tournaments/$(incoming().tournamentId))
+        && exists(/databases/$(database)/documents/results/$(incoming().resultId));
+
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidKillRewardRequest(incoming())
+        && incoming().id == existing().id
+        && incoming().tournamentId == existing().tournamentId
+        && incoming().matchId == existing().matchId
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status != 'paid'
+        && (
+          (incoming().status in ['pending', 'correction_requested', 'rejected'] && incoming().approvedBy == existing().approvedBy) ||
+          (
+            existing().status in ['pending', 'correction_requested']
+            && incoming().status == 'paid'
+            && incoming().userId != request.auth.uid
+            && incoming().approvedBy == request.auth.uid
+            && incoming().approvedAt == request.time
+            && incoming().rewardAmount > 0
+            && ('ledgerTransactionId' in incoming())
+            && incoming().ledgerTransactionId == ('kr_pay_' + requestId)
+            && existsAfter(/databases/$(database)/documents/walletTransactions/$('kr_pay_' + requestId))
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('kr_pay_' + requestId)).data.userId == existing().userId
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('kr_pay_' + requestId)).data.type == 'reward'
+            && getAfter(/databases/$(database)/documents/walletTransactions/$('kr_pay_' + requestId)).data.amount == incoming().rewardAmount
+          )
+        );
+
+      allow delete: if false;
     }
 
     // Player Support Reports

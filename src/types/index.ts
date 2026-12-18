@@ -94,6 +94,8 @@ export interface AdminRoleDoc {
 export interface ScoringConfig {
   killPoints: number;
   bonusPoints: number;
+  perKillRewardInr?: number;
+  rewardRateLocked?: boolean;
   placementPoints: Record<string, number>;
 }
 
@@ -261,19 +263,24 @@ export interface LeaderboardEntry {
   updatedAt: Timestamp;
 }
 
+export type NotificationType =
+  | 'registration'
+  | 'reminder'
+  | 'room_published'
+  | 'results'
+  | 'cancellation'
+  | 'schedule_change'
+  | 'team_invite'
+  | 'announcement'
+  | 'wallet_topup'
+  | 'wallet_withdrawal'
+  | 'kill_reward'
+  | 'admin_payment_alert';
+
 export interface AppNotification {
   id: string;
   userId: string;
-  type:
-    | 'registration'
-    | 'reminder'
-    | 'room_published'
-    | 'results'
-    | 'cancellation'
-    | 'schedule_change'
-    | 'team_invite'
-    | 'announcement'
-    | 'wallet_topup';
+  type: NotificationType;
   title: string;
   message: string;
   link?: string;
@@ -284,25 +291,38 @@ export interface AppNotification {
 export interface VirtualWallet {
   userId: string;
   availablePoints: number;
+  reservedPoints?: number;
   earnedPoints: number;
   spentPoints: number;
   lastTransactionId?: string;
   updatedAt: Timestamp;
 }
 
+export type WalletTransactionType =
+  | 'reward'
+  | 'tournament_activity'
+  | 'tournament_entry'
+  | 'admin_adjustment'
+  | 'deposit'
+  | 'withdrawal'
+  | 'refund'
+  | 'reversal';
+
 export interface WalletTransaction {
   id: string;
   userId: string;
-  type:
-    | 'reward'
-    | 'tournament_activity'
-    | 'tournament_entry'
-    | 'admin_adjustment'
-    | 'deposit'
-    | 'withdrawal';
+  type: WalletTransactionType;
   amount: number;
   balanceAfter: number;
   description: string;
+  currency?: 'INR';
+  direction?: 'credit' | 'debit';
+  previousBalance?: number;
+  updatedBalance?: number;
+  paymentReference?: string;
+  gatewayReference?: string;
+  status?: 'pending' | 'completed' | 'failed' | 'reversed';
+  idempotencyKey?: string;
   referenceId?: string;
   tournamentId?: string;
   flagged?: boolean;
@@ -314,31 +334,91 @@ export interface WalletTransaction {
   createdAt: Timestamp;
 }
 
+export type PaymentProviderMode = 'manual_upi' | 'razorpay' | 'cashfree';
+export type PaymentMethod =
+  | 'phonepe'
+  | 'gpay'
+  | 'paytm'
+  | 'fampay'
+  | 'upi_qr'
+  | 'upi_intent'
+  | 'gateway'
+  | 'manual_upi'
+  | 'razorpay'
+  | 'cashfree';
+export type VerificationSource = 'manual_bank_check' | 'gateway_webhook' | 'gateway_api' | 'sms_webhook';
+
 export interface PaymentSettings {
   id: string;
   qrImageUrl: string;
   upiId?: string;
   merchantName: string;
   note?: string;
+  bankAccountHint?: string;
+  verificationMode?: PaymentProviderMode;
+  gatewayActive?: boolean;
   enabled: boolean;
   updatedBy: string;
   updatedAt: Timestamp;
 }
 
-export type TopupRequestStatus = 'pending' | 'approved' | 'rejected';
+export type TopupRequestStatus =
+  | 'pending'
+  | 'created'
+  | 'payment_submitted'
+  | 'verification_pending'
+  | 'verified'
+  | 'approved'
+  | 'success'
+  | 'rejected'
+  | 'failed'
+  | 'cancelled'
+  | 'expired'
+  | 'refunded'
+  | 'reversed';
+
+export type WithdrawalStatus =
+  | 'REQUESTED'
+  | 'PROCESSING'
+  | 'PAID'
+  | 'FAILED'
+  | 'REJECTED'
+  | 'REVERSED'
+  | 'pending'
+  | 'approved'
+  | 'rejected';
+
+export interface StatusHistoryEntry {
+  actorId: string;
+  actorRole: 'player' | 'admin' | 'super_admin' | 'system';
+  previousStatus: TopupRequestStatus | WithdrawalStatus | 'none';
+  newStatus: TopupRequestStatus | WithdrawalStatus;
+  reason: string;
+  timestamp: string;
+}
 
 export interface WalletTopupRequest {
   id: string;
   userId: string;
   username: string;
   amount: number;
+  currency?: 'INR';
   utrNumber: string;
   screenshotUrl?: string;
   note?: string;
+  paymentMethod?: PaymentMethod;
+  verificationSource?: VerificationSource;
+  gatewayProvider?: PaymentProviderMode;
+  gatewayOrderId?: string;
+  gatewayPaymentId?: string;
+  verifiedAmount?: number;
+  statusHistory?: StatusHistoryEntry[];
   status: TopupRequestStatus;
   rejectionReason?: string;
   reviewedBy?: string;
   reviewedAt?: Timestamp;
+  reversedBy?: string;
+  reversedAt?: Timestamp;
   createdAt: Timestamp;
 }
 
@@ -347,14 +427,52 @@ export interface WalletWithdrawalRequest {
   userId: string;
   username: string;
   amount: number;
+  currency?: 'INR';
   upiId: string;
+  maskedUpiId?: string;
   accountName?: string;
-  status: TopupRequestStatus;
+  payoutMethod?: 'upi';
+  fundsReserved?: boolean;
+  status: WithdrawalStatus | TopupRequestStatus;
   payoutUtr?: string;
+  providerReference?: string;
+  ledgerTransactionId?: string;
   rejectionReason?: string;
+  statusHistory?: StatusHistoryEntry[];
   reviewedBy?: string;
   reviewedAt?: Timestamp;
+  settledAt?: Timestamp;
   createdAt: Timestamp;
+}
+
+export type KillRewardStatus = 'pending' | 'paid' | 'rejected' | 'correction_requested';
+
+export interface KillRewardRequest {
+  id: string;
+  tournamentId: string;
+  tournamentName: string;
+  matchId: string;
+  matchNumber?: number;
+  participantId: string;
+  participantName: string;
+  userId: string;
+  playerName: string;
+  gameUid?: string;
+  verifiedKills: number;
+  perKillRateInr: number;
+  rewardAmount: number;
+  currency: 'INR';
+  screenshotUrl?: string;
+  resultId: string;
+  status: KillRewardStatus;
+  adminNotes?: string;
+  approvedBy?: string | null;
+  approvedAt?: Timestamp;
+  reviewedBy?: string | null;
+  reviewedAt?: Timestamp;
+  ledgerTransactionId?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
 }
 
 export interface TournamentWinner {
@@ -422,6 +540,8 @@ export interface AdminAuditLog {
   targetType: string;
   targetId: string;
   details: string;
+  previousState?: string;
+  newState?: string;
   createdAt: Timestamp;
 }
 

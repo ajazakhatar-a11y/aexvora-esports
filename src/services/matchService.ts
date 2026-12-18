@@ -21,8 +21,10 @@ import {
   ResultStatus,
   ScoreAuditEntry,
   ScoringConfig,
+  Tournament,
   UserProfile,
 } from '../types';
+import { upsertKillRewardRequestFromResult } from './killRewardService';
 
 const PUBLIC_MATCH_STATUSES: MatchStatus[] = [
   'scheduled',
@@ -111,6 +113,27 @@ export async function updateMatchStatus(
       ...updates,
       updatedAt: serverTimestamp(),
     });
+
+    if (updates.status === 'live' || updates.status === 'completed') {
+      const mSnap = await getDoc(doc(db, 'matches', matchId));
+      if (mSnap.exists()) {
+        const matchData = mSnap.data() as Match;
+        const tRef = doc(db, 'tournaments', matchData.tournamentId);
+        const tSnap = await getDoc(tRef);
+        if (tSnap.exists()) {
+          const tournament = tSnap.data() as Tournament;
+          if (!tournament.scoringConfig?.rewardRateLocked) {
+            await updateDoc(tRef, {
+              scoringConfig: {
+                ...tournament.scoringConfig,
+                rewardRateLocked: true,
+              },
+              updatedAt: serverTimestamp(),
+            });
+          }
+        }
+      }
+    }
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `matches/${matchId}`);
   }
@@ -388,7 +411,29 @@ export async function adminUpdateResultAndVerify(params: {
       updatedAt: serverTimestamp(),
     });
     const updatedSnap = await getDoc(doc(db, 'results', params.result.id));
-    return updatedSnap.data() as MatchResult;
+    const updatedResult = updatedSnap.data() as MatchResult;
+
+    if (params.nextStatus === 'verified' || params.nextStatus === 'published') {
+      try {
+        const tSnap = await getDoc(doc(db, 'tournaments', updatedResult.tournamentId));
+        const tournamentRate = tSnap.exists()
+          ? Number((tSnap.data() as Tournament).scoringConfig?.perKillRewardInr || 0)
+          : Number(params.scoringConfig?.perKillRewardInr || 0);
+        if (tournamentRate > 0) {
+          const mSnap = await getDoc(doc(db, 'matches', updatedResult.matchId));
+          const matchNumber = mSnap.exists() ? (mSnap.data() as Match).matchNumber : undefined;
+          await upsertKillRewardRequestFromResult({
+            result: updatedResult,
+            perKillRateInr: tournamentRate,
+            matchNumber,
+          });
+        }
+      } catch (syncErr) {
+        console.warn('Kill reward request sync deferred:', syncErr);
+      }
+    }
+
+    return updatedResult;
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `results/${params.result.id}`);
   }

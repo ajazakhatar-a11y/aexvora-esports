@@ -48,5 +48,3 @@ export const ClutchZoneLogo: React.FC<LogoProps> = ({ size = 'md', showTagline =
     </div>
   );
 };
-
-export const AexvoraLogo = ClutchZoneLogo;

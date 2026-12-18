@@ -24,3 +24,17 @@ export const DIRTY_DOZEN_CASES: SecurityTestCase[] = [
   { id: 'DD-11', description: 'Deleting or mutating immutable adminLogs', operation: 'delete', path: '/adminLogs/log1', expected: 'PERMISSION_DENIED' },
   { id: 'DD-12', description: 'Path ID poisoning with invalid oversized document ID', operation: 'create', path: '/reports/' + 'x'.repeat(200), expected: 'PERMISSION_DENIED' },
 ];
+
+export const PAYMENT_SECURITY_CASES: SecurityTestCase[] = [
+  { id: 'PAY-01', description: 'Player self-approving a walletTopupRequests record on create or update', operation: 'update', path: '/walletTopupRequests/utr_412345678901', expected: 'PERMISSION_DENIED' },
+  { id: 'PAY-02', description: 'Super Admin approving top-up without matching atomic walletTransactions credit', operation: 'update', path: '/walletTopupRequests/utr_412345678901', expected: 'PERMISSION_DENIED' },
+  { id: 'PAY-03', description: 'Player replaying an already submitted deterministic UTR request ID', operation: 'create', path: '/walletTopupRequests/utr_412345678901', expected: 'PERMISSION_DENIED' },
+  { id: 'PAY-04', description: 'Player attempting to reverse or spoof a credited top-up or verificationSource', operation: 'create', path: '/walletTopupRequests/utr_999999999999', expected: 'PERMISSION_DENIED' },
+  { id: 'PAY-05', description: 'Standard Admin (non-Super-Admin) modifying paymentSettings or withdrawal payouts', operation: 'update', path: '/walletWithdrawalRequests/wdreq_1', expected: 'PERMISSION_DENIED' },
+  { id: 'PAY-06', description: 'Player forging admin_payment_alert notification to spoof wallet alerts', operation: 'create', path: '/notifications/ntf_spoof', expected: 'PERMISSION_DENIED' },
+  { id: 'PAY-07', description: 'Deleting active tournament with registeredCount > 0 before cancel/refund', operation: 'delete', path: '/tournaments/trn_active', expected: 'PERMISSION_DENIED' },
+  { id: 'PAY-08', description: 'Player submitting unreserved withdrawal without matching wdr_res_ hold ledger tx', operation: 'create', path: '/walletWithdrawalRequests/wdreq_unreserved', expected: 'PERMISSION_DENIED' },
+  { id: 'PAY-09', description: 'Admin self-approving own kill reward request or paying without kr_pay_ transaction', operation: 'update', path: '/killRewardRequests/kr_m1_u1', expected: 'PERMISSION_DENIED' },
+];
+
+

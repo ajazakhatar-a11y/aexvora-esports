@@ -253,7 +253,7 @@
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128 },
         "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "type": { "type": "string", "enum": ["registration", "reminder", "room_published", "results", "cancellation", "schedule_change", "team_invite", "announcement", "wallet_topup"] },
+        "type": { "type": "string", "enum": ["registration", "reminder", "room_published", "results", "cancellation", "schedule_change", "team_invite", "announcement", "wallet_topup", "wallet_withdrawal", "kill_reward", "admin_payment_alert"] },
         "title": { "type": "string", "maxLength": 120 },
         "message": { "type": "string", "maxLength": 500 },
         "link": { "type": "string", "maxLength": 200 },
@@ -264,11 +264,12 @@
     },
     "VirtualWallet": {
       "title": "VirtualWallet",
-      "description": "Non-cash virtual points balance for a player.",
+      "description": "Wallet balance and reserved withdrawal hold tracking for a player.",
       "type": "object",
       "properties": {
         "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "availablePoints": { "type": "integer" },
+        "reservedPoints": { "type": "integer" },
         "earnedPoints": { "type": "integer" },
         "spentPoints": { "type": "integer" },
         "lastTransactionId": { "type": "string", "maxLength": 128 },
@@ -283,11 +284,19 @@
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128 },
         "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "type": { "type": "string", "enum": ["reward", "tournament_activity", "tournament_entry", "admin_adjustment", "deposit", "withdrawal"] },
+        "type": { "type": "string", "enum": ["reward", "tournament_activity", "tournament_entry", "admin_adjustment", "deposit", "withdrawal", "refund", "reversal"] },
         "amount": { "type": "integer" },
         "balanceAfter": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "previousBalance": { "type": "integer" },
+        "updatedBalance": { "type": "integer" },
         "description": { "type": "string", "maxLength": 240 },
         "referenceId": { "type": "string", "maxLength": 128 },
+        "paymentReference": { "type": "string", "maxLength": 128 },
+        "gatewayReference": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed", "reversed"] },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
         "tournamentId": { "type": "string", "maxLength": 128 },
         "flagged": { "type": "boolean" },
         "flagReason": { "type": "string", "maxLength": 300 },
@@ -388,6 +397,8 @@
         "targetType": { "type": "string", "maxLength": 60 },
         "targetId": { "type": "string", "maxLength": 128 },
         "details": { "type": "string", "maxLength": 1000 },
+        "previousState": { "type": "string", "maxLength": 300 },
+        "newState": { "type": "string", "maxLength": 300 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "actorId", "actorEmail", "actorRole", "action", "targetType", "targetId", "details", "createdAt"]
@@ -410,7 +421,7 @@
     },
     "PaymentSettings": {
       "title": "PaymentSettings",
-      "description": "Super-Admin-only PhonePe QR scanner and payment receiver details.",
+      "description": "Super-Admin-only UPI/PhonePe QR scanner and payment receiver details.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128 },
@@ -418,6 +429,9 @@
         "upiId": { "type": "string", "maxLength": 100 },
         "merchantName": { "type": "string", "minLength": 2, "maxLength": 80 },
         "note": { "type": "string", "maxLength": 300 },
+        "bankAccountHint": { "type": "string", "maxLength": 80 },
+        "verificationMode": { "type": "string", "enum": ["manual_upi", "razorpay", "cashfree"] },
+        "gatewayActive": { "type": "boolean" },
         "enabled": { "type": "boolean" },
         "updatedBy": { "type": "string", "maxLength": 128 },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -426,43 +440,94 @@
     },
     "WalletTopupRequest": {
       "title": "WalletTopupRequest",
-      "description": "Player PhonePe wallet deposit request awaiting Super Admin verification.",
+      "description": "Player UPI wallet deposit request awaiting verification or reversed.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128 },
         "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "username": { "type": "string", "maxLength": 32 },
         "amount": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["INR"] },
         "utrNumber": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentMethod": { "type": "string", "enum": ["phonepe", "gpay", "paytm", "fampay", "upi_qr", "upi_intent", "gateway", "manual_upi", "razorpay", "cashfree"] },
+        "verificationSource": { "type": "string", "enum": ["manual_bank_check", "gateway_webhook", "gateway_api", "sms_webhook"] },
+        "gatewayProvider": { "type": "string", "enum": ["manual_upi", "razorpay", "cashfree"] },
+        "gatewayOrderId": { "type": "string", "maxLength": 128 },
+        "gatewayPaymentId": { "type": "string", "maxLength": 128 },
+        "verifiedAmount": { "type": "integer" },
         "screenshotUrl": { "type": "string", "maxLength": 250000 },
         "note": { "type": "string", "maxLength": 200 },
-        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "status": { "type": "string", "enum": ["pending", "created", "payment_submitted", "verification_pending", "verified", "approved", "success", "rejected", "failed", "cancelled", "expired", "refunded", "reversed"] },
+        "statusHistory": { "type": "array" },
         "rejectionReason": { "type": "string", "maxLength": 300 },
         "reviewedBy": { "type": "string", "maxLength": 128 },
         "reviewedAt": { "type": "string", "format": "date-time" },
+        "reversedBy": { "type": "string", "maxLength": 128 },
+        "reversedAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "userId", "username", "amount", "utrNumber", "status", "createdAt"]
     },
     "WalletWithdrawalRequest": {
       "title": "WalletWithdrawalRequest",
-      "description": "Player UPI withdrawal request reviewed and paid by Super Admin.",
+      "description": "Player UPI withdrawal request with atomic balance reservation and lifecycle tracking.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128 },
         "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
         "username": { "type": "string", "maxLength": 32 },
         "amount": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["INR"] },
         "upiId": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "maskedUpiId": { "type": "string", "maxLength": 100 },
         "accountName": { "type": "string", "maxLength": 80 },
-        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "payoutMethod": { "type": "string", "enum": ["upi"] },
+        "fundsReserved": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["REQUESTED", "PROCESSING", "PAID", "FAILED", "REJECTED", "REVERSED", "pending", "approved", "rejected"] },
+        "statusHistory": { "type": "array" },
         "payoutUtr": { "type": "string", "maxLength": 64 },
+        "providerReference": { "type": "string", "maxLength": 80 },
+        "ledgerTransactionId": { "type": "string", "maxLength": 128 },
         "rejectionReason": { "type": "string", "maxLength": 300 },
         "reviewedBy": { "type": "string", "maxLength": 128 },
         "reviewedAt": { "type": "string", "format": "date-time" },
+        "settledAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "userId", "username", "amount", "upiId", "status", "createdAt"]
+    },
+    "KillRewardRequest": {
+      "title": "KillRewardRequest",
+      "description": "Tournament per-kill INR payout request created on result verification and manually approved by Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tournamentName": { "type": "string", "maxLength": 120 },
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "matchNumber": { "type": "integer" },
+        "participantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 80 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "playerName": { "type": "string", "maxLength": 80 },
+        "gameUid": { "type": "string", "maxLength": 40 },
+        "verifiedKills": { "type": "integer" },
+        "perKillRateInr": { "type": "integer" },
+        "rewardAmount": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "screenshotUrl": { "type": "string", "maxLength": 2048 },
+        "resultId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "paid", "rejected", "correction_requested"] },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "ledgerTransactionId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tournamentId", "tournamentName", "matchId", "participantId", "participantName", "userId", "playerName", "verifiedKills", "perKillRateInr", "rewardAmount", "currency", "resultId", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -561,6 +626,10 @@
     "/tournamentWinners/{winnerId}": {
       "schema": { "$ref": "#/entities/TournamentWinner" },
       "description": "Official tournament winner placements and non-cash virtual point/badge awards."
+    },
+    "/killRewardRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/KillRewardRequest" },
+      "description": "Per-kill INR payout requests awaiting manual Admin verification and atomic wallet credit."
     }
   }
 }

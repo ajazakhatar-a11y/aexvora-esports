@@ -11,6 +11,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
   query,
 } from 'firebase/firestore';
 import { OperationType, db, handleFirestoreError } from '../firebase/config';
@@ -28,12 +29,16 @@ import {
 } from '../types';
 import { adminAdjustVirtualPoints } from './walletService';
 import { recalculateLeaderboardsFromVerifiedResults } from './leaderboardService';
+import { upsertKillRewardRequestFromResult } from './killRewardService';
+import { checkRegistrationWindow } from '../utils/tournamentRules';
 
-export { TOURNAMENT_BANNERS };
+export { TOURNAMENT_BANNERS, checkRegistrationWindow };
 
 export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
   killPoints: 10,
   bonusPoints: 25,
+  perKillRewardInr: 0,
+  rewardRateLocked: false,
   placementPoints: {
     '1': 150,
     '2': 110,
@@ -173,6 +178,9 @@ export async function createTournament(
   const safeBonusPts = Number.isFinite(Number(input.scoringConfig?.bonusPoints))
     ? Math.max(0, Math.floor(Number(input.scoringConfig.bonusPoints)))
     : 0;
+  const safePerKillReward = Number.isFinite(Number(input.scoringConfig?.perKillRewardInr))
+    ? Math.max(0, Math.min(10000, Math.floor(Number(input.scoringConfig.perKillRewardInr))))
+    : 0;
 
   try {
     await setDoc(doc(db, 'tournaments', id), {
@@ -200,6 +208,11 @@ export async function createTournament(
         ...input.scoringConfig,
         killPoints: safeKillPts,
         bonusPoints: safeBonusPts,
+        perKillRewardInr: safePerKillReward,
+        rewardRateLocked:
+          input.status === 'live' || input.status === 'completed'
+            ? true
+            : Boolean(input.scoringConfig?.rewardRateLocked),
       },
       rewardPoolPoints,
       prizeInfo: (input.prizeInfo || '').trim().slice(0, 500),
@@ -341,15 +354,48 @@ export async function updateTournament(
       cleanUpdates.entryCostPoints = cost;
       cleanUpdates.entryType = cost > 0 ? 'virtual_points' : 'free';
     }
+    const existingSnap = await getDoc(doc(db, 'tournaments', tournamentId));
+    const existingTournament = existingSnap.exists() ? (existingSnap.data() as Tournament) : null;
+
     if (updates.scoringConfig) {
+      const nextKillPts = Number.isFinite(Number(updates.scoringConfig.killPoints))
+        ? Math.max(0, Math.floor(Number(updates.scoringConfig.killPoints)))
+        : DEFAULT_SCORING_CONFIG.killPoints;
+      const nextBonusPts = Number.isFinite(Number(updates.scoringConfig.bonusPoints))
+        ? Math.max(0, Math.floor(Number(updates.scoringConfig.bonusPoints)))
+        : 0;
+      const nextPerKillInr = Number.isFinite(Number(updates.scoringConfig.perKillRewardInr))
+        ? Math.max(0, Math.min(10000, Math.floor(Number(updates.scoringConfig.perKillRewardInr))))
+        : Number(existingTournament?.scoringConfig?.perKillRewardInr || 0);
+
+      if (existingTournament?.scoringConfig?.rewardRateLocked) {
+        const prevKillPts = existingTournament.scoringConfig.killPoints ?? DEFAULT_SCORING_CONFIG.killPoints;
+        const prevPerKillInr = existingTournament.scoringConfig.perKillRewardInr ?? 0;
+        if (nextKillPts !== prevKillPts || nextPerKillInr !== prevPerKillInr) {
+          throw new Error(
+            'Per-kill reward rate and kill scoring are locked once a match is live or completed.'
+          );
+        }
+      }
+
       cleanUpdates.scoringConfig = {
         ...updates.scoringConfig,
-        killPoints: Number.isFinite(Number(updates.scoringConfig.killPoints))
-          ? Math.max(0, Math.floor(Number(updates.scoringConfig.killPoints)))
-          : DEFAULT_SCORING_CONFIG.killPoints,
-        bonusPoints: Number.isFinite(Number(updates.scoringConfig.bonusPoints))
-          ? Math.max(0, Math.floor(Number(updates.scoringConfig.bonusPoints)))
-          : 0,
+        killPoints: nextKillPts,
+        bonusPoints: nextBonusPts,
+        perKillRewardInr: nextPerKillInr,
+        rewardRateLocked:
+          Boolean(existingTournament?.scoringConfig?.rewardRateLocked) ||
+          updates.status === 'live' ||
+          updates.status === 'completed',
+      };
+    } else if (
+      existingTournament &&
+      (updates.status === 'live' || updates.status === 'completed') &&
+      !existingTournament.scoringConfig?.rewardRateLocked
+    ) {
+      cleanUpdates.scoringConfig = {
+        ...existingTournament.scoringConfig,
+        rewardRateLocked: true,
       };
     }
     await updateDoc(doc(db, 'tournaments', tournamentId), {
@@ -366,8 +412,24 @@ export async function updateTournament(
 
 export async function deleteTournament(tournamentId: string): Promise<void> {
   try {
+    const tSnap = await getDoc(doc(db, 'tournaments', tournamentId));
+    if (tSnap.exists()) {
+      const trn = tSnap.data() as Tournament;
+      if (
+        (trn.registeredCount || 0) > 0 &&
+        trn.status !== 'cancelled' &&
+        trn.status !== 'completed'
+      ) {
+        throw new Error(
+          'Cannot delete an active tournament with registered players. Cancel & refund entries first.'
+        );
+      }
+    }
     await deleteDoc(doc(db, 'tournaments', tournamentId));
   } catch (err) {
+    if (err instanceof Error && !err.message.includes('Missing or insufficient permissions')) {
+      throw err;
+    }
     handleFirestoreError(err, OperationType.DELETE, `tournaments/${tournamentId}`);
   }
 }
@@ -390,6 +452,10 @@ export async function joinTournamentAtomic(params: {
     throw new Error('Please enter a valid Free Fire UID (5–24 characters).');
   }
 
+  if (user.status !== 'active') {
+    throw new Error('Your account is currently suspended and cannot register for tournaments.');
+  }
+
   const tRef = doc(db, 'tournaments', tournamentId);
   const registrationId =
     team ? `${tournamentId}_${team.id}` : `${tournamentId}_${user.uid}`;
@@ -409,6 +475,13 @@ export async function joinTournamentAtomic(params: {
 
       if (tournament.status !== 'registration_open') {
         throw new Error(`Registration is currently closed (status: ${tournament.status.replace(/_/g, ' ')}).`);
+      }
+      const windowCheck = checkRegistrationWindow(
+        tournament.registrationStart,
+        tournament.registrationDeadline
+      );
+      if (!windowCheck.allowed) {
+        throw new Error(windowCheck.reason || 'Registration window is closed.');
       }
       if (tournament.registeredCount >= tournament.maxSlots) {
         throw new Error('Tournament is already full.');
@@ -471,6 +544,7 @@ export async function joinTournamentAtomic(params: {
       }
 
       const entryCost = Math.max(0, Math.floor(tournament.entryCostPoints || 0));
+      let prevWalletAvailable = 0;
       let nextWalletAvailable = 0;
       let nextWalletSpent = 0;
 
@@ -487,6 +561,7 @@ export async function joinTournamentAtomic(params: {
         }
         const walletData = wSnap.data() as {
           availablePoints: number;
+          reservedPoints?: number;
           earnedPoints: number;
           spentPoints: number;
         };
@@ -495,6 +570,7 @@ export async function joinTournamentAtomic(params: {
             `Insufficient wallet balance (₹${walletData.availablePoints} available, ₹${entryCost} required).`
           );
         }
+        prevWalletAvailable = walletData.availablePoints;
         nextWalletAvailable = walletData.availablePoints - entryCost;
         nextWalletSpent = (walletData.spentPoints || 0) + entryCost;
         if (nextWalletAvailable < 0) {
@@ -559,6 +635,13 @@ export async function joinTournamentAtomic(params: {
           type: 'tournament_entry',
           amount: -entryCost,
           balanceAfter: nextWalletAvailable,
+          currency: 'INR',
+          direction: 'debit',
+          previousBalance: prevWalletAvailable,
+          updatedBalance: nextWalletAvailable,
+          paymentReference: registrationId.slice(0, 128),
+          status: 'completed',
+          idempotencyKey: txId,
           description: `Tournament entry: ${tournament.name}`.slice(0, 240),
           referenceId: registrationId,
           tournamentId,
@@ -639,12 +722,13 @@ export async function adminReviewRegistration(params: {
         return;
       }
 
-      // Rejecting: release slot, remove participant locks, refund VP if entry fee was paid
+      // Rejecting: ALL READS BEFORE WRITES
+      const refundTxId = `reg_reject_refund_${latestReg.id}`.slice(0, 128);
+      const refundTxRef = doc(db, 'walletTransactions', refundTxId);
+
       const tSnap = await tx.get(tRef);
-      let wSnap = null;
-      if (refundAmount > 0) {
-        wSnap = await tx.get(walletRef);
-      }
+      const wSnap = refundAmount > 0 ? await tx.get(walletRef) : null;
+      const existingRefundSnap = refundAmount > 0 ? await tx.get(refundTxRef) : null;
 
       tx.update(regRef, {
         status: 'cancelled',
@@ -669,29 +753,36 @@ export async function adminReviewRegistration(params: {
         tx.delete(doc(db, 'tournamentParticipants', `${latestReg.tournamentId}_${memberUid}`));
       }
 
-      if (refundAmount > 0) {
+      if (refundAmount > 0 && !existingRefundSnap?.exists()) {
         const wData = wSnap?.exists()
-          ? (wSnap.data() as { availablePoints: number; earnedPoints: number; spentPoints: number })
-          : { availablePoints: 0, earnedPoints: 0, spentPoints: 0 };
+          ? (wSnap.data() as { availablePoints: number; reservedPoints?: number; earnedPoints: number; spentPoints: number })
+          : { availablePoints: 0, reservedPoints: 0, earnedPoints: 0, spentPoints: 0 };
         const nextAvail = wData.availablePoints + refundAmount;
         const nextSpent = Math.max(0, (wData.spentPoints || 0) - refundAmount);
-        const refundTxId = `refund_${latestReg.id}_${Date.now()}`.slice(0, 128);
 
         tx.set(walletRef, {
           userId: latestReg.userId,
           availablePoints: nextAvail,
+          reservedPoints: wData.reservedPoints || 0,
           earnedPoints: wData.earnedPoints,
           spentPoints: nextSpent,
           lastTransactionId: refundTxId,
           updatedAt: serverTimestamp(),
         });
 
-        tx.set(doc(db, 'walletTransactions', refundTxId), {
+        tx.set(refundTxRef, {
           id: refundTxId,
           userId: latestReg.userId,
-          type: 'tournament_activity',
+          type: 'refund',
           amount: refundAmount,
           balanceAfter: nextAvail,
+          currency: 'INR',
+          direction: 'credit',
+          previousBalance: wData.availablePoints,
+          updatedBalance: nextAvail,
+          paymentReference: latestReg.id.slice(0, 128),
+          status: 'completed',
+          idempotencyKey: refundTxId,
           description: `Entry refund: ${latestReg.tournamentName} (${reason || 'Registration rejected'})`.slice(
             0,
             240
@@ -861,9 +952,7 @@ export async function adminPublishTournamentWinner(params: {
       );
     }
 
-    await setDoc(winnerRef, payload);
-
-    // 1. Award virtual points atomically if > 0
+    // 1. Award prize payout first with deterministic idempotencyKey so transient failures never publish an unpaid winner
     if (cleanPoints > 0) {
       await adminAdjustVirtualPoints({
         targetUid: winnerUid,
@@ -873,8 +962,11 @@ export async function adminPublishTournamentWinner(params: {
         description: `#${cleanPlacement} Place Reward · ${tournament.name}`,
         referenceId: winnerDocId,
         tournamentId: tournament.id,
+        idempotencyKey: `win_reward_${winnerDocId}`,
       });
     }
+
+    await setDoc(winnerRef, payload);
 
     // 2. Award badges/achievements & update user career stats
     const userRef = doc(db, 'users', winnerUid);
@@ -1017,12 +1109,26 @@ export async function adminPublishTournamentWinner(params: {
       });
     }
 
-    // 4. Recalculate overall, weekly, monthly, and tournament leaderboards automatically
+    // 4. Sync pending kill reward request if tournament pays per-kill INR
+    const perKillRate = Number(tournament.scoringConfig?.perKillRewardInr || 0);
+    if (perKillRate > 0 && safeKills > 0) {
+      const latestResultSnap = await getDoc(resultRef);
+      if (latestResultSnap.exists()) {
+        await upsertKillRewardRequestFromResult({
+          result: latestResultSnap.data() as never,
+          perKillRateInr: perKillRate,
+          matchNumber: 1,
+          playerName: participantName.trim(),
+        }).catch(() => {});
+      }
+    }
+
+    // 5. Recalculate overall, weekly, monthly, and tournament leaderboards automatically
     await recalculateLeaderboardsFromVerifiedResults();
 
-    // 5. Notify winner
+    // 6. Notify winner with deterministic deduplication key
     try {
-      const notifId = `ntf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const notifId = `ntf_win_${winnerDocId}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
       await setDoc(doc(db, 'notifications', notifId), {
         id: notifId,
         userId: winnerUid,
@@ -1045,6 +1151,103 @@ export async function adminPublishTournamentWinner(params: {
       throw err;
     }
     handleFirestoreError(err, OperationType.WRITE, `tournamentWinners/${winnerDocId}`);
+  }
+}
+
+/**
+ * Cancels a tournament and atomically refunds every paid confirmed registration using deterministic idempotency keys.
+ */
+export async function adminCancelTournamentWithRefunds(params: {
+  tournamentId: string;
+  adminUid: string;
+  reason?: string;
+}): Promise<{ refundedEntries: number; totalRefundedAmount: number }> {
+  const { tournamentId, adminUid } = params;
+  const cleanReason =
+    (params.reason || 'Tournament cancelled by administrator').trim().slice(0, 300);
+
+  try {
+    const tRef = doc(db, 'tournaments', tournamentId);
+    const tSnap = await getDoc(tRef);
+    if (!tSnap.exists()) {
+      throw new Error('Tournament not found.');
+    }
+    const tournament = tSnap.data() as Tournament;
+    if (tournament.status === 'completed') {
+      throw new Error('Completed tournaments cannot be cancelled with refunds.');
+    }
+
+    const regs = await listTournamentRegistrations(tournamentId);
+    const confirmedRegs = regs.filter((r) => r.status === 'confirmed');
+
+    let refundedEntries = 0;
+    let totalRefundedAmount = 0;
+
+    for (const reg of confirmedRegs) {
+      const entryCost = Math.max(0, Math.floor(reg.entryCostPaid || 0));
+      if (entryCost > 0) {
+        const idemKey = `trn_cancel_refund_${reg.id}`.slice(0, 128);
+        const existingTx = await getDoc(doc(db, 'walletTransactions', idemKey));
+        await adminAdjustVirtualPoints({
+          targetUid: reg.userId,
+          adminUid,
+          amount: entryCost,
+          type: 'refund',
+          description: `Tournament cancelled refund: ${tournament.name}`.slice(0, 240),
+          referenceId: reg.id,
+          tournamentId,
+          idempotencyKey: idemKey,
+        });
+        if (!existingTx.exists()) {
+          refundedEntries += 1;
+          totalRefundedAmount += entryCost;
+        }
+      }
+
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'registrations', reg.id), {
+        status: 'cancelled',
+        approvalStatus: 'rejected',
+        rejectionReason: cleanReason,
+        reviewedBy: adminUid,
+      });
+      for (const memberUid of reg.memberIds || [reg.userId]) {
+        batch.delete(doc(db, 'tournamentParticipants', `${tournamentId}_${memberUid}`));
+      }
+      await batch.commit();
+
+      try {
+        const notifId = `ntf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        await setDoc(doc(db, 'notifications', notifId), {
+          id: notifId,
+          userId: reg.userId,
+          type: 'cancellation',
+          title: `Tournament Cancelled: ${tournament.name}`.slice(0, 120),
+          message:
+            entryCost > 0
+              ? `${tournament.name} was cancelled. ₹${entryCost} entry fee has been refunded to your wallet. ${cleanReason}`
+              : `${tournament.name} was cancelled. ${cleanReason}`,
+          link: '/wallet',
+          read: false,
+          createdAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-fatal notification failure
+      }
+    }
+
+    await updateDoc(tRef, {
+      status: 'cancelled',
+      registeredCount: 0,
+      updatedAt: serverTimestamp(),
+    });
+
+    return { refundedEntries, totalRefundedAmount };
+  } catch (err) {
+    if (err instanceof Error && !err.message.includes('Missing or insufficient permissions')) {
+      throw err;
+    }
+    handleFirestoreError(err, OperationType.WRITE, `tournaments/${tournamentId}`);
   }
 }
 

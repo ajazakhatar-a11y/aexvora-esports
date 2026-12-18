@@ -1,7 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { AexvoraLogo } from './components/common/Logo';
+import { ClutchZoneLogo } from './components/common/Logo';
 import { OfflineIndicator } from './components/common/OfflineIndicator';
 import { SeoHead } from './components/common/SeoHead';
 import { AppShell } from './components/layout/AppShell';
@@ -55,7 +55,7 @@ const AppRoutes: React.FC = () => {
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#0B0C0E] flex flex-col items-center justify-center gap-4 px-4">
-        <AexvoraLogo size="lg" showTagline />
+        <ClutchZoneLogo size="lg" showTagline />
         <div className="w-8 h-8 rounded-full border-2 border-white/15 border-t-[#A3FF12] animate-spin" />
       </div>
     );

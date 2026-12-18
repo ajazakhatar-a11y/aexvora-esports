@@ -21,6 +21,7 @@ import { getPrivateRoomCredentials, listMatchesForTournament } from '../services
 import { listMyTeams } from '../services/teamService';
 import {
   adminReviewRegistration,
+  checkRegistrationWindow,
   checkUserParticipantInTournament,
   getTournamentById,
   joinTournamentAtomic,
@@ -166,6 +167,11 @@ export const TournamentDetailsPage: React.FC = () => {
   const currentBalance = wallet?.availablePoints ?? 0;
   const hasSufficientPoints = entryCost === 0 || currentBalance >= entryCost;
   const perKillPoints = tournament.scoringConfig?.killPoints ?? 0;
+  const perKillInr = tournament.scoringConfig?.perKillRewardInr ?? 0;
+  const regWindow = checkRegistrationWindow(
+    tournament.registrationStart,
+    tournament.registrationDeadline
+  );
 
   const teamSizeLabel =
     tournament.teamFormat === 'solo'
@@ -193,6 +199,10 @@ export const TournamentDetailsPage: React.FC = () => {
     }
     if (profile.status !== 'active') {
       showToast('Your account is currently suspended from tournament play.', 'error');
+      return;
+    }
+    if (!regWindow.allowed) {
+      showToast(regWindow.reason || 'Registration window is closed.', 'error');
       return;
     }
     setFfUidInput(profile.freeFireUid || ffUidInput || '');
@@ -333,8 +343,15 @@ export const TournamentDetailsPage: React.FC = () => {
               <div>
                 <p className="text-[#8E95A5]">Per Kill</p>
                 <p className="font-mono text-[#F5F7FA] font-bold mt-0.5 tabular-nums">
-                  {perKillPoints > 0 ? `+${perKillPoints} pts` : 'Standard'}
+                  {perKillInr > 0
+                    ? `${formatRupees(perKillInr)}/Kill`
+                    : perKillPoints > 0
+                      ? `+${perKillPoints} pts`
+                      : 'Standard'}
                 </p>
+                {perKillInr > 0 && perKillPoints > 0 && (
+                  <p className="text-[10px] font-mono text-[#8E95A5]">+{perKillPoints} pts/kill</p>
+                )}
               </div>
             </div>
 
@@ -476,6 +493,10 @@ export const TournamentDetailsPage: React.FC = () => {
             ) : tournament.status !== 'registration_open' || availableSlots <= 0 ? (
               <p className="text-xs text-[#8E95A5]">
                 Registration is currently unavailable ({tournament.status.replace(/_/g, ' ')}).
+              </p>
+            ) : !regWindow.allowed ? (
+              <p className="text-xs text-amber-300">
+                {regWindow.reason || 'Registration window is closed.'}
               </p>
             ) : (
               <div className="space-y-3">

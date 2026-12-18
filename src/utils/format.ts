@@ -33,11 +33,12 @@ export function formatDateTime(value?: Timestamp | Date | string | null): string
     return '—';
   }
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString('en-IN', {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    timeZoneName: 'short',
   });
 }
 

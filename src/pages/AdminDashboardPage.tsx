@@ -4,19 +4,27 @@ import {
   AlertTriangle,
   Award,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Coins,
+  Crosshair,
+  Download,
   Edit3,
   Eye,
   EyeOff,
   Flag,
+  History,
   KeyRound,
+  Lock,
   Megaphone,
   Plus,
   RefreshCw,
+  Search,
   ShieldAlert,
   Trash2,
   Trophy,
   Users,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -27,10 +35,16 @@ import {
   createAnnouncement,
   deleteAnnouncement,
   fetchAdminDashboardMetrics,
+  listAdminAuditLogs,
   listAllPlayersForAdmin,
   listAnnouncements,
   writeAdminAuditLog,
 } from '../services/adminService';
+import {
+  adminReviewKillRewardRequest,
+  listKillRewardRequests,
+  subscribeKillRewardRequests,
+} from '../services/killRewardService';
 import {
   recalculateLeaderboardsFromVerifiedResults,
   syncPlayerStatsFromResult,
@@ -56,6 +70,7 @@ import {
 import {
   DEFAULT_SCORING_CONFIG,
   TOURNAMENT_BANNERS,
+  adminCancelTournamentWithRefunds,
   adminPublishTournamentWinner,
   adminReviewRegistration,
   createTournament,
@@ -71,12 +86,16 @@ import {
   adminListAllWallets,
   adminReviewWalletTransaction,
   isExternalHttpsUrl,
+  isSafeImageUrl,
   isSuspiciousTransaction,
   listAllWalletTransactions,
 } from '../services/walletService';
 import {
+  AdminAuditLog,
   Announcement,
   AppNotification,
+  KillRewardRequest,
+  KillRewardStatus,
   Match,
   MatchResult,
   Registration,
@@ -91,17 +110,21 @@ import {
   UserProfile,
   VirtualWallet,
   WalletTransaction,
+  WalletTransactionType,
 } from '../types';
 import { formatDateTime, formatRupees, getErrorMessage } from '../utils/format';
+import { buildTransactionsCsv, filterWalletTransactions } from '../utils/walletAudit';
 import { EmptyState, SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
 
 type AdminTab =
   | 'tournaments'
   | 'matches'
   | 'results'
+  | 'kill_rewards'
   | 'players'
   | 'support'
-  | 'comms';
+  | 'comms'
+  | 'audit';
 
 export const AdminDashboardPage: React.FC = () => {
   const { isAdmin, isSuperAdmin, profile, privateAccount, effectiveRole, refreshSession } = useAuth();
@@ -118,7 +141,20 @@ export const AdminDashboardPage: React.FC = () => {
   const [reports, setReports] = useState<SupportReport[]>([]);
   const [disputes, setDisputes] = useState<ResultDispute[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [killRewardRequests, setKillRewardRequests] = useState<KillRewardRequest[]>([]);
+  const [adminLogs, setAdminLogs] = useState<AdminAuditLog[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Kill Reward Review filters & notes
+  const [krStatusFilter, setKrStatusFilter] = useState<'all' | KillRewardStatus>('pending');
+  const [krSearch, setKrSearch] = useState('');
+  const [krNotesMap, setKrNotesMap] = useState<Record<string, string>>({});
+  const [reviewingKrId, setReviewingKrId] = useState<string | null>(null);
+  const [krScreenshotPreviewUrl, setKrScreenshotPreviewUrl] = useState<string | null>(null);
+
+  // Audit Log filter & pagination
+  const [auditSearch, setAuditSearch] = useState('');
+  const [auditPage, setAuditPage] = useState(1);
 
   // Tournament Create / Edit Form
   const [editingTournamentId, setEditingTournamentId] = useState<string | null>(null);
@@ -138,6 +174,8 @@ export const AdminDashboardPage: React.FC = () => {
   const [tMatchDate, setTMatchDate] = useState(new Date().toISOString().slice(0, 10));
   const [tMatchTime, setTMatchTime] = useState('20:00 IST');
   const [tKillPts, setTKillPts] = useState(10);
+  const [tPerKillRewardInr, setTPerKillRewardInr] = useState(0);
+  const [tRewardRateLocked, setTRewardRateLocked] = useState(false);
   const [tBonusPts, setTBonusPts] = useState(0);
   const [tRewardPool, setTRewardPool] = useState(500);
   const [tPrizeInfo, setTPrizeInfo] = useState('');
@@ -196,6 +234,9 @@ export const AdminDashboardPage: React.FC = () => {
   const [vpAmount, setVpAmount] = useState(100);
   const [vpDesc, setVpDesc] = useState('Tournament placement reward');
   const [txFilterSuspicious, setTxFilterSuspicious] = useState(false);
+  const [txSearch, setTxSearch] = useState('');
+  const [txTypeFilter, setTxTypeFilter] = useState<'all' | WalletTransactionType>('all');
+  const [txPage, setTxPage] = useState(1);
 
   // Support response state
   const [responseTextMap, setResponseTextMap] = useState<Record<string, string>>({});
@@ -228,6 +269,8 @@ export const AdminDashboardPage: React.FC = () => {
     setTMatchDate(today);
     setTMatchTime('20:00 IST');
     setTKillPts(10);
+    setTPerKillRewardInr(0);
+    setTRewardRateLocked(false);
     setTBonusPts(0);
     setTRewardPool(500);
     setTPrizeInfo('');
@@ -259,6 +302,14 @@ export const AdminDashboardPage: React.FC = () => {
     setTMatchDate(t.matchDate);
     setTMatchTime(t.matchTime);
     setTKillPts(t.scoringConfig?.killPoints ?? 10);
+    setTPerKillRewardInr(t.scoringConfig?.perKillRewardInr ?? 0);
+    setTRewardRateLocked(
+      Boolean(
+        t.scoringConfig?.rewardRateLocked ||
+          t.status === 'live' ||
+          t.status === 'completed'
+      )
+    );
     setTBonusPts(t.scoringConfig?.bonusPoints ?? 25);
     setTRewardPool(t.rewardPoolPoints ?? 0);
     setTPrizeInfo(t.prizeInfo || '');
@@ -272,18 +323,31 @@ export const AdminDashboardPage: React.FC = () => {
   const loadAdminData = async () => {
     setLoading(true);
     try {
-      const [trns, mtcs, resList, plList, walletList, txList, repList, dspList, annList] =
-        await Promise.all([
-          listAllTournamentsForAdmin(100),
-          listMatches(100),
-          listAllResultsForAdmin(100),
-          listAllPlayersForAdmin(100),
-          adminListAllWallets(100),
-          listAllWalletTransactions(100),
-          listAllReports(50),
-          listAllDisputes(50),
-          listAnnouncements(false),
-        ]);
+      const [
+        trns,
+        mtcs,
+        resList,
+        plList,
+        walletList,
+        txList,
+        repList,
+        dspList,
+        annList,
+        krList,
+        logList,
+      ] = await Promise.all([
+        listAllTournamentsForAdmin(100),
+        listMatches(100),
+        listAllResultsForAdmin(100),
+        listAllPlayersForAdmin(100),
+        adminListAllWallets(100),
+        listAllWalletTransactions(100),
+        listAllReports(50),
+        listAllDisputes(50),
+        listAnnouncements(false),
+        listKillRewardRequests(120).catch(() => [] as KillRewardRequest[]),
+        listAdminAuditLogs(150).catch(() => [] as AdminAuditLog[]),
+      ]);
       setMetrics(
         computeAdminMetricsFromLists({
           players: plList,
@@ -319,6 +383,8 @@ export const AdminDashboardPage: React.FC = () => {
       setReports(repList);
       setDisputes(dspList);
       setAnnouncements(annList);
+      setKillRewardRequests(krList);
+      setAdminLogs(logList);
 
       if (trns.length > 0) {
         if (!mTrnId) setMTrnId(trns[0].id);
@@ -340,9 +406,14 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (isAdmin) {
-      void loadAdminData();
-    }
+    if (!isAdmin) return;
+    void loadAdminData();
+    const unsubKr = subscribeKillRewardRequests((items) => {
+      setKillRewardRequests(items);
+    }, 120);
+    return () => {
+      unsubKr();
+    };
   }, [isAdmin]);
 
   // Load registrations & published winners when Winner Tournament selection changes
@@ -428,6 +499,40 @@ export const AdminDashboardPage: React.FC = () => {
 
     try {
       if (editingTournamentId) {
+        const currentTrn = tournaments.find((item) => item.id === editingTournamentId);
+        if (tStatus === 'cancelled' && currentTrn && currentTrn.status !== 'cancelled') {
+          const ok = await confirm({
+            title: 'Cancel Tournament & Refund Entries',
+            message:
+              currentTrn.registeredCount > 0
+                ? `Cancelling "${currentTrn.name}" will release ${currentTrn.registeredCount} slot(s) and automatically refund paid entry fees to players' wallets. Continue?`
+                : `Mark "${currentTrn.name}" as cancelled?`,
+            confirmLabel: 'Cancel & Refund',
+            destructive: true,
+          });
+          if (!ok) return;
+          const { refundedEntries, totalRefundedAmount } =
+            await adminCancelTournamentWithRefunds({
+              tournamentId: editingTournamentId,
+              adminUid: profile.uid,
+              reason: 'Cancelled by tournament administrator',
+            });
+          await logAction(
+            'cancel_tournament_refund',
+            'tournament',
+            editingTournamentId,
+            `Cancelled via editor with ${refundedEntries} refund(s) totalling ₹${totalRefundedAmount}`
+          );
+          showToast(
+            refundedEntries > 0
+              ? `Cancelled & refunded ₹${totalRefundedAmount} across ${refundedEntries} registration(s).`
+              : 'Tournament cancelled.',
+            'info'
+          );
+          resetTournamentForm();
+          await loadAdminData();
+          return;
+        }
         await updateTournament(editingTournamentId, {
           name: tName,
           description: tDesc || 'Free Fire tournament hosted on CLUTCHZONE.',
@@ -448,6 +553,8 @@ export const AdminDashboardPage: React.FC = () => {
           scoringConfig: {
             ...DEFAULT_SCORING_CONFIG,
             killPoints: tKillPts,
+            perKillRewardInr: tPerKillRewardInr,
+            rewardRateLocked: tRewardRateLocked,
             bonusPoints: tBonusPts,
           },
           rewardPoolPoints: tRewardPool,
@@ -481,6 +588,8 @@ export const AdminDashboardPage: React.FC = () => {
           scoringConfig: {
             ...DEFAULT_SCORING_CONFIG,
             killPoints: tKillPts,
+            perKillRewardInr: tPerKillRewardInr,
+            rewardRateLocked: false,
             bonusPoints: tBonusPts,
           },
           rewardPoolPoints: tRewardPool,
@@ -705,9 +814,124 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const suspiciousCount = allTransactions.filter(isSuspiciousTransaction).length;
-  const displayedTransactions = txFilterSuspicious
+  const baseTransactions = txFilterSuspicious
     ? allTransactions.filter(isSuspiciousTransaction)
     : allTransactions;
+  const displayedTransactions = filterWalletTransactions(baseTransactions, {
+    search: txSearch,
+    type: txTypeFilter,
+  });
+  const ADMIN_TX_PAGE_SIZE = 15;
+  const totalAdminTxPages = Math.max(1, Math.ceil(displayedTransactions.length / ADMIN_TX_PAGE_SIZE));
+  const safeAdminTxPage = Math.min(txPage, totalAdminTxPages);
+  const paginatedAdminTransactions = displayedTransactions.slice(
+    (safeAdminTxPage - 1) * ADMIN_TX_PAGE_SIZE,
+    safeAdminTxPage * ADMIN_TX_PAGE_SIZE
+  );
+
+  const handleDownloadAdminCsv = () => {
+    const userMap: Record<string, string> = {};
+    for (const p of players) userMap[p.uid] = p.username;
+    const csv = buildTransactionsCsv(displayedTransactions, userMap);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `clutchzone-admin-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleReviewKillReward = async (
+    req: KillRewardRequest,
+    decision: 'approve' | 'reject' | 'request_correction'
+  ) => {
+    const notes = (krNotesMap[req.id] || '').trim();
+    if (decision === 'approve') {
+      if (req.userId === profile.uid) {
+        showToast('Self-approval blocked: another administrator must verify this reward.', 'error');
+        return;
+      }
+      const ok = await confirm({
+        title: 'Approve & Credit Per-Kill Reward',
+        message: `Credit ${formatRupees(req.rewardAmount)} (${req.verifiedKills} kills × ₹${req.perKillRateInr}) to ${req.playerName}'s wallet?`,
+        confirmLabel: `Credit ${formatRupees(req.rewardAmount)}`,
+      });
+      if (!ok) return;
+    }
+
+    setReviewingKrId(req.id);
+    try {
+      await adminReviewKillRewardRequest({
+        request: req,
+        decision,
+        adminUid: profile.uid,
+        adminEmail: privateAccount?.email || 'admin',
+        adminRole: effectiveRole === 'super_admin' ? 'super_admin' : 'admin',
+        adminNotes: notes,
+      });
+      showToast(
+        decision === 'approve'
+          ? `Credited ${formatRupees(req.rewardAmount)} kill reward to ${req.playerName}.`
+          : decision === 'reject'
+            ? `Rejected kill reward for ${req.playerName}.`
+            : `Correction requested for ${req.playerName}.`,
+        decision === 'approve' ? 'success' : 'info'
+      );
+      await Promise.all([loadAdminData(), refreshSession()]);
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to review kill reward.'), 'error');
+    } finally {
+      setReviewingKrId(null);
+    }
+  };
+
+  const pendingKrRequests = killRewardRequests.filter(
+    (k) => k.status === 'pending' || k.status === 'correction_requested'
+  );
+  const pendingKrTotalInr = killRewardRequests
+    .filter((k) => k.status === 'pending')
+    .reduce((sum, k) => sum + (Number(k.rewardAmount) || 0), 0);
+  const paidKrTotalInr = killRewardRequests
+    .filter((k) => k.status === 'paid')
+    .reduce((sum, k) => sum + (Number(k.rewardAmount) || 0), 0);
+  const correctionKrCount = killRewardRequests.filter(
+    (k) => k.status === 'correction_requested'
+  ).length;
+
+  const filteredKillRewards = killRewardRequests.filter((k) => {
+    if (krStatusFilter !== 'all' && k.status !== krStatusFilter) return false;
+    if (krSearch.trim()) {
+      const q = krSearch.trim().toLowerCase();
+      return (
+        k.playerName.toLowerCase().includes(q) ||
+        k.participantName.toLowerCase().includes(q) ||
+        (k.gameUid || '').toLowerCase().includes(q) ||
+        k.tournamentName.toLowerCase().includes(q) ||
+        k.matchId.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const filteredAuditLogs = adminLogs.filter((l) => {
+    if (!auditSearch.trim()) return true;
+    const q = auditSearch.trim().toLowerCase();
+    return (
+      l.actorEmail.toLowerCase().includes(q) ||
+      l.action.toLowerCase().includes(q) ||
+      l.targetType.toLowerCase().includes(q) ||
+      l.targetId.toLowerCase().includes(q) ||
+      l.details.toLowerCase().includes(q)
+    );
+  });
+  const AUDIT_PAGE_SIZE = 20;
+  const totalAuditPages = Math.max(1, Math.ceil(filteredAuditLogs.length / AUDIT_PAGE_SIZE));
+  const safeAuditPage = Math.min(auditPage, totalAuditPages);
+  const paginatedAuditLogs = filteredAuditLogs.slice(
+    (safeAuditPage - 1) * AUDIT_PAGE_SIZE,
+    safeAuditPage * AUDIT_PAGE_SIZE
+  );
 
   return (
     <div className="space-y-8">
@@ -715,7 +939,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div>
           <h2 className="font-display text-3xl font-bold text-[#F5F7FA]">Admin Dashboard</h2>
           <p className="text-xs text-[#8E95A5] mt-1">
-            Tournament control, registration approvals, Rupee wallet, winner rewards &amp; support
+            Tournament control, registration approvals, per-kill rewards, Rupee wallet &amp; audit logs
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -757,6 +981,7 @@ export const AdminDashboardPage: React.FC = () => {
             { label: 'Completed', val: metrics.completedTournaments },
             { label: 'Total Matches', val: metrics.totalMatches },
             { label: 'Pending Results', val: metrics.pendingResults },
+            { label: 'Pending Kill Rewards', val: pendingKrRequests.length },
             { label: 'Flagged Wallet Tx', val: suspiciousCount },
           ].map((k) => (
             <div
@@ -779,9 +1004,17 @@ export const AdminDashboardPage: React.FC = () => {
             { id: 'tournaments', label: 'Tournaments' },
             { id: 'matches', label: 'Matches & Rooms' },
             { id: 'results', label: 'Results & Winners' },
+            {
+              id: 'kill_rewards',
+              label:
+                pendingKrRequests.length > 0
+                  ? `Kill Rewards (${pendingKrRequests.length})`
+                  : 'Kill Rewards',
+            },
             { id: 'players', label: 'Players & Wallet' },
             { id: 'support', label: 'Support & Disputes' },
             { id: 'comms', label: 'Announcements & Alerts' },
+            { id: 'audit', label: 'Audit Logs' },
           ] as const
         ).map((tab) => (
           <button
@@ -942,19 +1175,47 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] text-[#8E95A5]">Per Kill (Pts)</label>
+                      <label className="text-[11px] text-[#8E95A5] flex items-center gap-1">
+                        Per Kill (Pts)
+                        {editingTournamentId && tRewardRateLocked && (
+                          <Lock className="w-3 h-3 text-amber-400" />
+                        )}
+                      </label>
                       <input
                         type="number"
                         min={0}
                         max={100}
+                        disabled={Boolean(editingTournamentId && tRewardRateLocked)}
                         value={tKillPts}
                         onChange={(e) => {
                           const v = Number(e.target.value);
                           setTKillPts(Number.isFinite(v) ? Math.max(0, Math.min(100, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-sm font-mono mt-1 disabled:opacity-50"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] text-[#8E95A5] flex items-center gap-1">
+                        Per-Kill ₹
+                        {editingTournamentId && tRewardRateLocked && (
+                          <Lock className="w-3 h-3 text-amber-400" />
+                        )}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={10000}
+                        disabled={Boolean(editingTournamentId && tRewardRateLocked)}
+                        value={tPerKillRewardInr}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setTPerKillRewardInr(
+                            Number.isFinite(v) ? Math.max(0, Math.min(10000, Math.trunc(v))) : 0
+                          );
+                        }}
+                        className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-sm font-mono mt-1 disabled:opacity-50"
                       />
                     </div>
                     <div>
@@ -972,6 +1233,12 @@ export const AdminDashboardPage: React.FC = () => {
                       />
                     </div>
                   </div>
+                  {editingTournamentId && tRewardRateLocked && (
+                    <p className="text-[11px] text-amber-300 flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 shrink-0" />
+                      Per-kill points and ₹ reward rate are locked because this tournament has started or completed.
+                    </p>
+                  )}
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -1181,6 +1448,38 @@ export const AdminDashboardPage: React.FC = () => {
                                 onChange={async (e) => {
                                   const next = e.target.value as TournamentStatus;
                                   try {
+                                    if (next === 'cancelled' && t.status !== 'cancelled') {
+                                      const ok = await confirm({
+                                        title: 'Cancel Tournament & Refund Entries',
+                                        message:
+                                          t.registeredCount > 0
+                                            ? `Cancelling "${t.name}" will release ${t.registeredCount} slot(s) and automatically refund paid entry fees to players' wallets. Continue?`
+                                            : `Mark "${t.name}" as cancelled?`,
+                                        confirmLabel: 'Cancel & Refund',
+                                        destructive: true,
+                                      });
+                                      if (!ok) return;
+                                      const { refundedEntries, totalRefundedAmount } =
+                                        await adminCancelTournamentWithRefunds({
+                                          tournamentId: t.id,
+                                          adminUid: profile.uid,
+                                          reason: 'Cancelled by tournament administrator',
+                                        });
+                                      await logAction(
+                                        'cancel_tournament_refund',
+                                        'tournament',
+                                        t.id,
+                                        `Cancelled with ${refundedEntries} refund(s) totalling ₹${totalRefundedAmount}`
+                                      );
+                                      showToast(
+                                        refundedEntries > 0
+                                          ? `Cancelled & refunded ₹${totalRefundedAmount} across ${refundedEntries} registration(s).`
+                                          : 'Tournament cancelled.',
+                                        'info'
+                                      );
+                                      await loadAdminData();
+                                      return;
+                                    }
                                     await updateTournament(t.id, { status: next });
                                     await logAction('update_tournament_status', 'tournament', t.id, next);
                                     showToast(`Status updated to ${next}.`, 'success');
@@ -2122,30 +2421,80 @@ export const AdminDashboardPage: React.FC = () => {
                       Review all Rupee rewards, tournament entry deductions, refunds, and flag suspicious activity.
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 p-1 bg-[#0B0C0E] border border-white/10 rounded-lg self-start">
+                  <div className="flex flex-wrap items-center gap-2 self-start">
                     <button
                       type="button"
-                      onClick={() => setTxFilterSuspicious(false)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                        !txFilterSuspicious
-                          ? 'bg-[#A3FF12] text-[#0B0C0E]'
-                          : 'text-[#8E95A5] hover:text-white'
-                      }`}
+                      onClick={handleDownloadAdminCsv}
+                      disabled={displayedTransactions.length === 0}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B0C0E] border border-white/15 text-xs font-semibold text-[#A3FF12] hover:border-[#A3FF12]/50 disabled:opacity-40 cursor-pointer"
                     >
-                      All ({allTransactions.length})
+                      <Download className="w-3.5 h-3.5" />
+                      CSV
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setTxFilterSuspicious(true)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                        txFilterSuspicious
-                          ? 'bg-rose-500 text-white'
-                          : 'text-[#8E95A5] hover:text-white'
-                      }`}
-                    >
-                      Suspicious / Flagged ({suspiciousCount})
-                    </button>
+                    <div className="flex items-center gap-1 p-1 bg-[#0B0C0E] border border-white/10 rounded-lg">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTxFilterSuspicious(false);
+                          setTxPage(1);
+                        }}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                          !txFilterSuspicious
+                            ? 'bg-[#A3FF12] text-[#0B0C0E]'
+                            : 'text-[#8E95A5] hover:text-white'
+                        }`}
+                      >
+                        All ({allTransactions.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTxFilterSuspicious(true);
+                          setTxPage(1);
+                        }}
+                        className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                          txFilterSuspicious
+                            ? 'bg-rose-500 text-white'
+                            : 'text-[#8E95A5] hover:text-white'
+                        }`}
+                      >
+                        Suspicious / Flagged ({suspiciousCount})
+                      </button>
+                    </div>
                   </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex-1">
+                    <Search className="w-3.5 h-3.5 text-[#8E95A5] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="search"
+                      value={txSearch}
+                      onChange={(e) => {
+                        setTxSearch(e.target.value);
+                        setTxPage(1);
+                      }}
+                      placeholder="Search by player, tx ID, UTR, or reason..."
+                      className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-[#F5F7FA]"
+                    />
+                  </div>
+                  <select
+                    value={txTypeFilter}
+                    onChange={(e) => {
+                      setTxTypeFilter(e.target.value as 'all' | WalletTransactionType);
+                      setTxPage(1);
+                    }}
+                    className="bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-xs text-[#F5F7FA]"
+                  >
+                    <option value="all">All Types</option>
+                    <option value="deposit">Deposits</option>
+                    <option value="reward">Winnings / Rewards</option>
+                    <option value="tournament_entry">Match Entries</option>
+                    <option value="refund">Refunds</option>
+                    <option value="reversal">Reversals</option>
+                    <option value="withdrawal">Withdrawals</option>
+                    <option value="admin_adjustment">Adjustments</option>
+                  </select>
                 </div>
 
                 {displayedTransactions.length === 0 ? (
@@ -2166,7 +2515,7 @@ export const AdminDashboardPage: React.FC = () => {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/6">
-                        {displayedTransactions.map((tx) => {
+                        {paginatedAdminTransactions.map((tx) => {
                           const targetPlayer = players.find((p) => p.uid === tx.userId);
                           const suspicious = isSuspiciousTransaction(tx);
                           const auditStatus =
@@ -2275,6 +2624,33 @@ export const AdminDashboardPage: React.FC = () => {
                         })}
                       </tbody>
                     </table>
+                    {totalAdminTxPages > 1 && (
+                      <div className="flex items-center justify-between pt-3 text-xs text-[#8E95A5]">
+                        <span className="font-mono">
+                          Page {safeAdminTxPage} / {totalAdminTxPages} ({displayedTransactions.length} entries)
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={safeAdminTxPage <= 1}
+                            onClick={() => setTxPage((p) => Math.max(1, p - 1))}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B0C0E] border border-white/10 disabled:opacity-40 cursor-pointer"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                            Prev
+                          </button>
+                          <button
+                            type="button"
+                            disabled={safeAdminTxPage >= totalAdminTxPages}
+                            onClick={() => setTxPage((p) => Math.min(totalAdminTxPages, p + 1))}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B0C0E] border border-white/10 disabled:opacity-40 cursor-pointer"
+                          >
+                            Next
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </section>
@@ -2573,7 +2949,340 @@ export const AdminDashboardPage: React.FC = () => {
               </form>
             </div>
           )}
+          {/* TAB: KILL REWARDS APPROVAL QUEUE */}
+          {activeTab === 'kill_rewards' && (
+            <div className="space-y-6">
+              <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="bg-[#13151A] border border-amber-400/25 rounded-xl p-4">
+                  <p className="text-[11px] text-[#8E95A5]">Pending Verification</p>
+                  <p className="font-mono text-2xl font-bold text-amber-300 tabular-nums mt-0.5">
+                    {killRewardRequests.filter((k) => k.status === 'pending').length}
+                  </p>
+                </div>
+                <div className="bg-[#13151A] border border-white/8 rounded-xl p-4">
+                  <p className="text-[11px] text-[#8E95A5]">Pending ₹ Value</p>
+                  <p className="font-mono text-2xl font-bold text-[#F5F7FA] tabular-nums mt-0.5">
+                    {formatRupees(pendingKrTotalInr)}
+                  </p>
+                </div>
+                <div className="bg-[#13151A] border border-[#A3FF12]/25 rounded-xl p-4">
+                  <p className="text-[11px] text-[#8E95A5]">Paid Kill Rewards</p>
+                  <p className="font-mono text-2xl font-bold text-[#A3FF12] tabular-nums mt-0.5">
+                    {formatRupees(paidKrTotalInr)}
+                  </p>
+                </div>
+                <div className="bg-[#13151A] border border-white/8 rounded-xl p-4">
+                  <p className="text-[11px] text-[#8E95A5]">Correction Requested</p>
+                  <p className="font-mono text-2xl font-bold text-amber-300 tabular-nums mt-0.5">
+                    {correctionKrCount}
+                  </p>
+                </div>
+              </section>
+
+              <section className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-[#F5F7FA] flex items-center gap-2">
+                      <Crosshair className="w-5 h-5 text-[#A3FF12]" />
+                      Per-Kill Reward Verification Queue
+                    </h3>
+                    <p className="text-xs text-[#8E95A5]">
+                      Verify match kill count &amp; scorecard proof before crediting ₹ to player wallets. Self-approval is blocked automatically.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1 p-1 bg-[#0B0C0E] border border-white/10 rounded-lg self-start">
+                    {(
+                      [
+                        ['pending', 'Pending'],
+                        ['correction_requested', 'Correction'],
+                        ['paid', 'Paid'],
+                        ['rejected', 'Rejected'],
+                        ['all', `All (${killRewardRequests.length})`],
+                      ] as const
+                    ).map(([statusKey, label]) => (
+                      <button
+                        key={statusKey}
+                        type="button"
+                        onClick={() => setKrStatusFilter(statusKey)}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                          krStatusFilter === statusKey
+                            ? 'bg-[#A3FF12] text-[#0B0C0E]'
+                            : 'text-[#8E95A5] hover:text-white'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-[#8E95A5] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="search"
+                    value={krSearch}
+                    onChange={(e) => setKrSearch(e.target.value)}
+                    placeholder="Search by player, Free Fire UID, tournament, or match ID..."
+                    className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-[#F5F7FA]"
+                  />
+                </div>
+
+                {filteredKillRewards.length === 0 ? (
+                  <p className="text-xs text-[#8E95A5] py-4">
+                    No kill reward requests match the selected filter. Verify a match result in a tournament with Per-Kill ₹ &gt; 0 to generate requests.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredKillRewards.map((req) => {
+                      const isSelf = req.userId === profile.uid;
+                      const reviewable =
+                        req.status === 'pending' || req.status === 'correction_requested';
+                      return (
+                        <div
+                          key={req.id}
+                          className="bg-[#0B0C0E] border border-white/8 rounded-xl p-4 space-y-3"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2.5 flex-wrap">
+                                <span className="font-mono text-lg font-bold text-[#A3FF12]">
+                                  {formatRupees(req.rewardAmount)}
+                                </span>
+                                <span className="text-sm font-semibold text-[#F5F7FA]">
+                                  {req.playerName}
+                                </span>
+                                <StatusLabel status={req.status} />
+                              </div>
+                              <p className="text-xs font-mono text-[#8E95A5] mt-1">
+                                {req.tournamentName} ·{' '}
+                                {req.matchNumber ? `Match #${req.matchNumber}` : req.matchId} ·{' '}
+                                <strong className="text-[#F5F7FA]">
+                                  {req.verifiedKills} kills × ₹{req.perKillRateInr}
+                                </strong>
+                                {req.gameUid ? ` · FF UID: ${req.gameUid}` : ''}
+                              </p>
+                              <p className="text-[11px] font-mono text-[#8E95A5] mt-0.5">
+                                Created: {formatDateTime(req.createdAt)}
+                                {req.ledgerTransactionId
+                                  ? ` · Ledger: ${req.ledgerTransactionId}`
+                                  : ''}
+                              </p>
+                              {req.adminNotes && (
+                                <p className="text-xs text-[#8E95A5] mt-1">
+                                  Note: {req.adminNotes}
+                                </p>
+                              )}
+                              {isSelf && reviewable && (
+                                <p className="text-[11px] text-amber-300 mt-1">
+                                  Self-approval blocked: another admin must verify this reward.
+                                </p>
+                              )}
+                            </div>
+
+                            {isSafeImageUrl(req.screenshotUrl) && (
+                              <button
+                                type="button"
+                                onClick={() => setKrScreenshotPreviewUrl(req.screenshotUrl || null)}
+                                className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-lg bg-[#13151A] border border-white/10 text-xs font-semibold text-[#A3FF12] hover:bg-[#1A1D24] cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                Inspect Proof
+                              </button>
+                            )}
+                          </div>
+
+                          {reviewable && (
+                            <div className="pt-2 border-t border-white/8 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                              <input
+                                type="text"
+                                value={krNotesMap[req.id] ?? ''}
+                                onChange={(e) =>
+                                  setKrNotesMap((prev) => ({
+                                    ...prev,
+                                    [req.id]: e.target.value,
+                                  }))
+                                }
+                                placeholder="Admin note / reason (required for reject or correction)"
+                                className="flex-1 bg-[#13151A] border border-white/10 rounded-lg px-3 py-2 text-xs"
+                              />
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={reviewingKrId === req.id || isSelf}
+                                  onClick={() => handleReviewKillReward(req, 'approve')}
+                                  className="px-3.5 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-xs hover:bg-[#B8FF47] disabled:opacity-40 cursor-pointer"
+                                >
+                                  Approve &amp; Credit {formatRupees(req.rewardAmount)}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={reviewingKrId === req.id}
+                                  onClick={() => handleReviewKillReward(req, 'request_correction')}
+                                  className="px-3 py-2 rounded-lg bg-amber-500/20 text-amber-300 font-semibold text-xs hover:bg-amber-500/30 disabled:opacity-40 cursor-pointer"
+                                >
+                                  Request Correction
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={reviewingKrId === req.id}
+                                  onClick={() => handleReviewKillReward(req, 'reject')}
+                                  className="px-3 py-2 rounded-lg bg-rose-500/20 text-rose-300 font-semibold text-xs hover:bg-rose-500/30 disabled:opacity-40 cursor-pointer"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+
+          {/* TAB: AUDIT LOGS */}
+          {activeTab === 'audit' && (
+            <section className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-xl font-bold text-[#F5F7FA] flex items-center gap-2">
+                    <History className="w-5 h-5 text-[#A3FF12]" />
+                    Administrator Audit Logs ({filteredAuditLogs.length})
+                  </h3>
+                  <p className="text-xs text-[#8E95A5]">
+                    Immutable audit trail of tournament changes, reward credits, wallet actions, and payouts.
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#8E95A5] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={auditSearch}
+                  onChange={(e) => {
+                    setAuditSearch(e.target.value);
+                    setAuditPage(1);
+                  }}
+                  placeholder="Filter by actor email, action, target, or details..."
+                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-[#F5F7FA]"
+                />
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="text-[#8E95A5] border-b border-white/8">
+                    <tr>
+                      <th className="py-2.5 pr-4">Time</th>
+                      <th className="py-2.5 pr-4">Actor</th>
+                      <th className="py-2.5 pr-4">Action</th>
+                      <th className="py-2.5 pr-4">Target</th>
+                      <th className="py-2.5 pr-4">State</th>
+                      <th className="py-2.5">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/6">
+                    {paginatedAuditLogs.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-6 text-center text-[#8E95A5]">
+                          No audit logs match your filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      paginatedAuditLogs.map((log) => (
+                        <tr key={log.id}>
+                          <td className="py-2.5 pr-4 font-mono text-[#8E95A5] whitespace-nowrap">
+                            {formatDateTime(log.createdAt)}
+                          </td>
+                          <td className="py-2.5 pr-4 text-[#F5F7FA] whitespace-nowrap">
+                            {log.actorEmail}{' '}
+                            <span className="text-[#A3FF12] uppercase text-[10px]">
+                              ({log.actorRole})
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-4 font-mono text-[#F5F7FA] whitespace-nowrap">
+                            {log.action}
+                          </td>
+                          <td className="py-2.5 pr-4 font-mono text-[#8E95A5] whitespace-nowrap">
+                            {log.targetType}:{log.targetId}
+                          </td>
+                          <td className="py-2.5 pr-4 font-mono text-[#8E95A5] whitespace-nowrap">
+                            {log.previousState || log.newState
+                              ? `${log.previousState || '—'} → ${log.newState || '—'}`
+                              : '—'}
+                          </td>
+                          <td className="py-2.5 text-[#8E95A5]">{log.details}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {totalAuditPages > 1 && (
+                <div className="flex items-center justify-between pt-2 text-xs text-[#8E95A5]">
+                  <span className="font-mono">
+                    Page {safeAuditPage} / {totalAuditPages} ({filteredAuditLogs.length} entries)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={safeAuditPage <= 1}
+                      onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B0C0E] border border-white/10 disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      Prev
+                    </button>
+                    <button
+                      type="button"
+                      disabled={safeAuditPage >= totalAuditPages}
+                      onClick={() => setAuditPage((p) => Math.min(totalAuditPages, p + 1))}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B0C0E] border border-white/10 disabled:opacity-40 cursor-pointer"
+                    >
+                      Next
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
         </>
+      )}
+
+      {/* Kill Reward Scorecard Preview Modal */}
+      {krScreenshotPreviewUrl && isSafeImageUrl(krScreenshotPreviewUrl) && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setKrScreenshotPreviewUrl(null)}
+        >
+          <div
+            className="bg-[#13151A] border border-white/15 rounded-2xl max-w-lg w-full p-4 space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h4 className="font-display text-lg font-bold text-[#F5F7FA]">
+                Match Scorecard Proof
+              </h4>
+              <button
+                type="button"
+                onClick={() => setKrScreenshotPreviewUrl(null)}
+                aria-label="Close proof preview"
+                className="p-1.5 rounded-lg bg-[#1A1D24] text-[#8E95A5] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <img
+              src={krScreenshotPreviewUrl}
+              alt="Kill reward scorecard screenshot"
+              className="w-full max-h-[70vh] object-contain rounded-xl bg-[#0B0C0E]"
+            />
+          </div>
+        </div>
       )}
     </div>
   );

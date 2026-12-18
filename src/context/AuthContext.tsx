@@ -6,7 +6,12 @@ import {
   showLocalBrowserNotification,
   subscribeUserNotifications,
 } from '../services/notificationService';
-import { subscribeUserWallet } from '../services/walletService';
+import {
+  subscribeAllTopupRequests,
+  subscribeAllWithdrawalRequests,
+  subscribeUserWallet,
+} from '../services/walletService';
+import { isPendingTopupStatus } from '../services/paymentGatewayService';
 import {
   AppNotification,
   UserPrivateAccount,
@@ -28,6 +33,8 @@ interface AuthContextValue {
   isVerified: boolean;
   notifications: AppNotification[];
   unreadCount: number;
+  pendingOwnerTopupsCount: number;
+  pendingOwnerWithdrawalsCount: number;
   connectionError: string | null;
   retryingConnection: boolean;
   refreshSession: () => Promise<void>;
@@ -54,6 +61,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [wallet, setWallet] = useState<VirtualWallet | null>(null);
   const [effectiveRole, setEffectiveRole] = useState<UserRole>('player');
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [pendingOwnerTopupsCount, setPendingOwnerTopupsCount] = useState(0);
+  const [pendingOwnerWithdrawalsCount, setPendingOwnerWithdrawalsCount] = useState(0);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [retryingConnection, setRetryingConnection] = useState(false);
   const [, setSessionVersion] = useState(0);
@@ -188,6 +197,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isAdmin = isVerified && (effectiveRole === 'admin' || effectiveRole === 'super_admin');
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  const seenTopupIdsRef = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    seenTopupIdsRef.current = null;
+    if (!authReady || !uid || !isSuperAdmin) {
+      setPendingOwnerTopupsCount(0);
+      setPendingOwnerWithdrawalsCount(0);
+      return;
+    }
+    const unsubTopups = subscribeAllTopupRequests((items) => {
+      const pendingItems = items.filter((r) => isPendingTopupStatus(r.status));
+      setPendingOwnerTopupsCount(pendingItems.length);
+      if (seenTopupIdsRef.current === null) {
+        seenTopupIdsRef.current = new Set(pendingItems.map((r) => r.id));
+      } else {
+        for (const r of pendingItems) {
+          if (!seenTopupIdsRef.current.has(r.id)) {
+            seenTopupIdsRef.current.add(r.id);
+            if (pushEnabledRef.current) {
+              void showLocalBrowserNotification(
+                `New Deposit Request: ₹${r.amount}`,
+                `@${r.username} submitted UTR ${r.utrNumber}. Verify in bank statement.`,
+                `owner_topup_${r.id}`
+              );
+            }
+          }
+        }
+      }
+    }, 80);
+    const unsubWithdrawals = subscribeAllWithdrawalRequests((items) => {
+      setPendingOwnerWithdrawalsCount(items.filter((r) => r.status === 'pending').length);
+    }, 80);
+    return () => {
+      unsubTopups();
+      unsubWithdrawals();
+    };
+  }, [authReady, uid, isSuperAdmin]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -202,6 +248,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isVerified,
         notifications,
         unreadCount,
+        pendingOwnerTopupsCount,
+        pendingOwnerWithdrawalsCount,
         connectionError,
         retryingConnection,
         refreshSession,

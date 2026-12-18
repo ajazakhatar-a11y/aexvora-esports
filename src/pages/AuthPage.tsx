@@ -10,7 +10,7 @@ import {
   registerWithEmail,
   sendForgotPasswordEmail,
 } from '../services/authService';
-import { AexvoraLogo } from '../components/common/Logo';
+import { ClutchZoneLogo } from '../components/common/Logo';
 import { PWAInstallButton } from '../components/common/PWAInstallButton';
 
 type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
@@ -164,7 +164,7 @@ export const AuthPage: React.FC = () => {
     <div className="w-full max-w-md mx-auto py-4 sm:py-8">
       <div className="bg-[#13151A] border border-white/10 rounded-xl p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
-          <AexvoraLogo size="md" showTagline />
+          <ClutchZoneLogo size="md" showTagline />
           <h2 className="font-display text-2xl font-bold text-[#F5F7FA] pt-3">
             {mode === 'login' && 'Sign In to Your Account'}
             {mode === 'signup' && 'Create Competitor Account'}

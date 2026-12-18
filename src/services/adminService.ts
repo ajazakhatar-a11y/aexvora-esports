@@ -170,6 +170,8 @@ export async function writeAdminAuditLog(params: {
   targetType: string;
   targetId: string;
   details: string;
+  previousState?: string;
+  newState?: string;
 }): Promise<void> {
   const id = `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   try {
@@ -182,6 +184,8 @@ export async function writeAdminAuditLog(params: {
       targetType: params.targetType.slice(0, 60),
       targetId: params.targetId.slice(0, 128),
       details: params.details.slice(0, 1000),
+      ...(params.previousState ? { previousState: params.previousState.slice(0, 300) } : {}),
+      ...(params.newState ? { newState: params.newState.slice(0, 300) } : {}),
       createdAt: serverTimestamp(),
     });
   } catch (err) {
