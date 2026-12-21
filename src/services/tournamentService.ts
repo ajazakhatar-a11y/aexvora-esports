@@ -31,6 +31,7 @@ import { adminAdjustVirtualPoints } from './walletService';
 import { recalculateLeaderboardsFromVerifiedResults } from './leaderboardService';
 import { upsertKillRewardRequestFromResult } from './killRewardService';
 import { checkRegistrationWindow } from '../utils/tournamentRules';
+import { isValidBannerImageSource } from './bannerService';
 
 export { TOURNAMENT_BANNERS, checkRegistrationWindow };
 
@@ -145,11 +146,13 @@ export async function createTournament(
     throw new Error('Map name must be at least 2 characters.');
   }
 
-  const bannerUrl = (
-    input.bannerUrl?.trim() ||
-    TOURNAMENT_BANNERS[cleanMap] ||
-    TOURNAMENT_BANNERS.Arena
-  ).slice(0, 2048);
+  const rawBanner = input.bannerUrl?.trim() || '';
+  const bannerUrl = rawBanner
+    ? rawBanner
+    : TOURNAMENT_BANNERS[cleanMap] || TOURNAMENT_BANNERS.Arena;
+  if (bannerUrl && !isValidBannerImageSource(bannerUrl)) {
+    throw new Error('Banner must be an uploaded PNG/JPEG/WebP image or a valid https:// URL.');
+  }
 
   const rawEntryCost = Number(input.entryCostPoints ?? 0);
   const entryCostPoints = Number.isFinite(rawEntryCost)
@@ -276,7 +279,11 @@ export async function updateTournament(
       cleanUpdates.description = updates.description.trim().slice(0, 2000);
     }
     if (typeof updates.bannerUrl === 'string') {
-      cleanUpdates.bannerUrl = updates.bannerUrl.trim().slice(0, 2048);
+      const trimmedBanner = updates.bannerUrl.trim();
+      if (trimmedBanner && !isValidBannerImageSource(trimmedBanner)) {
+        throw new Error('Banner must be an uploaded PNG/JPEG/WebP image or a valid https:// URL.');
+      }
+      cleanUpdates.bannerUrl = trimmedBanner;
     }
     if (typeof updates.gameMode === 'string') {
       const trimmedMode = updates.gameMode.trim().slice(0, 60);

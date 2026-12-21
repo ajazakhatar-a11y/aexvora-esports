@@ -28,6 +28,10 @@
         "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
         "email": { "type": "string", "maxLength": 254 },
         "emailVerified": { "type": "boolean" },
+        "firstName": { "type": "string", "maxLength": 50 },
+        "lastName": { "type": "string", "maxLength": 50 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "promoCode": { "type": "string", "maxLength": 40 },
         "notificationPrefs": { "type": "object" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -54,7 +58,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128 },
         "name": { "type": "string", "minLength": 3, "maxLength": 120 },
         "description": { "type": "string", "maxLength": 2000 },
-        "bannerUrl": { "type": "string", "maxLength": 2048 },
+        "bannerUrl": { "type": "string", "maxLength": 250000 },
         "game": { "type": "string", "maxLength": 40 },
         "gameMode": { "type": "string", "maxLength": 60 },
         "teamFormat": { "type": "string", "enum": ["solo", "duo", "squad"] },
@@ -528,6 +532,67 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "tournamentId", "tournamentName", "matchId", "participantId", "participantName", "userId", "playerName", "verifiedKills", "perKillRateInr", "rewardAmount", "currency", "resultId", "status", "createdAt", "updatedAt"]
+    },
+    "HomeBanner": {
+      "title": "HomeBanner",
+      "description": "Admin-controlled home screen carousel banner/thumbnail with optional link and display ordering.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "imageUrl": { "type": "string", "maxLength": 250000 },
+        "title": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 200 },
+        "linkUrl": { "type": "string", "maxLength": 300 },
+        "order": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "imageUrl", "order", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ContactSettings": {
+      "title": "ContactSettings",
+      "description": "Super-Admin-managed public Contact Us details (Telegram, WhatsApp, Instagram, YouTube).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "missionText": { "type": "string", "maxLength": 1000 },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "telegramUrl": { "type": "string", "maxLength": 300 },
+        "whatsappUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "address": { "type": "string", "maxLength": 200 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "missionText", "email", "phone", "telegramUrl", "whatsappUrl", "instagramUrl", "youtubeUrl", "address", "updatedBy", "updatedAt"]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Optional signup promo code managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 200 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "active", "createdBy", "createdAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "O(1) lowercase username uniqueness reservation for player accounts.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
     }
   },
   "firestore": {
@@ -630,6 +695,22 @@
     "/killRewardRequests/{requestId}": {
       "schema": { "$ref": "#/entities/KillRewardRequest" },
       "description": "Per-kill INR payout requests awaiting manual Admin verification and atomic wallet credit."
+    },
+    "/homeBanners/{bannerId}": {
+      "schema": { "$ref": "#/entities/HomeBanner" },
+      "description": "Admin-controlled home screen carousel banners/thumbnails."
+    },
+    "/contactSettings/{docId}": {
+      "schema": { "$ref": "#/entities/ContactSettings" },
+      "description": "Public Contact Us page details managed by Super Admin."
+    },
+    "/promoCodes/{code}": {
+      "schema": { "$ref": "#/entities/PromoCode" },
+      "description": "Super-Admin-managed promo codes checked during signup."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Lowercase username reservation registry for unique signup checks."
     }
   }
 }

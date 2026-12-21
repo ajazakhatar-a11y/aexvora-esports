@@ -26,27 +26,34 @@ interface NavItem {
   to: string;
   label: string;
   icon: React.FC<{ className?: string }>;
+  activeClass: string;
 }
 
+const BRAND_ACTIVE =
+  'bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#7C3AED] text-white shadow-[0_8px_20px_-6px_rgba(79,70,229,0.58)]';
+
+const MOBILE_ACTIVE =
+  'bg-gradient-to-br from-[#2563EB] to-[#7C3AED] text-white shadow-[0_6px_16px_-4px_rgba(79,70,229,0.62)]';
+
 const PLAYER_NAV: NavItem[] = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/matches', label: 'My Matches', icon: Swords },
-  { to: '/wallet', label: 'Wallet', icon: Coins },
-  { to: '/profile', label: 'Profile', icon: User },
+  { to: '/', label: 'Home', icon: Home, activeClass: BRAND_ACTIVE },
+  { to: '/matches', label: 'My Matches', icon: Swords, activeClass: BRAND_ACTIVE },
+  { to: '/wallet', label: 'Wallet', icon: Coins, activeClass: BRAND_ACTIVE },
+  { to: '/profile', label: 'Profile', icon: User, activeClass: BRAND_ACTIVE },
 ];
 
 const MOBILE_BOTTOM_NAV: NavItem[] = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/matches', label: 'Matches', icon: Swords },
-  { to: '/wallet', label: 'Wallet', icon: Coins },
-  { to: '/profile', label: 'Profile', icon: User },
+  { to: '/', label: 'Home', icon: Home, activeClass: MOBILE_ACTIVE },
+  { to: '/matches', label: 'Matches', icon: Swords, activeClass: MOBILE_ACTIVE },
+  { to: '/wallet', label: 'Wallet', icon: Coins, activeClass: MOBILE_ACTIVE },
+  { to: '/profile', label: 'Profile', icon: User, activeClass: MOBILE_ACTIVE },
 ];
 
 const PUBLIC_NAV: NavItem[] = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/tournaments', label: 'Tournaments', icon: Swords },
-  { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-  { to: '/auth', label: 'Sign In', icon: LogIn },
+  { to: '/', label: 'Home', icon: Home, activeClass: BRAND_ACTIVE },
+  { to: '/tournaments', label: 'Tournaments', icon: Swords, activeClass: BRAND_ACTIVE },
+  { to: '/leaderboard', label: 'Leaderboard', icon: Trophy, activeClass: BRAND_ACTIVE },
+  { to: '/auth', label: 'Sign In', icon: LogIn, activeClass: BRAND_ACTIVE },
 ];
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -88,26 +95,31 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (path.startsWith('/teams')) return 'Teams';
     if (path.startsWith('/wallet')) return 'Wallet';
     if (path.startsWith('/notifications')) return 'Notifications';
+    if (path.startsWith('/contact')) return 'Contact Us';
     if (path.startsWith('/support')) return 'Support Center';
+    if (path.startsWith('/terms')) return 'Terms & Conditions';
+    if (path.startsWith('/privacy')) return 'Privacy Policy';
     if (path.startsWith('/profile')) return 'Player Profile';
     if (path.startsWith('/settings')) return 'Settings';
     if (path.startsWith('/admin')) return 'Admin Control Center';
     if (path.startsWith('/super-admin')) return 'Super Admin Panel';
     if (path.startsWith('/auth')) return 'Account Access';
+    if (path.startsWith('/signup')) return 'Sign Up';
     return 'CLUTCHZONE';
   })();
 
   return (
-    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex overflow-x-hidden">
-      {/* Desktop Sidebar (260px) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:fixed lg:inset-y-0 bg-[#13151A] border-r border-white/8 z-30">
-        <div className="px-5 py-5 border-b border-white/8">
+    <div className="min-h-screen cz-rainbow-canvas text-[#102A43] flex overflow-x-hidden">
+      {/* Desktop Sidebar (260px) — Unified Midnight Navy → Deep Indigo */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:fixed lg:inset-y-0 bg-gradient-to-b from-[#0F1D35] via-[#152548] to-[#1F1B4D] text-white z-30 shadow-[4px_0_32px_rgba(15,29,53,0.3)]">
+        <div className="h-[3px] w-full cz-rainbow-bar shrink-0" />
+        <div className="px-5 py-5 border-b border-white/10">
           <NavLink to="/" className="block focus:outline-none">
-            <ClutchZoneLogo size="md" showTagline />
+            <ClutchZoneLogo size="md" showTagline inverted />
           </NavLink>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Primary Sidebar">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label="Primary Sidebar">
           {(firebaseUser ? PLAYER_NAV : PUBLIC_NAV).map((item) => {
             const Icon = item.icon;
             return (
@@ -116,10 +128,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                  `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#1A1D24] text-[#A3FF12]'
-                      : 'text-[#8E95A5] hover:text-[#F5F7FA] hover:bg-[#1A1D24]/60'
+                      ? item.activeClass
+                      : 'text-slate-200/80 hover:text-white hover:bg-white/8'
                   }`
                 }
               >
@@ -128,7 +140,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   <span>{item.label}</span>
                 </span>
                 {item.to === '/notifications' && unreadCount > 0 && (
-                  <span className="font-mono text-xs text-[#A3FF12] tabular-nums">
+                  <span className="font-mono text-xs text-[#7DD3FC] tabular-nums">
                     {unreadCount}
                   </span>
                 )}
@@ -137,18 +149,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           })}
 
           {(isAdmin || isSuperAdmin) && (
-            <div className="pt-4 mt-4 border-t border-white/8 space-y-1">
-              <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-[#8E95A5]">
+            <div className="pt-4 mt-4 border-t border-white/10 space-y-1.5">
+              <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-indigo-200/70">
                 Administration
               </p>
               {isAdmin && (
                 <NavLink
                   to="/admin"
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
                       isActive
-                        ? 'bg-[#1A1D24] text-[#A3FF12]'
-                        : 'text-[#8E95A5] hover:text-[#F5F7FA] hover:bg-[#1A1D24]/60'
+                        ? BRAND_ACTIVE
+                        : 'text-slate-200/80 hover:text-white hover:bg-white/8'
                     }`
                   }
                 >
@@ -160,19 +172,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <NavLink
                   to="/super-admin"
                   className={({ isActive }) =>
-                    `flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                    `flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
                       isActive
-                        ? 'bg-[#1A1D24] text-[#A3FF12]'
-                        : 'text-[#8E95A5] hover:text-[#F5F7FA] hover:bg-[#1A1D24]/60'
+                        ? BRAND_ACTIVE
+                        : 'text-slate-200/80 hover:text-white hover:bg-white/8'
                     }`
                   }
                 >
                   <span className="flex items-center gap-3">
-                    <Crown className="w-4 h-4 shrink-0" />
+                    <Crown className="w-4 h-4 shrink-0 text-[#7DD3FC]" />
                     <span>Super Admin</span>
                   </span>
                   {pendingOwnerCount > 0 && (
-                    <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 tabular-nums">
+                    <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-[#38BDF8] text-[#0F1D35] tabular-nums">
                       {pendingOwnerCount}
                     </span>
                   )}
@@ -182,24 +194,26 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           )}
         </nav>
 
-        <div className="p-4 border-t border-white/8">
+        <div className="p-4 border-t border-white/10 bg-black/15">
           {firebaseUser && profile ? (
             <div className="flex items-center justify-between gap-2">
               <NavLink
                 to="/profile"
                 className="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity"
               >
-                <img
-                  src={resolveAssetUrl(profile.avatarUrl, DEFAULT_AVATAR_URL)}
-                  alt={profile.username}
-                  referrerPolicy="no-referrer"
-                  className="w-9 h-9 rounded-lg object-cover border border-white/10 shrink-0"
-                />
+                <div className="p-[2px] rounded-xl bg-gradient-to-br from-[#38BDF8] to-[#7C3AED] shrink-0">
+                  <img
+                    src={resolveAssetUrl(profile.avatarUrl, DEFAULT_AVATAR_URL)}
+                    alt={profile.username}
+                    referrerPolicy="no-referrer"
+                    className="w-8 h-8 rounded-[10px] object-cover block"
+                  />
+                </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#F5F7FA] truncate">
+                  <p className="text-sm font-semibold text-white truncate">
                     {profile.username}
                   </p>
-                  <p className="text-xs text-[#8E95A5] truncate capitalize">
+                  <p className="text-xs text-[#7DD3FC] truncate capitalize">
                     {isSuperAdmin ? 'Super Admin' : isAdmin ? 'Admin' : 'Player'}
                   </p>
                 </div>
@@ -209,7 +223,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 onClick={handleLogout}
                 title="Log out"
                 aria-label="Log out"
-                className="p-2 rounded-lg text-[#8E95A5] hover:text-white hover:bg-[#1A1D24] transition-colors shrink-0 cursor-pointer"
+                className="p-2 rounded-xl text-slate-300/80 hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -217,7 +231,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           ) : (
             <NavLink
               to="/auth"
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-semibold text-sm hover:bg-[#B8FF47] transition-colors whitespace-nowrap"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl cz-grad-brand text-white font-bold text-sm hover:opacity-95 transition-all shadow-md whitespace-nowrap"
             >
               <LogIn className="w-4 h-4" />
               Sign In
@@ -228,82 +242,92 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-[260px] flex flex-col min-w-0">
-        {/* Compact Top Bar (<= 56px on mobile to respect 15% sticky cap) */}
-        <header className="sticky top-0 z-20 min-h-14 pt-[env(safe-area-inset-top)] bg-[#0B0C0E]/90 backdrop-blur-md border-b border-white/8 px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="lg:hidden">
-              <NavLink to="/">
-                <ClutchZoneLogo size="sm" />
-              </NavLink>
+        {/* Compact Top Bar (exact icon layout preserved, unified Midnight Navy + Sapphire-Violet edge) */}
+        <header className="sticky top-0 z-20 bg-gradient-to-r from-[#0F1D35]/96 via-[#172B52]/96 to-[#241D54]/96 backdrop-blur-xl shadow-[0_6px_24px_rgba(15,29,53,0.22)]">
+          <div className="min-h-14 pt-[env(safe-area-inset-top)] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 min-w-0 shrink">
+              <div className="lg:hidden min-w-0">
+                <NavLink to="/" className="block truncate">
+                  <ClutchZoneLogo size="sm" inverted />
+                </NavLink>
+              </div>
+              <h1 className="hidden lg:block font-display text-xl font-bold tracking-wide text-white truncate">
+                {pageTitle}
+              </h1>
             </div>
-            <h1 className="hidden lg:block font-display text-xl font-bold tracking-wide text-[#F5F7FA] truncate">
-              {pageTitle}
-            </h1>
-          </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <PWAInstallButton variant="header" />
-            {firebaseUser && (
-              <NavLink
-                to="/wallet"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#13151A] border border-white/10 text-xs font-mono font-bold text-[#F5F7FA] hover:border-[#A3FF12]/40 transition-colors tabular-nums"
-              >
-                <Coins className="w-3.5 h-3.5 text-[#A3FF12]" />
-                {formatRupees(wallet?.availablePoints ?? 0)}
-              </NavLink>
-            )}
-            {firebaseUser && (
-              <NavLink
-                to="/notifications"
-                aria-label="Notifications"
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#8E95A5] hover:text-white hover:bg-[#13151A] transition-colors relative"
-              >
-                <Bell className="w-4 h-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 font-mono text-[10px] font-bold text-[#A3FF12]">
-                    {unreadCount}
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+              <div className="hidden sm:block">
+                <PWAInstallButton variant="header" />
+              </div>
+              {firebaseUser && (
+                <NavLink
+                  to="/wallet"
+                  aria-label={`Wallet balance ${formatRupees(wallet?.availablePoints ?? 0)}`}
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 border border-[#38BDF8]/35 text-xs font-mono font-bold text-white hover:bg-white/16 hover:border-[#38BDF8]/60 transition-colors tabular-nums shrink-0"
+                >
+                  <Coins className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
+                  <span className="max-w-[72px] sm:max-w-none truncate">
+                    {formatRupees(wallet?.availablePoints ?? 0)}
                   </span>
-                )}
-              </NavLink>
-            )}
-            {isSuperAdmin && (
-              <NavLink
-                to="/super-admin"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#A3FF12]/15 border border-[#A3FF12]/40 text-[#A3FF12] hover:bg-[#A3FF12]/25 transition-colors whitespace-nowrap"
-              >
-                <Crown className="w-3.5 h-3.5" />
-                Owner
-                {pendingOwnerCount > 0 && (
-                  <span className="ml-0.5 font-mono text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-amber-400 text-[#0B0C0E] tabular-nums">
-                    {pendingOwnerCount}
-                  </span>
-                )}
-              </NavLink>
-            )}
-            {isAdmin && (
-              <NavLink
-                to="/admin"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1A1D24] border border-[#A3FF12]/30 text-[#F5F7FA] hover:bg-[#252932] transition-colors whitespace-nowrap"
-              >
-                <Shield className="w-3.5 h-3.5 text-[#A3FF12]" />
-                Admin
-              </NavLink>
-            )}
-            {!firebaseUser && (
-              <NavLink
-                to="/auth"
-                className="px-3.5 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-xs font-bold hover:bg-[#B8FF47] transition-colors whitespace-nowrap shrink-0"
-              >
-                Sign In
-              </NavLink>
-            )}
+                </NavLink>
+              )}
+              {firebaseUser && (
+                <NavLink
+                  to="/notifications"
+                  aria-label="Notifications"
+                  className="min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] flex items-center justify-center rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition-colors relative shrink-0"
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1 right-1 font-mono text-[10px] font-bold text-[#7DD3FC]">
+                      {unreadCount}
+                    </span>
+                  )}
+                </NavLink>
+              )}
+              {isSuperAdmin && (
+                <NavLink
+                  to="/super-admin"
+                  aria-label="Owner Super Admin Panel"
+                  className="inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 min-h-[36px] min-w-[36px] rounded-xl text-xs font-bold bg-white/14 border border-white/25 text-white hover:bg-white/22 transition-all whitespace-nowrap relative shrink-0"
+                >
+                  <Crown className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
+                  <span className="hidden sm:inline">Owner</span>
+                  {pendingOwnerCount > 0 && (
+                    <span className="sm:ml-0.5 font-mono text-[10px] font-extrabold px-1.5 rounded-full bg-[#38BDF8] text-[#0F1D35] tabular-nums">
+                      {pendingOwnerCount}
+                    </span>
+                  )}
+                </NavLink>
+              )}
+              {isAdmin && (
+                <NavLink
+                  to="/admin"
+                  aria-label="Admin Dashboard"
+                  className="inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 min-h-[36px] min-w-[36px] rounded-xl text-xs font-bold cz-grad-brand text-white hover:opacity-95 transition-all whitespace-nowrap shrink-0 shadow-md"
+                >
+                  <Shield className="w-3.5 h-3.5 text-white shrink-0" />
+                  <span className="hidden sm:inline">Admin</span>
+                </NavLink>
+              )}
+              {!firebaseUser && (
+                <NavLink
+                  to="/auth"
+                  className="px-3.5 py-2 rounded-xl cz-grad-brand text-white text-xs font-bold hover:opacity-95 transition-all whitespace-nowrap shrink-0 shadow-md"
+                >
+                  Sign In
+                </NavLink>
+              )}
+            </div>
           </div>
+          <div className="h-[2.5px] w-full cz-rainbow-bar" />
         </header>
 
         <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:py-6 space-y-6">
           {firebaseUser && !profile && (connectionError || retryingConnection) && (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <p className="text-amber-200">
+            <div className="bg-amber-50/95 border border-amber-300 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-sm">
+              <p className="text-amber-900 font-medium">
                 {retryingConnection
                   ? 'Reconnecting to game server...'
                   : connectionError}
@@ -312,7 +336,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <button
                   type="button"
                   onClick={() => void refreshSession()}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold shrink-0 cursor-pointer self-start sm:self-auto"
+                  className="px-3.5 py-1.5 rounded-xl cz-grad-brand text-white font-bold shrink-0 cursor-pointer self-start sm:self-auto"
                 >
                   Retry Connection
                 </button>
@@ -353,33 +377,35 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </main>
       </div>
 
-      {/* Mobile Floating Glass Bottom Navigation (4 tabs: Home, Matches, Wallet, Profile) */}
+      {/* Mobile Floating Glass Bottom Navigation (unified Midnight Navy + Sapphire-Violet active pill) */}
       <div className="lg:hidden fixed bottom-3 left-4 right-4 z-30 flex justify-center pointer-events-none">
-        <nav
-          className="pointer-events-auto w-full max-w-md h-[60px] px-2 rounded-2xl bg-[#13151A]/70 backdrop-blur-2xl border border-white/15 ring-1 ring-inset ring-white/8 shadow-[0_14px_40px_rgba(0,0,0,0.65)] grid grid-cols-4 items-center gap-1"
-          aria-label="Mobile Bottom Navigation"
-        >
-          {(firebaseUser ? MOBILE_BOTTOM_NAV : PUBLIC_NAV).map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) =>
-                  `flex flex-col items-center justify-center h-[46px] rounded-xl text-[11px] font-medium transition-all duration-200 ${
-                    isActive
-                      ? 'bg-white/10 text-[#A3FF12] shadow-inner'
-                      : 'text-[#8E95A5] hover:text-[#F5F7FA]'
-                  }`
-                }
-              >
-                <Icon className="w-[18px] h-[18px] mb-0.5" />
-                <span className="truncate max-w-full px-1 leading-none">{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
+        <div className="pointer-events-auto w-full max-w-md p-[1px] rounded-2xl bg-gradient-to-r from-[#38BDF8]/60 via-[#4F46E5]/60 to-[#7C3AED]/60 shadow-[0_14px_34px_rgba(15,29,53,0.34)]">
+          <nav
+            className="w-full h-[62px] px-2 rounded-[15px] bg-[#0F1D35]/95 backdrop-blur-2xl grid grid-cols-4 items-center gap-1"
+            aria-label="Mobile Bottom Navigation"
+          >
+            {(firebaseUser ? MOBILE_BOTTOM_NAV : PUBLIC_NAV).map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center justify-center h-[48px] rounded-xl text-[11px] font-bold transition-all duration-200 ${
+                      isActive
+                        ? item.activeClass
+                        : 'text-slate-300/75 hover:text-white'
+                    }`
+                  }
+                >
+                  <Icon className="w-[18px] h-[18px] mb-0.5" />
+                  <span className="truncate max-w-full px-1 leading-none">{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
       </div>
 
       {firebaseUser && <PermissionOnboardingModal />}

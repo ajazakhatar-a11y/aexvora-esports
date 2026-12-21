@@ -60,7 +60,7 @@ export const SettingsPage: React.FC = () => {
         action={
           <Link
             to="/auth"
-            className="inline-flex px-5 py-2.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm"
+            className="inline-flex px-5 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm"
           >
             Sign In
           </Link>
@@ -84,17 +84,24 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <div>
-        <h2 className="font-display text-3xl font-bold text-[#F5F7FA]">Account Settings</h2>
-        <p className="text-xs text-[#8E95A5] mt-1">
+      <div className="cz-hero-navy relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white">
+        <div className="absolute inset-x-0 top-0 h-[3px] cz-rainbow-bar" />
+        <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7DD3FC]">
+          Preferences &amp; Device Controls
+        </p>
+        <h2 className="font-display text-3xl font-extrabold text-white mt-0.5">
+          Account Settings
+        </h2>
+        <p className="text-xs text-sky-100/85 mt-1">
           Notification preferences, app permissions, mobile installation, and security controls
         </p>
       </div>
 
       <PWAInstallButton variant="card" />
 
-      <section className="bg-[#13151A] border border-white/8 rounded-xl p-6 space-y-4">
-        <h3 className="font-display text-xl font-bold text-[#F5F7FA]">
+      <section className="cz-glass relative overflow-hidden rounded-2xl p-6 space-y-4">
+        <div className="absolute inset-x-0 top-0 h-1 cz-rainbow-bar" />
+        <h3 className="font-display text-xl font-bold text-[#0F1D35]">
           Notification Preferences
         </h3>
 
@@ -110,23 +117,23 @@ export const SettingsPage: React.FC = () => {
           ).map((item) => (
             <label
               key={item.key}
-              className="flex items-center justify-between gap-4 py-2 border-b border-white/6 last:border-0 cursor-pointer"
+              className="flex items-center justify-between gap-4 py-2 border-b border-[#EBF2FA] last:border-0 cursor-pointer"
             >
-              <span className="text-sm text-[#F5F7FA]">{item.label}</span>
+              <span className="text-sm text-[#102A43]">{item.label}</span>
               <input
                 type="checkbox"
                 checked={prefs[item.key]}
                 onChange={(e) => setPrefs((p) => ({ ...p, [item.key]: e.target.checked }))}
-                className="w-4 h-4 accent-[#A3FF12]"
+                className="w-4 h-4 accent-[#168BFF]"
               />
             </label>
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-white/6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#EBF2FA]">
           <div>
-            <p className="text-sm font-medium text-[#F5F7FA]">Device Push Alerts</p>
-            <p className="text-xs text-[#8E95A5]">
+            <p className="text-sm font-medium text-[#102A43]">Device Push Alerts</p>
+            <p className="text-xs text-[#5A7184]">
               {permState === 'granted'
                 ? 'Device permission granted'
                 : permState === 'permanently_denied'
@@ -164,7 +171,7 @@ export const SettingsPage: React.FC = () => {
                   showToast(getErrorMessage(err, 'Failed to enable device alerts.'), 'error');
                 }
               }}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#A3FF12]/15 border border-[#A3FF12]/40 text-xs font-bold text-[#A3FF12] hover:bg-[#A3FF12]/25 cursor-pointer self-start"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#E0F2FE] border border-[#38BDF8] text-xs font-bold text-[#168BFF] hover:bg-[#168BFF]/25 cursor-pointer self-start"
             >
               <BellRing className="w-3.5 h-3.5" />
               {permState === 'denied' ? 'Request Again' : 'Allow Notifications'}
@@ -178,7 +185,7 @@ export const SettingsPage: React.FC = () => {
                   showToast(res.fallbackMessage, 'info');
                 }
               }}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-xs font-bold hover:bg-[#B8FF47] cursor-pointer self-start"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#168BFF] text-white text-xs font-bold hover:bg-[#0E77E5] cursor-pointer self-start"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Open App Settings
@@ -188,7 +195,7 @@ export const SettingsPage: React.FC = () => {
               type="checkbox"
               checked={prefs.pushEnabled}
               onChange={(e) => setPrefs((p) => ({ ...p, pushEnabled: e.target.checked }))}
-              className="w-4 h-4 accent-[#A3FF12]"
+              className="w-4 h-4 accent-[#168BFF]"
             />
           ) : null}
         </div>
@@ -196,16 +203,17 @@ export const SettingsPage: React.FC = () => {
           type="button"
           disabled={saving}
           onClick={handleSavePrefs}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm hover:bg-[#B8FF47] cursor-pointer"
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl cz-grad-brand text-white font-extrabold text-sm hover:opacity-95 shadow-sm cursor-pointer"
         >
           <Save className="w-4 h-4" />
           {saving ? 'Saving...' : 'Save Preferences'}
         </button>
       </section>
 
-      <section className="bg-[#13151A] border border-white/8 rounded-xl p-6 space-y-3">
-        <h3 className="font-display text-xl font-bold text-[#F5F7FA]">Security</h3>
-        <p className="text-xs text-[#8E95A5]">
+      <section className="cz-glass relative overflow-hidden rounded-2xl p-6 space-y-3">
+        <div className="absolute inset-x-0 top-0 h-1 cz-rainbow-bar" />
+        <h3 className="font-display text-xl font-bold text-[#0F1D35]">Security</h3>
+        <p className="text-xs text-[#5A7184]">
           Send a password reset email to {privateAccount?.email || firebaseUser.email} if you sign
           in with email and password.
         </p>
@@ -224,9 +232,9 @@ export const SettingsPage: React.FC = () => {
               );
             }
           }}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-[#1A1D24] border border-white/10 text-xs font-semibold text-[#F5F7FA] hover:bg-[#252932] cursor-pointer"
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-[#F0F7FF] border border-[#CFE2F7] text-xs font-semibold text-[#102A43] hover:bg-[#E0F2FE] cursor-pointer"
         >
-          <KeyRound className="w-4 h-4 text-[#A3FF12]" />
+          <KeyRound className="w-4 h-4 text-[#168BFF]" />
           Send Password Reset Email
         </button>
       </section>

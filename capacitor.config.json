@@ -8,7 +8,7 @@
   },
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#0B0C0E",
+    "backgroundColor": "#102A43",
     "includePlugins": [
       "@capacitor/status-bar",
       "@capacitor/local-notifications",
@@ -21,7 +21,7 @@
   "plugins": {
     "StatusBar": {
       "overlaysWebView": false,
-      "backgroundColor": "#0B0C0E",
+      "backgroundColor": "#102A43",
       "style": "DARK"
     },
     "GoogleAuth": {

@@ -39,6 +39,18 @@ service firebase.storage {
         && request.resource.contentType.matches('image/(png|jpeg|jpg|webp)');
     }
 
+    // Home carousel banners: super admin only up to 4MB
+    match /homeBanners/{bannerId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && 'email' in request.auth.token
+        && request.auth.token.email.lower() == 'ajazakhatar@gmail.com'
+        && request.resource != null
+        && request.resource.size <= 4 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp)');
+    }
+
     // Owner PhonePe QR Scanner: Super Admin only up to 4MB
     match /paymentQr/{fileName} {
       allow read: if request.auth != null;

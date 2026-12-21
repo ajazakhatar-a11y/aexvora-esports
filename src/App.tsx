@@ -39,13 +39,25 @@ const SupportPage = lazy(() =>
 const TeamsPage = lazy(() =>
   import('./pages/TeamsPage').then((m) => ({ default: m.TeamsPage }))
 );
+const ContactUsPage = lazy(() =>
+  import('./pages/ContactUsPage').then((m) => ({ default: m.ContactUsPage }))
+);
+const PrivacyPage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPage }))
+);
+const SignUpPage = lazy(() =>
+  import('./pages/SignUpPage').then((m) => ({ default: m.SignUpPage }))
+);
+const TermsPage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.TermsPage }))
+);
 const WalletPage = lazy(() =>
   import('./pages/WalletPage').then((m) => ({ default: m.WalletPage }))
 );
 
 const PageLoader: React.FC = () => (
   <div className="min-h-[40vh] flex items-center justify-center">
-    <div className="w-7 h-7 rounded-full border-2 border-white/15 border-t-[#A3FF12] animate-spin" />
+    <div className="w-8 h-8 rounded-full border-2 border-[#38BDF8]/30 border-t-[#4F46E5] animate-spin" />
   </div>
 );
 
@@ -54,9 +66,9 @@ const AppRoutes: React.FC = () => {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#0B0C0E] flex flex-col items-center justify-center gap-4 px-4">
-        <ClutchZoneLogo size="lg" showTagline />
-        <div className="w-8 h-8 rounded-full border-2 border-white/15 border-t-[#A3FF12] animate-spin" />
+      <div className="min-h-screen cz-auth-canvas flex flex-col items-center justify-center gap-4 px-4">
+        <ClutchZoneLogo size="lg" showTagline inverted />
+        <div className="w-8 h-8 rounded-full border-2 border-white/25 border-t-[#38BDF8] animate-spin" />
       </div>
     );
   }
@@ -70,7 +82,7 @@ const AppRoutes: React.FC = () => {
           path="/"
           element={
             isApk ? (
-              <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]">
+              <div className="min-h-screen cz-auth-canvas text-white flex flex-col px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]">
                 <div className="my-auto w-full">
                   <AuthPage />
                 </div>
@@ -83,11 +95,53 @@ const AppRoutes: React.FC = () => {
         <Route
           path="/auth"
           element={
-            <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex flex-col px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]">
+            <div className="min-h-screen cz-auth-canvas text-white flex flex-col px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]">
               <div className="my-auto w-full">
                 <AuthPage />
               </div>
             </div>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <div className="min-h-screen cz-auth-canvas text-white flex flex-col px-4 py-8 pt-[max(env(safe-area-inset-top),2rem)] pb-[max(env(safe-area-inset-bottom),2rem)]">
+              <div className="my-auto w-full">
+                <Suspense fallback={<PageLoader />}>
+                  <SignUpPage />
+                </Suspense>
+              </div>
+            </div>
+          }
+        />
+        <Route
+          path="/contact"
+          element={
+            <AppShell>
+              <Suspense fallback={<PageLoader />}>
+                <ContactUsPage />
+              </Suspense>
+            </AppShell>
+          }
+        />
+        <Route
+          path="/terms"
+          element={
+            <AppShell>
+              <Suspense fallback={<PageLoader />}>
+                <TermsPage />
+              </Suspense>
+            </AppShell>
+          }
+        />
+        <Route
+          path="/privacy"
+          element={
+            <AppShell>
+              <Suspense fallback={<PageLoader />}>
+                <PrivacyPage />
+              </Suspense>
+            </AppShell>
           }
         />
         <Route
@@ -134,6 +188,10 @@ const AppRoutes: React.FC = () => {
         <Routes>
           <Route path="/" element={<HomeDashboard />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/contact" element={<ContactUsPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/tournaments" element={<TournamentsPage />} />
           <Route path="/tournaments/:tournamentId" element={<TournamentDetailsPage />} />
           <Route path="/matches" element={<MyMatchesPage />} />

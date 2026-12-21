@@ -114,7 +114,7 @@ export const MyMatchesPage: React.FC = () => {
         action={
           <Link
             to="/auth"
-            className="inline-flex px-5 py-2.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm"
+            className="inline-flex px-5 py-2.5 rounded-xl cz-grad-brand text-white font-bold text-sm hover:opacity-95 transition-all"
           >
             Sign In
           </Link>
@@ -200,12 +200,16 @@ export const MyMatchesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="font-display text-3xl font-bold text-[#F5F7FA]">
+    <div className="space-y-6">
+      <div className="cz-hero-navy relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white">
+        <div className="absolute inset-x-0 top-0 h-[3px] cz-rainbow-bar" />
+        <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7DD3FC]">
+          Active Lobbies &amp; Rooms
+        </p>
+        <h2 className="font-display text-3xl font-bold text-white mt-0.5">
           My Matches
         </h2>
-        <p className="text-xs text-[#8E95A5] mt-1">
+        <p className="text-xs text-sky-100/85 mt-1">
           Private Room IDs &amp; passwords for your registered lobbies
         </p>
       </div>
@@ -219,7 +223,7 @@ export const MyMatchesPage: React.FC = () => {
           action={
             <Link
               to="/"
-              className="inline-flex px-5 py-2.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm"
+              className="inline-flex px-5 py-2.5 rounded-xl cz-grad-brand text-white font-bold text-sm hover:opacity-95 transition-all"
             >
               View Tournaments
             </Link>
@@ -230,14 +234,15 @@ export const MyMatchesPage: React.FC = () => {
           {registrations.map((reg) => (
             <div
               key={reg.id}
-              className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-3"
+              className="cz-glass relative overflow-hidden rounded-2xl p-5 space-y-3"
             >
+              <div className="absolute inset-x-0 top-0 h-1 cz-rainbow-bar" />
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#F5F7FA]">
+                  <h3 className="font-display text-lg font-bold text-[#0F1D35]">
                     {reg.tournamentName}
                   </h3>
-                  <p className="text-xs font-mono text-[#8E95A5] mt-0.5">
+                  <p className="text-xs font-mono text-[#475569] mt-0.5">
                     Slot #{reg.slotNumber} · {reg.teamFormat.toUpperCase()}
                     {reg.freeFireUid ? ` · UID: ${reg.freeFireUid}` : ''}
                     {reg.freeFireIgn ? ` · ${reg.freeFireIgn}` : ''}
@@ -245,13 +250,13 @@ export const MyMatchesPage: React.FC = () => {
                 </div>
                 <StatusLabel status={reg.approvalStatus || reg.status} />
               </div>
-              <div className="bg-[#0B0C0E] border border-white/8 rounded-lg p-3 flex items-center gap-2 text-xs text-[#8E95A5]">
-                <Lock className="w-4 h-4 text-[#A3FF12] shrink-0" />
+              <div className="bg-[#EEF4FF] border border-[#4F46E5]/18 rounded-xl p-3 flex items-center gap-2 text-xs text-[#1E3A5F]">
+                <Lock className="w-4 h-4 text-[#4F46E5] shrink-0" />
                 <span>Room ID &amp; Password will appear here once published by host.</span>
               </div>
               <Link
                 to={`/tournaments/${reg.tournamentId}`}
-                className="inline-flex text-xs font-semibold text-[#A3FF12] hover:underline"
+                className="inline-flex text-xs font-bold text-[#2563EB] hover:text-[#4F46E5] transition-colors"
               >
                 Open Tournament Lobby →
               </Link>
@@ -268,15 +273,16 @@ export const MyMatchesPage: React.FC = () => {
             return (
               <div
                 key={match.id}
-                className="bg-[#13151A] border border-white/8 rounded-xl p-5 space-y-4"
+                className="cz-glass relative overflow-hidden rounded-2xl p-5 space-y-4"
               >
+                <div className="absolute inset-x-0 top-0 h-1 cz-rainbow-bar" />
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs text-[#8E95A5]">{match.tournamentName}</p>
-                    <h3 className="font-display text-2xl font-bold text-[#F5F7FA]">
+                    <p className="text-xs text-[#5A7184]">{match.tournamentName}</p>
+                    <h3 className="font-display text-2xl font-bold text-[#0F1D35]">
                       Match #{match.matchNumber} · {match.roundName}
                     </h3>
-                    <p className="text-xs font-mono text-[#8E95A5] mt-0.5 tabular-nums">
+                    <p className="text-xs font-mono text-[#5A7184] mt-0.5 tabular-nums">
                       {match.map} · {match.scheduledDate} {match.scheduledTime}
                     </p>
                   </div>
@@ -284,14 +290,14 @@ export const MyMatchesPage: React.FC = () => {
                 </div>
 
                 {/* Room Credentials Box */}
-                <div className="bg-[#0B0C0E] border border-white/8 rounded-lg p-4 space-y-3">
+                <div className="cz-hero-navy text-white rounded-xl p-4 space-y-3 shadow-inner">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 font-semibold text-[#F5F7FA]">
-                      <KeyRound className="w-4 h-4 text-[#A3FF12]" />
+                    <span className="flex items-center gap-1.5 font-bold text-[#7DD3FC]">
+                      <KeyRound className="w-4 h-4 text-[#38BDF8]" />
                       Private Room Details
                     </span>
                     {!match.roomPublished && (
-                      <span className="text-[#8E95A5]">
+                      <span className="text-sky-200/85">
                         {match.roomReleaseAt
                           ? `Releases ${match.roomReleaseAt}`
                           : 'Awaiting release'}
@@ -301,34 +307,34 @@ export const MyMatchesPage: React.FC = () => {
 
                   {match.roomPublished && creds ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="flex items-center justify-between bg-[#13151A] rounded-lg px-3 py-2">
+                      <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2">
                         <div>
-                          <p className="text-[10px] text-[#8E95A5]">Room ID</p>
-                          <p className="font-mono text-sm font-bold text-[#A3FF12]">
+                          <p className="text-[10px] text-[#5A7184]">Room ID</p>
+                          <p className="font-mono text-sm font-bold text-[#168BFF]">
                             {creds.roomId}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => copyText('Room ID', creds.roomId)}
-                          className="p-2 text-[#8E95A5] hover:text-white cursor-pointer"
+                          className="p-2 text-[#5A7184] hover:text-[#102A43] cursor-pointer"
                           aria-label="Copy Room ID"
                         >
                           <Copy className="w-4 h-4" />
                         </button>
                       </div>
 
-                      <div className="flex items-center justify-between bg-[#13151A] rounded-lg px-3 py-2">
+                      <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2">
                         <div>
-                          <p className="text-[10px] text-[#8E95A5]">Password</p>
-                          <p className="font-mono text-sm font-bold text-[#F5F7FA]">
+                          <p className="text-[10px] text-[#5A7184]">Password</p>
+                          <p className="font-mono text-sm font-bold text-[#102A43]">
                             {creds.roomPassword}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => copyText('Room Password', creds.roomPassword)}
-                          className="p-2 text-[#8E95A5] hover:text-white cursor-pointer"
+                          className="p-2 text-[#5A7184] hover:text-[#102A43] cursor-pointer"
                           aria-label="Copy Room Password"
                         >
                           <Copy className="w-4 h-4" />
@@ -336,8 +342,8 @@ export const MyMatchesPage: React.FC = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 text-xs text-[#8E95A5]">
-                      <Lock className="w-4 h-4 shrink-0" />
+                    <div className="flex items-center gap-2 text-xs text-sky-100/85">
+                      <Lock className="w-4 h-4 text-[#7DD3FC] shrink-0" />
                       <span>
                         Credentials remain sealed until published by a CLUTCHZONE administrator.
                       </span>
@@ -350,18 +356,18 @@ export const MyMatchesPage: React.FC = () => {
                   {existingResult ? (
                     <>
                       <div className="text-xs">
-                        <span className="text-[#8E95A5]">Submitted: </span>
-                        <span className="font-mono text-[#F5F7FA] tabular-nums">
+                        <span className="text-[#5A7184]">Submitted: </span>
+                        <span className="font-mono text-[#102A43] tabular-nums">
                           #{existingResult.placement} · {existingResult.kills} Kills ·{' '}
                           {existingResult.totalPoints} pts
                         </span>
-                        <span className="mx-2 text-[#8E95A5]">·</span>
+                        <span className="mx-2 text-[#5A7184]">·</span>
                         <StatusLabel status={existingResult.status} />
                       </div>
                       <button
                         type="button"
                         onClick={() => setDisputeTarget(existingResult)}
-                        className="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs text-amber-700 hover:underline cursor-pointer"
                       >
                         <AlertTriangle className="w-3.5 h-3.5" />
                         Dispute Result
@@ -377,7 +383,7 @@ export const MyMatchesPage: React.FC = () => {
                           setScreenshotFile(null);
                           setSubmitTarget({ match, reg });
                         }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-xs hover:bg-[#B8FF47] cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl cz-grad-brand text-white font-bold text-xs hover:opacity-95 shadow-sm cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         Submit Match Result
@@ -393,17 +399,17 @@ export const MyMatchesPage: React.FC = () => {
 
       {/* Result Submission Modal */}
       {submitTarget && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#102A43]/50 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitResult}
-            className="bg-[#13151A] border border-white/10 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-[#CFE2F7] rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="font-display text-2xl font-bold text-[#F5F7FA]">
+            <h3 className="font-display text-2xl font-bold text-[#102A43]">
               Submit Scorecard · Match #{submitTarget.match.matchNumber}
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-[#8E95A5] mb-1">Placement Rank</label>
+                <label className="block text-xs text-[#5A7184] mb-1">Placement Rank</label>
                 <input
                   type="number"
                   min={1}
@@ -414,11 +420,11 @@ export const MyMatchesPage: React.FC = () => {
                     const parsed = Number(e.target.value);
                     setPlacement(Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 1);
                   }}
-                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-sm font-mono text-[#F5F7FA]"
+                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono text-[#102A43]"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#8E95A5] mb-1">Total Eliminations</label>
+                <label className="block text-xs text-[#5A7184] mb-1">Total Eliminations</label>
                 <input
                   type="number"
                   min={0}
@@ -429,33 +435,33 @@ export const MyMatchesPage: React.FC = () => {
                     const parsed = Number(e.target.value);
                     setKills(Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0);
                   }}
-                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-sm font-mono text-[#F5F7FA]"
+                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono text-[#102A43]"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs text-[#8E95A5] mb-1">
+              <label className="block text-xs text-[#5A7184] mb-1">
                 Result Screenshot (PNG / JPEG / WebP, max 4MB)
               </label>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => setScreenshotFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-[#8E95A5]"
+                className="w-full text-xs text-[#5A7184]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setSubmitTarget(null)}
-                className="px-4 py-2 rounded-lg bg-[#1A1D24] text-sm text-[#F5F7FA] cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-[#F0F7FF] text-sm text-[#102A43] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-sm font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl cz-grad-brand text-white text-sm font-bold cursor-pointer hover:opacity-95"
               >
                 {submitting ? 'Submitting...' : 'Submit for Review'}
               </button>
@@ -466,16 +472,16 @@ export const MyMatchesPage: React.FC = () => {
 
       {/* Dispute Modal */}
       {disputeTarget && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#102A43]/50 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleFileDispute}
-            className="bg-[#13151A] border border-white/10 rounded-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white border border-[#CFE2F7] rounded-xl max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="font-display text-2xl font-bold text-[#F5F7FA]">
+            <h3 className="font-display text-2xl font-bold text-[#102A43]">
               Dispute Match Result
             </h3>
             <div>
-              <label className="block text-xs text-[#8E95A5] mb-1">Dispute Reason</label>
+              <label className="block text-xs text-[#5A7184] mb-1">Dispute Reason</label>
               <textarea
                 required
                 minLength={10}
@@ -484,32 +490,32 @@ export const MyMatchesPage: React.FC = () => {
                 value={disputeReason}
                 onChange={(e) => setDisputeReason(e.target.value)}
                 placeholder="Describe the scoring discrepancy or rule violation..."
-                className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg p-3 text-sm text-[#F5F7FA]"
+                className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg p-3 text-sm text-[#102A43]"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#8E95A5] mb-1">Evidence Note (Optional)</label>
+              <label className="block text-xs text-[#5A7184] mb-1">Evidence Note (Optional)</label>
               <input
                 type="text"
                 maxLength={1000}
                 value={disputeNote}
                 onChange={(e) => setDisputeNote(e.target.value)}
                 placeholder="Timestamp or match clip reference"
-                className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3 py-2 text-sm text-[#F5F7FA]"
+                className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm text-[#102A43]"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setDisputeTarget(null)}
-                className="px-4 py-2 rounded-lg bg-[#1A1D24] text-sm text-[#F5F7FA] cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-[#F0F7FF] text-sm text-[#102A43] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={filingDispute}
-                className="px-4 py-2 rounded-lg bg-amber-400 text-[#0B0C0E] text-sm font-bold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-bold cursor-pointer"
               >
                 {filingDispute ? 'Filing...' : 'Submit Dispute'}
               </button>

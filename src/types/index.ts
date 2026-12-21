@@ -79,6 +79,10 @@ export interface UserPrivateAccount {
   uid: string;
   email: string;
   emailVerified: boolean;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  promoCode?: string;
   notificationPrefs: NotificationPrefs;
   updatedAt: Timestamp;
 }
@@ -555,3 +559,45 @@ export interface PlatformSettings {
   updatedBy: string;
   updatedAt: Timestamp;
 }
+
+export interface HomeBanner {
+  id: string;
+  imageUrl: string;
+  title?: string;
+  description?: string;
+  linkUrl?: string;
+  order: number;
+  active: boolean;
+  createdBy: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface ContactSettings {
+  id: string;
+  missionText: string;
+  email: string;
+  phone: string;
+  telegramUrl: string;
+  whatsappUrl: string;
+  instagramUrl: string;
+  youtubeUrl: string;
+  address: string;
+  updatedBy: string;
+  updatedAt: Timestamp;
+}
+
+export interface PromoCode {
+  code: string;
+  description?: string;
+  active: boolean;
+  createdBy: string;
+  createdAt: Timestamp;
+}
+
+export interface UsernameReservation {
+  uid: string;
+  username: string;
+  createdAt: Timestamp;
+}
+

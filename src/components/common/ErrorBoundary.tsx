@@ -31,15 +31,15 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0B0C0E] text-[#F5F7FA] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-[#13151A] border border-white/10 rounded-xl p-6 space-y-4">
-            <div className="flex items-center gap-3 text-amber-400">
+        <div className="min-h-screen bg-[#F4F9FF] text-[#172B4D] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white border border-[#DCE9F8] rounded-2xl p-6 space-y-4 shadow-[0_12px_36px_rgba(22,139,255,0.1)]">
+            <div className="flex items-center gap-3 text-amber-600">
               <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h1 className="font-display text-2xl font-bold tracking-wide">
+              <h1 className="font-display text-2xl font-bold tracking-wide text-[#102A43]">
                 Application Error
               </h1>
             </div>
-            <p className="text-sm text-[#8E95A5] leading-relaxed break-words">
+            <p className="text-sm text-[#5A7184] leading-relaxed break-words">
               {this.state.message}
             </p>
             <button
@@ -48,7 +48,7 @@ export class ErrorBoundary extends React.Component<
                 this.setState({ hasError: false, message: '' });
                 window.location.href = '/';
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-semibold text-sm hover:bg-[#B8FF47] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#168BFF] to-[#0EA5E9] text-white font-semibold text-sm hover:from-[#0E77E5] hover:to-[#0284C7] transition-colors cursor-pointer shadow-sm"
             >
               <RefreshCw className="w-4 h-4" />
               Return to Home

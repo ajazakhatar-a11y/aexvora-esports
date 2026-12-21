@@ -98,6 +98,10 @@ const pendingRegistrationOverrides = new Map<
     fullName?: string;
     username?: string;
     avatarUrl?: string;
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    promoCode?: string;
   }
 >();
 
@@ -119,6 +123,10 @@ export async function ensureUserDocuments(
     fullName?: string;
     username?: string;
     avatarUrl?: string;
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    promoCode?: string;
   }
 ): Promise<{
   profile: UserProfile;
@@ -155,6 +163,10 @@ async function ensureUserDocumentsInternal(
     fullName?: string;
     username?: string;
     avatarUrl?: string;
+    firstName?: string;
+    lastName?: string;
+    phone?: string;
+    promoCode?: string;
   }
 ): Promise<{
   profile: UserProfile;
@@ -231,13 +243,26 @@ async function ensureUserDocumentsInternal(
     }
 
     try {
-      await setDoc(privateDocRef, {
+      const privatePayload: Record<string, unknown> = {
         uid,
         email: resolvedEmail,
         emailVerified: Boolean(user.emailVerified),
         notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
         updatedAt: serverTimestamp(),
-      });
+      };
+      if (effectiveOverrides?.firstName) {
+        privatePayload.firstName = effectiveOverrides.firstName.trim().slice(0, 50);
+      }
+      if (effectiveOverrides?.lastName) {
+        privatePayload.lastName = effectiveOverrides.lastName.trim().slice(0, 50);
+      }
+      if (effectiveOverrides?.phone) {
+        privatePayload.phone = effectiveOverrides.phone.trim().slice(0, 20);
+      }
+      if (effectiveOverrides?.promoCode) {
+        privatePayload.promoCode = effectiveOverrides.promoCode.trim().toUpperCase().slice(0, 40);
+      }
+      await setDoc(privateDocRef, privatePayload);
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, `users/${uid}/private/account`);
     }
@@ -545,6 +570,151 @@ export async function loginWithEmail(email: string, password: string): Promise<U
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
   await ensureUserDocuments(cred.user);
   return cred.user;
+}
+
+export async function checkUsernameAvailability(username: string): Promise<boolean> {
+  const clean = username.trim();
+  if (
+    clean.length < VALIDATION_LIMITS.USERNAME_MIN ||
+    clean.length > VALIDATION_LIMITS.USERNAME_MAX ||
+    !VALIDATION_LIMITS.USERNAME_PATTERN.test(clean)
+  ) {
+    return false;
+  }
+  const snap = await getDoc(doc(db, 'usernames', clean.toLowerCase()));
+  return !snap.exists();
+}
+
+export async function validatePromoCode(code: string): Promise<{
+  valid: boolean;
+  message: string;
+  code?: string;
+  description?: string;
+}> {
+  const clean = code.trim().toUpperCase();
+  if (!clean || clean.length < 2 || clean.length > 40 || !/^[A-Z0-9_-]+$/.test(clean)) {
+    return { valid: false, message: 'Enter a valid promo code (letters, numbers, _ or -).' };
+  }
+  try {
+    const snap = await getDoc(doc(db, 'promoCodes', clean));
+    if (!snap.exists()) {
+      return { valid: false, message: 'Invalid or unavailable promo code.' };
+    }
+    const data = snap.data() as { code?: string; description?: string; active?: boolean };
+    if (!data.active) {
+      return { valid: false, message: 'This promo code is no longer active.' };
+    }
+    return {
+      valid: true,
+      code: data.code || clean,
+      description: data.description,
+      message: data.description ? `Applied: ${data.description}` : `Promo code ${clean} applied.`,
+    };
+  } catch (err) {
+    console.warn('Promo code validation failed:', err);
+    return { valid: false, message: 'Could not verify promo code right now.' };
+  }
+}
+
+export async function registerWithUsernamePassword(params: {
+  firstName: string;
+  lastName: string;
+  username: string;
+  phone: string;
+  password: string;
+  promoCode?: string;
+}): Promise<User> {
+  const cleanFirstName = params.firstName.trim();
+  const cleanLastName = params.lastName.trim();
+  const cleanUsername = params.username.trim();
+  const cleanPhone = params.phone.trim();
+  const cleanPromo = (params.promoCode || '').trim().toUpperCase();
+
+  if (cleanFirstName.length < 1 || cleanFirstName.length > 50) {
+    throw new Error('First name must be between 1 and 50 characters.');
+  }
+  if (cleanLastName.length < 1 || cleanLastName.length > 50) {
+    throw new Error('Last name must be between 1 and 50 characters.');
+  }
+  if (
+    cleanUsername.length < VALIDATION_LIMITS.USERNAME_MIN ||
+    cleanUsername.length > VALIDATION_LIMITS.USERNAME_MAX ||
+    !VALIDATION_LIMITS.USERNAME_PATTERN.test(cleanUsername)
+  ) {
+    throw new Error('Username must be 3-32 characters using letters, numbers, or underscores.');
+  }
+  const phoneDigits = cleanPhone.replace(/\D/g, '');
+  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+    throw new Error('Enter a valid phone number (10-15 digits).');
+  }
+  if (params.password.length < 6) {
+    throw new Error('Password must be at least 6 characters.');
+  }
+
+  let verifiedPromo = '';
+  if (cleanPromo) {
+    const promoResult = await validatePromoCode(cleanPromo);
+    if (!promoResult.valid) {
+      throw new Error(promoResult.message);
+    }
+    verifiedPromo = promoResult.code || cleanPromo;
+  }
+
+  const available = await checkUsernameAvailability(cleanUsername);
+  if (!available) {
+    throw new Error('That username is already taken. Please choose another.');
+  }
+
+  const usernameLower = cleanUsername.toLowerCase();
+  const syntheticEmail = `${usernameLower}@users.clutchzone.app`;
+  const fullName = `${cleanFirstName} ${cleanLastName}`.trim().slice(0, VALIDATION_LIMITS.FULL_NAME_MAX);
+
+  pendingRegistrationOverrides.set(syntheticEmail, {
+    fullName,
+    username: cleanUsername,
+    firstName: cleanFirstName,
+    lastName: cleanLastName,
+    phone: cleanPhone,
+    promoCode: verifiedPromo || undefined,
+  });
+
+  let releaseGate!: () => void;
+  const gatePromise = new Promise<void>((resolve) => {
+    releaseGate = resolve;
+  });
+  pendingSignupGates.set(syntheticEmail, gatePromise);
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, syntheticEmail, params.password);
+    await updateProfile(cred.user, {
+      displayName: fullName,
+      photoURL: DEFAULT_AVATAR_URL,
+    });
+
+    await setDoc(doc(db, 'usernames', usernameLower), {
+      uid: cred.user.uid,
+      username: cleanUsername,
+      createdAt: serverTimestamp(),
+    });
+
+    releaseGate();
+    pendingSignupGates.delete(syntheticEmail);
+
+    await ensureUserDocuments(cred.user, {
+      fullName,
+      username: cleanUsername,
+      avatarUrl: DEFAULT_AVATAR_URL,
+      firstName: cleanFirstName,
+      lastName: cleanLastName,
+      phone: cleanPhone,
+      promoCode: verifiedPromo || undefined,
+    });
+    return cred.user;
+  } finally {
+    releaseGate();
+    pendingSignupGates.delete(syntheticEmail);
+    pendingRegistrationOverrides.delete(syntheticEmail);
+  }
 }
 
 export async function logoutUser(): Promise<void> {

@@ -63,22 +63,22 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 bg-[#1A1D24] border border-white/10 rounded-lg px-4 py-3 shadow-xl text-sm text-[#F5F7FA]"
+            className="pointer-events-auto flex items-start gap-3 bg-white border border-[#DCE9F8] rounded-2xl px-4 py-3 shadow-[0_12px_32px_rgba(16,42,67,0.14)] text-sm text-[#172B4D]"
           >
             {toast.variant === 'success' && (
-              <CheckCircle2 className="w-4 h-4 text-[#A3FF12] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
             )}
             {toast.variant === 'error' && (
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
             )}
             {toast.variant === 'info' && (
-              <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+              <Info className="w-4 h-4 text-[#168BFF] shrink-0 mt-0.5" />
             )}
             <p className="flex-1 leading-snug">{toast.message}</p>
             <button
               type="button"
               onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-              className="text-[#8E95A5] hover:text-white p-0.5 cursor-pointer"
+              className="text-[#5A7184] hover:text-[#102A43] p-0.5 cursor-pointer"
               aria-label="Dismiss notification"
             >
               <X className="w-4 h-4" />
@@ -90,32 +90,32 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {/* Confirmation Dialog */}
       {confirmState && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#102A43]/45 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-[#13151A] border border-white/10 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#F5F7FA]">
+          <div className="bg-white border border-[#DCE9F8] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-[0_24px_60px_rgba(16,42,67,0.2)]">
+            <h2 className="font-display text-2xl font-bold text-[#102A43]">
               {confirmState.options.title}
             </h2>
-            <p className="text-sm text-[#8E95A5] leading-relaxed">
+            <p className="text-sm text-[#5A7184] leading-relaxed">
               {confirmState.options.message}
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => handleConfirmClose(false)}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-[#1A1D24] text-[#F5F7FA] hover:bg-[#252932] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#F4F9FF] border border-[#DCE9F8] text-[#172B4D] hover:bg-[#E0F2FE] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handleConfirmClose(true)}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer shadow-sm ${
                   confirmState.options.destructive
-                    ? 'bg-rose-500 text-white hover:bg-rose-600'
-                    : 'bg-[#A3FF12] text-[#0B0C0E] hover:bg-[#B8FF47]'
+                    ? 'bg-rose-600 text-white hover:bg-rose-700'
+                    : 'bg-gradient-to-r from-[#168BFF] to-[#0EA5E9] text-white hover:from-[#0E77E5] hover:to-[#0284C7]'
                 }`}
               >
                 {confirmState.options.confirmLabel || 'Confirm'}

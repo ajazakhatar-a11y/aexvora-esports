@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, Download, Share, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
-
 import { isNativeAndroidApp } from '../../utils/platform';
 
 interface PWAInstallButtonProps {
@@ -41,7 +40,6 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
     }
   };
 
-  // In compact header mode, surface directly when native install is ready or on mobile (Android/iOS)
   if (variant === 'header' && !isInstallable && !isIOS && !isAndroid) {
     return null;
   }
@@ -52,7 +50,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
         <button
           type="button"
           onClick={() => void handleAction()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-xs font-bold hover:bg-[#B8FF47] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#168BFF] to-[#0EA5E9] text-white text-xs font-bold hover:from-[#0E77E5] hover:to-[#0284C7] transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-sm"
         >
           <Download className="w-3.5 h-3.5" />
           Install App
@@ -63,52 +61,52 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
         <button
           type="button"
           onClick={() => void handleAction()}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1A1D24] border border-[#A3FF12]/35 text-[#A3FF12] text-xs font-bold hover:bg-[#252932] transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#E0F2FE] border border-[#93C5FD] text-[#102A43] text-xs font-bold hover:bg-[#BAE6FD] transition-colors cursor-pointer"
         >
-          <Smartphone className="w-4 h-4" />
+          <Smartphone className="w-4 h-4 text-[#168BFF]" />
           {isInstallable ? 'Install CLUTCHZONE App (No Play Store Needed)' : 'How to Install App on Mobile'}
         </button>
       )}
 
       {variant === 'card' && (
-        <section className="bg-[#13151A] border border-[#A3FF12]/25 rounded-xl p-6 space-y-4">
+        <section className="bg-white border border-[#DCE9F8] rounded-2xl p-6 space-y-4 shadow-[0_4px_20px_rgba(22,139,255,0.06)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <h3 className="font-display text-xl font-bold text-[#F5F7FA] flex items-center gap-2">
-                <Smartphone className="w-5 h-5 text-[#A3FF12]" />
+              <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
+                <Smartphone className="w-5 h-5 text-[#168BFF]" />
                 Install CLUTCHZONE Mobile App
               </h3>
-              <p className="text-xs text-[#8E95A5]">
+              <p className="text-xs text-[#5A7184]">
                 Players can install CLUTCHZONE directly from Chrome or Safari onto their home screen without Google Play Store.
               </p>
             </div>
             <button
               type="button"
               onClick={() => void handleAction()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm hover:bg-[#B8FF47] transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#168BFF] to-[#0EA5E9] text-white font-bold text-sm hover:from-[#0E77E5] hover:to-[#0284C7] transition-all shrink-0 cursor-pointer shadow-sm"
             >
               <Download className="w-4 h-4" />
               {isInstallable ? 'Install App Now' : 'Install Guide'}
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/8 text-xs">
-            <span className="text-[#8E95A5] truncate font-mono">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#EBF2FA] text-xs">
+            <span className="text-[#5A7184] truncate font-mono">
               {typeof window !== 'undefined' ? window.location.origin : ''}
             </span>
             <button
               type="button"
               onClick={() => void handleCopyUrl()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1A1D24] border border-white/10 text-[#F5F7FA] font-semibold hover:bg-[#252932] transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F9FF] border border-[#DCE9F8] text-[#172B4D] font-semibold hover:bg-[#E0F2FE] transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#A3FF12]" />
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
                   Link Copied
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-[#A3FF12]" />
+                  <Copy className="w-3.5 h-3.5 text-[#168BFF]" />
                   Copy Website Link
                 </>
               )}
@@ -118,60 +116,60 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
       )}
 
       {showGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-xl bg-[#13151A] border border-white/12 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#102A43]/45 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#DCE9F8] p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#A3FF12]/15 border border-[#A3FF12]/30 flex items-center justify-center text-[#A3FF12]">
+                <div className="w-9 h-9 rounded-xl bg-[#E0F2FE] border border-[#93C5FD] flex items-center justify-center text-[#168BFF]">
                   {isIOS ? <Share className="w-4 h-4" /> : <Smartphone className="w-4 h-4" />}
                 </div>
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#F5F7FA]">
+                  <h3 className="font-display text-lg font-bold text-[#102A43]">
                     {isIOS ? 'Install on iPhone / iPad' : 'Install CLUTCHZONE App'}
                   </h3>
-                  <p className="text-xs text-[#8E95A5]">Direct browser download · No Play Store needed</p>
+                  <p className="text-xs text-[#5A7184]">Direct browser download · No Play Store needed</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
                 aria-label="Close install guide"
-                className="p-1.5 rounded-lg text-[#8E95A5] hover:text-white hover:bg-white/5 cursor-pointer"
+                className="p-1.5 rounded-xl text-[#5A7184] hover:text-[#102A43] hover:bg-[#F4F9FF] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {isIOS ? (
-              <ol className="space-y-2.5 text-sm text-[#F5F7FA] bg-[#0B0C0E] border border-white/8 rounded-lg p-4">
+              <ol className="space-y-2.5 text-sm text-[#172B4D] bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-4">
                 <li>
-                  1. Open this link in <span className="text-[#A3FF12] font-semibold">Safari</span>.
+                  1. Open this link in <span className="text-[#168BFF] font-semibold">Safari</span>.
                 </li>
                 <li>
-                  2. Tap the <span className="text-[#A3FF12] font-semibold">Share</span> button in the bottom toolbar.
+                  2. Tap the <span className="text-[#168BFF] font-semibold">Share</span> button in the bottom toolbar.
                 </li>
                 <li>
                   3. Scroll down and tap{' '}
-                  <span className="text-[#A3FF12] font-semibold">Add to Home Screen</span>.
+                  <span className="text-[#168BFF] font-semibold">Add to Home Screen</span>.
                 </li>
               </ol>
             ) : (
-              <ol className="space-y-2.5 text-sm text-[#F5F7FA] bg-[#0B0C0E] border border-white/8 rounded-lg p-4">
+              <ol className="space-y-2.5 text-sm text-[#172B4D] bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-4">
                 {isInIframe && (
-                  <li className="text-amber-300 text-xs pb-1 border-b border-white/8">
+                  <li className="text-amber-700 text-xs pb-1 border-b border-[#DCE9F8]">
                     Open the published website link directly in Google Chrome (outside preview frames) to install.
                   </li>
                 )}
                 <li>
                   1. Open this website link in{' '}
-                  <span className="text-[#A3FF12] font-semibold">Google Chrome</span> on Android or Desktop.
+                  <span className="text-[#168BFF] font-semibold">Google Chrome</span> on Android or Desktop.
                 </li>
                 <li>
-                  2. Tap the <span className="text-[#A3FF12] font-semibold">⋮ Menu</span> in the top-right corner.
+                  2. Tap the <span className="text-[#168BFF] font-semibold">⋮ Menu</span> in the top-right corner.
                 </li>
                 <li>
-                  3. Tap <span className="text-[#A3FF12] font-semibold">Install app</span> or{' '}
-                  <span className="text-[#A3FF12] font-semibold">Add to Home screen</span>.
+                  3. Tap <span className="text-[#168BFF] font-semibold">Install app</span> or{' '}
+                  <span className="text-[#168BFF] font-semibold">Add to Home screen</span>.
                 </li>
               </ol>
             )}
@@ -180,15 +178,15 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
               <button
                 type="button"
                 onClick={() => void handleCopyUrl()}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg bg-[#1A1D24] border border-white/10 text-xs font-semibold text-[#F5F7FA] hover:bg-[#252932] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#F4F9FF] border border-[#DCE9F8] text-xs font-semibold text-[#172B4D] hover:bg-[#E0F2FE] cursor-pointer"
               >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-[#A3FF12]" /> : <Copy className="w-3.5 h-3.5 text-[#A3FF12]" />}
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-[#168BFF]" />}
                 {copiedLink ? 'Copied App Link!' : 'Copy Website Link'}
               </button>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                className="py-2.5 px-5 rounded-lg bg-[#A3FF12] text-[#0B0C0E] text-xs font-bold hover:bg-[#B8FF47] cursor-pointer"
+                className="py-2.5 px-5 rounded-xl bg-gradient-to-r from-[#168BFF] to-[#0EA5E9] text-white text-xs font-bold hover:from-[#0E77E5] hover:to-[#0284C7] cursor-pointer shadow-sm"
               >
                 Done
               </button>

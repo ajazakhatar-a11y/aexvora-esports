@@ -1,4 +1,5 @@
 import { Timestamp } from 'firebase/firestore';
+import { TournamentStatus } from '../types';
 
 export function formatTimestamp(value?: Timestamp | Date | string | null): string {
   if (!value) return '—';
@@ -86,6 +87,35 @@ export function matchesTournamentMode(
     return /\bcustom\b/.test(combined);
   }
   return true;
+}
+
+export type TournamentStatusTab = 'ongoing' | 'upcoming' | 'results';
+
+export const TOURNAMENT_STATUS_TABS: ReadonlyArray<{
+  id: TournamentStatusTab;
+  label: string;
+}> = [
+  { id: 'ongoing', label: 'Ongoing' },
+  { id: 'upcoming', label: 'Upcoming' },
+  { id: 'results', label: 'Results' },
+];
+
+export function matchesTournamentStatusTab(
+  tournament: { status: TournamentStatus },
+  tab: TournamentStatusTab
+): boolean {
+  if (tab === 'ongoing') {
+    return tournament.status === 'live';
+  }
+  if (tab === 'results') {
+    return tournament.status === 'completed' || tournament.status === 'cancelled';
+  }
+  return (
+    tournament.status === 'upcoming' ||
+    tournament.status === 'registration_open' ||
+    tournament.status === 'full' ||
+    tournament.status === 'registration_closed'
+  );
 }
 
 export function getErrorMessage(err: unknown, fallback: string): string {

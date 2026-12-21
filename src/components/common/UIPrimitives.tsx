@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldAlert, Trophy } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { resolveAssetUrl } from '../../assets/media';
 import { formatTimestamp } from '../../utils/format';
 
@@ -19,13 +20,13 @@ export const ImageWithFallback: React.FC<{
   if (!resolvedSrc || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#1A1D24] to-[#0B0C0E] border border-white/10 text-[#8E95A5] ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0F1D35] via-[#2563EB] to-[#7C3AED] text-white ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Trophy className="w-6 h-6 text-[#A3FF12]/60 mb-1.5" />
+        <Trophy className="w-6 h-6 text-[#7DD3FC] mb-1.5" />
         {fallbackTitle && (
-          <span className="text-xs font-medium px-3 text-center truncate max-w-full">
+          <span className="text-xs font-semibold px-3 text-center truncate max-w-full text-white">
             {fallbackTitle}
           </span>
         )}
@@ -50,9 +51,10 @@ export const EmptyState: React.FC<{
   description: string;
   action?: React.ReactNode;
 }> = ({ title, description, action }) => (
-  <div className="bg-[#13151A] border border-white/8 rounded-xl p-8 text-center space-y-3">
-    <h3 className="font-display text-xl font-bold text-[#F5F7FA]">{title}</h3>
-    <p className="text-sm text-[#8E95A5] max-w-md mx-auto leading-relaxed">{description}</p>
+  <div className="cz-glass rounded-2xl p-8 text-center space-y-3 overflow-hidden relative">
+    <div className="absolute inset-x-0 top-0 h-1 cz-rainbow-bar" />
+    <h3 className="font-display text-xl font-bold text-[#102A43]">{title}</h3>
+    <p className="text-sm text-[#4A607A] max-w-md mx-auto leading-relaxed">{description}</p>
     {action && <div className="pt-2">{action}</div>}
   </div>
 );
@@ -62,13 +64,13 @@ export const SkeletonCards: React.FC<{ count?: number }> = ({ count = 3 }) => (
     {Array.from({ length: count }).map((_, idx) => (
       <div
         key={idx}
-        className="bg-[#13151A] border border-white/8 rounded-xl overflow-hidden animate-pulse"
+        className="cz-glass rounded-2xl overflow-hidden animate-pulse"
       >
-        <div className="h-28 sm:h-32 bg-[#1A1D24]" />
+        <div className="h-28 sm:h-32 bg-gradient-to-r from-[#2563EB]/20 via-[#4F46E5]/18 to-[#7C3AED]/20" />
         <div className="p-5 space-y-3">
-          <div className="h-5 w-2/3 bg-[#1A1D24] rounded" />
-          <div className="h-4 w-1/2 bg-[#1A1D24] rounded" />
-          <div className="h-9 w-full bg-[#1A1D24] rounded mt-4" />
+          <div className="h-5 w-2/3 bg-[#2563EB]/12 rounded" />
+          <div className="h-4 w-1/2 bg-[#4F46E5]/12 rounded" />
+          <div className="h-9 w-full bg-gradient-to-r from-[#2563EB]/18 to-[#7C3AED]/18 rounded-xl mt-4" />
         </div>
       </div>
     ))}
@@ -76,11 +78,11 @@ export const SkeletonCards: React.FC<{ count?: number }> = ({ count = 3 }) => (
 );
 
 export const SkeletonRows: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
-  <div className="bg-[#13151A] border border-white/8 rounded-xl divide-y divide-white/6 animate-pulse">
+  <div className="cz-glass rounded-2xl divide-y divide-[#102A43]/10 animate-pulse">
     {Array.from({ length: rows }).map((_, i) => (
       <div key={i} className="px-5 py-4 flex items-center justify-between gap-4">
-        <div className="h-4 w-1/3 bg-[#1A1D24] rounded" />
-        <div className="h-4 w-1/4 bg-[#1A1D24] rounded" />
+        <div className="h-4 w-1/3 bg-[#2563EB]/15 rounded" />
+        <div className="h-4 w-1/4 bg-[#4F46E5]/15 rounded" />
       </div>
     ))}
   </div>
@@ -88,7 +90,7 @@ export const SkeletonRows: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
 
 export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
   const normalized = status.toLowerCase();
-  let color = 'text-[#8E95A5]';
+  let color = 'text-[#4A607A]';
   if (
     [
       'registration_open',
@@ -104,7 +106,7 @@ export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
       'reviewed',
     ].includes(normalized)
   ) {
-    color = 'text-[#A3FF12]';
+    color = 'text-emerald-700';
   } else if (
     [
       'live',
@@ -120,7 +122,7 @@ export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
       'unpublished',
     ].includes(normalized)
   ) {
-    color = 'text-amber-400';
+    color = 'text-amber-700';
   } else if (
     [
       'cancelled',
@@ -135,13 +137,13 @@ export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
       'flagged',
     ].includes(normalized)
   ) {
-    color = 'text-rose-400';
+    color = 'text-rose-600';
   }
 
   const label = normalized.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
-    <span className={`text-xs font-semibold tracking-wide whitespace-nowrap ${color}`}>
+    <span className={`text-xs font-bold tracking-wide whitespace-nowrap ${color}`}>
       {label}
     </span>
   );
@@ -154,12 +156,12 @@ export const VerificationBanner: React.FC<{
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="bg-[#1A1D24] border border-amber-500/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="bg-amber-50/90 backdrop-blur-md border border-amber-300/60 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_8px_24px_-12px_rgba(217,119,6,0.2)]">
       <div className="flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+        <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm font-semibold text-[#F5F7FA]">Email Verification Required</p>
-          <p className="text-xs text-[#8E95A5] mt-0.5">
+          <p className="text-sm font-bold text-[#0F1D35]">Email Verification Required</p>
+          <p className="text-xs text-[#475569] mt-0.5">
             Verify your email address to join tournaments, form teams, submit match results, or file support tickets.
           </p>
         </div>
@@ -176,7 +178,7 @@ export const VerificationBanner: React.FC<{
               setBusy(false);
             }
           }}
-          className="px-3 py-2 rounded-lg text-xs font-medium bg-[#13151A] border border-white/10 text-[#F5F7FA] hover:bg-[#252932] transition-colors whitespace-nowrap cursor-pointer"
+          className="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-amber-300 text-[#0F1D35] hover:bg-amber-50 transition-colors whitespace-nowrap cursor-pointer"
         >
           Resend Email
         </button>
@@ -191,7 +193,7 @@ export const VerificationBanner: React.FC<{
               setBusy(false);
             }
           }}
-          className="px-3 py-2 rounded-lg text-xs font-semibold bg-[#A3FF12] text-[#0B0C0E] hover:bg-[#B8FF47] transition-colors whitespace-nowrap cursor-pointer"
+          className="px-3 py-2 rounded-xl text-xs font-bold cz-grad-brand text-white hover:opacity-95 transition-all whitespace-nowrap cursor-pointer shadow-sm"
         >
           I Verified
         </button>
@@ -201,12 +203,26 @@ export const VerificationBanner: React.FC<{
 };
 
 export const DisclaimerFooter: React.FC = () => (
-  <footer className="border-t border-white/8 mt-10 pt-5 pb-28 lg:pb-8 text-xs text-[#8E95A5] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-    <p>
-      CLUTCHZONE · Independent Free Fire community tournament platform.
-    </p>
-    <p className="font-mono text-[11px] text-[#8E95A5] shrink-0">
-      {formatTimestamp(new Date())}
-    </p>
+  <footer className="mt-10 pt-5 pb-28 lg:pb-8 text-xs text-[#4A607A] space-y-4">
+    <div className="h-[2px] w-full rounded-full cz-rainbow-bar opacity-50" />
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p className="font-medium text-[#102A43]/80">
+        CLUTCHZONE · Independent Free Fire community tournament platform.
+      </p>
+      <div className="flex flex-wrap items-center gap-4 shrink-0">
+        <Link to="/contact" className="hover:text-[#2563EB] font-semibold transition-colors">
+          Contact Us
+        </Link>
+        <Link to="/terms" className="hover:text-[#4F46E5] font-semibold transition-colors">
+          Terms
+        </Link>
+        <Link to="/privacy" className="hover:text-[#7C3AED] font-semibold transition-colors">
+          Privacy
+        </Link>
+        <span className="font-mono text-[11px] text-[#4A607A]">
+          {formatTimestamp(new Date())}
+        </span>
+      </div>
+    </div>
   </footer>
 );

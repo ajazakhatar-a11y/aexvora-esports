@@ -162,16 +162,18 @@ export const AuthPage: React.FC = () => {
 
   return (
     <div className="w-full max-w-md mx-auto py-4 sm:py-8">
-      <div className="bg-[#13151A] border border-white/10 rounded-xl p-6 sm:p-8 space-y-6">
+      <div className="bg-white/94 backdrop-blur-2xl border border-white/80 rounded-3xl overflow-hidden shadow-[0_24px_60px_-14px_rgba(16,42,67,0.45)]">
+        <div className="h-1.5 w-full cz-rainbow-bar" />
+        <div className="p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
           <ClutchZoneLogo size="md" showTagline />
-          <h2 className="font-display text-2xl font-bold text-[#F5F7FA] pt-3">
+          <h2 className="font-display text-2xl font-bold cz-text-gradient-brand pt-3">
             {mode === 'login' && 'Sign In to Your Account'}
             {mode === 'signup' && 'Create Competitor Account'}
             {mode === 'forgot' && 'Reset Password'}
             {mode === 'reset' && 'Set New Password'}
           </h2>
-          <p className="text-xs text-[#8E95A5]">
+          <p className="text-xs text-[#5A7184]">
             Free community tournaments · Never share your game password
           </p>
         </div>
@@ -182,7 +184,7 @@ export const AuthPage: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={handleGoogleSignIn}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#1A1D24] border border-white/12 text-[#F5F7FA] text-sm font-semibold hover:bg-[#252932] hover:border-[#A3FF12]/40 transition-colors disabled:opacity-50 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#F4F7FF] border border-[#4F46E5]/18 text-[#0F1D35] text-sm font-semibold hover:bg-[#E8F0FE] hover:border-[#4F46E5]/40 transition-colors disabled:opacity-50 cursor-pointer"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -206,8 +208,8 @@ export const AuthPage: React.FC = () => {
             </button>
 
             <div className="relative flex items-center justify-center">
-              <div className="w-full border-t border-white/8" />
-              <span className="bg-[#13151A] px-3 text-xs text-[#8E95A5] shrink-0">
+              <div className="w-full border-t border-[#DCE9F8]" />
+              <span className="bg-white px-3 text-xs text-[#5A7184] shrink-0">
                 or with email
               </span>
             </div>
@@ -215,7 +217,7 @@ export const AuthPage: React.FC = () => {
         )}
 
         {errorText && (
-          <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg p-3 text-xs text-rose-300 leading-relaxed">
+          <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs text-rose-700 leading-relaxed">
             {errorText}
           </div>
         )}
@@ -224,7 +226,7 @@ export const AuthPage: React.FC = () => {
           {mode === 'signup' && (
             <>
               <div>
-                <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -235,12 +237,12 @@ export const AuthPage: React.FC = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Alex Mercer"
-                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
                   Username (letters, numbers, underscores)
                 </label>
                 <input
@@ -252,16 +254,16 @@ export const AuthPage: React.FC = () => {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Vortex_FF"
-                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+                <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
                   Profile Picture (Optional, max 2MB)
                 </label>
-                <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#0B0C0E] border border-dashed border-white/15 text-xs text-[#8E95A5] hover:border-[#A3FF12] cursor-pointer">
-                  <Upload className="w-4 h-4 text-[#A3FF12]" />
+                <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#F4F9FF] border border-dashed border-[#B6D4F3] text-xs text-[#5A7184] hover:border-[#168BFF] cursor-pointer">
+                  <Upload className="w-4 h-4 text-[#168BFF]" />
                   <span className="truncate">
                     {avatarFile ? avatarFile.name : 'Upload PNG, JPEG, or WebP'}
                   </span>
@@ -278,18 +280,18 @@ export const AuthPage: React.FC = () => {
 
           {mode !== 'reset' && (
             <div>
-              <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+              <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#8E95A5] absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-[#5A7184] absolute left-3.5 top-3" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="player@clutchzone.gg"
-                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg pl-10 pr-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-10 pr-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
                 />
               </div>
             </div>
@@ -297,11 +299,11 @@ export const AuthPage: React.FC = () => {
 
           {(mode === 'login' || mode === 'signup' || mode === 'reset') && (
             <div>
-              <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+              <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
                 {mode === 'reset' ? 'New Password' : 'Password'}
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#8E95A5] absolute left-3.5 top-3" />
+                <KeyRound className="w-4 h-4 text-[#5A7184] absolute left-3.5 top-3" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -309,12 +311,12 @@ export const AuthPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg pl-10 pr-10 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-10 pr-10 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-2.5 text-[#8E95A5] hover:text-white cursor-pointer"
+                  className="absolute right-3 top-2.5 text-[#5A7184] hover:text-[#102A43] cursor-pointer"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -325,7 +327,7 @@ export const AuthPage: React.FC = () => {
 
           {(mode === 'signup' || mode === 'reset') && (
             <div>
-              <label className="block text-xs font-medium text-[#8E95A5] mb-1.5">
+              <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
                 Confirm Password
               </label>
               <input
@@ -335,7 +337,7 @@ export const AuthPage: React.FC = () => {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#0B0C0E] border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#A3FF12]"
+                className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
               />
             </div>
           )}
@@ -343,7 +345,7 @@ export const AuthPage: React.FC = () => {
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-2.5 px-4 rounded-lg bg-[#A3FF12] text-[#0B0C0E] font-bold text-sm hover:bg-[#B8FF47] transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 px-4 rounded-xl cz-grad-brand text-white font-bold text-sm hover:opacity-95 transition-all disabled:opacity-50 cursor-pointer shadow-[0_10px_22px_-6px_rgba(79,70,229,0.5)]"
           >
             {busy
               ? 'Processing...'
@@ -357,7 +359,7 @@ export const AuthPage: React.FC = () => {
           </button>
         </form>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/8 text-xs text-[#8E95A5]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#DCE9F8] text-xs text-[#5A7184]">
           {mode === 'login' ? (
             <>
               <button
@@ -366,7 +368,7 @@ export const AuthPage: React.FC = () => {
                   setErrorText('');
                   setMode('forgot');
                 }}
-                className="hover:text-[#A3FF12] cursor-pointer"
+                className="hover:text-[#4F46E5] cursor-pointer"
               >
                 Forgot password?
               </button>
@@ -374,9 +376,9 @@ export const AuthPage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setErrorText('');
-                  setMode('signup');
+                  navigate('/signup');
                 }}
-                className="text-[#F5F7FA] font-semibold hover:text-[#A3FF12] cursor-pointer"
+                className="text-[#2563EB] font-semibold hover:text-[#4F46E5] cursor-pointer"
               >
                 Create account
               </button>
@@ -388,15 +390,16 @@ export const AuthPage: React.FC = () => {
                 setErrorText('');
                 setMode('login');
               }}
-              className="text-[#F5F7FA] font-semibold hover:text-[#A3FF12] cursor-pointer"
+              className="text-[#0F1D35] font-semibold hover:text-[#4F46E5] cursor-pointer"
             >
               Back to sign in
             </button>
           )}
         </div>
 
-        <div className="pt-2 border-t border-white/8">
+        <div className="pt-2 border-t border-[#DCE9F8]">
           <PWAInstallButton variant="inline" />
+        </div>
         </div>
       </div>
     </div>

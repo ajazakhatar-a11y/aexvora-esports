@@ -334,9 +334,9 @@ test('Firestore rules and security test specs include payment reversal, notifica
   const rulesSource = fs.readFileSync(path.resolve(process.cwd(), 'firestore.rules'), 'utf8');
   assert.ok(rulesSource.includes("'reversal'"));
   assert.ok(rulesSource.includes("'refund'"));
+  assert.ok(rulesSource.includes("existing().registeredCount == 0 || existing().status in ['cancelled', 'completed']"));
   assert.ok(rulesSource.includes("'rev_' + requestId"));
   assert.ok(rulesSource.includes("'topup_' + requestId"));
-  assert.ok(rulesSource.includes("existing().registeredCount == 0 || existing().status in ['cancelled', 'completed']"));
   assert.ok(rulesSource.includes('match /killRewardRequests/{requestId}'));
   assert.ok(rulesSource.includes('incoming().userId != request.auth.uid'));
   assert.ok(rulesSource.includes("'kr_pay_' + requestId"));
