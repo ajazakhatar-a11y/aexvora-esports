@@ -13,7 +13,7 @@ import {
   matchesTournamentMode,
   matchesTournamentStatusTab,
 } from '../utils/format';
-import { EmptyState, SkeletonCards } from '../components/common/UIPrimitives';
+import { EmptyState, SkeletonCards, SmoothSegmentedBar } from '../components/common/UIPrimitives';
 import { TournamentCard } from '../components/tournament/TournamentCard';
 
 export const TournamentsPage: React.FC = () => {
@@ -82,96 +82,70 @@ export const TournamentsPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="cz-hero-navy relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="absolute inset-x-0 top-0 h-[3px] cz-rainbow-bar" />
+    <div className="space-y-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7DD3FC]">
-            Live &amp; Upcoming Events
-          </p>
-          <h2 className="font-display text-3xl font-bold text-white mt-0.5">
-            Community Tournaments
+          <h2 className="font-display text-2xl font-bold text-slate-900">
+            Tournaments
           </h2>
-          <p className="text-xs text-sky-100/85 mt-1">
-            Free &amp; Rupee entry community events · Instant atomic slot reservation
+          <p className="text-xs text-slate-500 mt-0.5">
+            Free &amp; Rupee entry community events
           </p>
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-[#4F46E5] absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or map..."
-            className="w-full bg-white/95 border border-white/40 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-[#0F1D35] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+            placeholder="Search tournament or map..."
+            className="w-full min-h-[42px] bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-colors"
           />
         </div>
       </div>
 
-      {/* 3 Primary Status Tabs: Ongoing · Upcoming · Results */}
-      <div
-        role="tablist"
-        aria-label="Tournament status"
-        className="cz-hero-navy rounded-2xl p-1.5 grid grid-cols-3 gap-1.5 shadow-[0_12px_28px_-14px_rgba(15,29,53,0.45)]"
-      >
-        {TOURNAMENT_STATUS_TABS.map((tab) => {
-          const isActive = statusTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setStatusTab(tab.id)}
-              className={`relative py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                isActive
-                  ? 'cz-grad-brand text-white shadow-[0_8px_18px_-6px_rgba(79,70,229,0.75)]'
-                  : 'text-sky-100/80 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-md ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-white/10 text-sky-200/85'
-                }`}
-              >
-                {tabCounts[tab.id]}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Smooth Gliding Status Bar: Ongoing · Upcoming · Results */}
+      <SmoothSegmentedBar
+        ariaLabel="Tournament status"
+        value={statusTab}
+        onChange={setStatusTab}
+        options={TOURNAMENT_STATUS_TABS.map((tab) => ({
+          id: tab.id,
+          label: tab.label,
+          count: tabCounts[tab.id],
+        }))}
+      />
 
       {/* Filter Bars */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="cz-glass flex items-center gap-1 p-1 rounded-xl">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="bg-white border border-slate-200/90 flex items-center gap-1 p-1 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           {(['all', 'solo', 'duo', 'squad'] as const).map((fmt) => (
             <button
               key={fmt}
               type="button"
               onClick={() => setFormatFilter(fmt)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3 min-h-[34px] rounded-lg text-xs font-medium tracking-[-0.01em] transition-all duration-200 whitespace-nowrap cursor-pointer active:scale-[0.97] ${
                 formatFilter === fmt
-                  ? 'bg-gradient-to-r from-[#2563EB] to-[#7C3AED] text-white shadow-sm'
-                  : 'text-[#475569] hover:text-[#0F1D35]'
+                  ? 'bg-[#2563EB] text-white font-semibold shadow-[0_2px_8px_-2px_rgba(37,99,235,0.45)]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              {fmt === 'all' ? 'All Formats' : fmt.toUpperCase()}
+              {fmt === 'all' ? 'All' : fmt.toUpperCase()}
             </button>
           ))}
         </div>
 
-        <div className="cz-glass flex items-center gap-1 p-1 rounded-xl overflow-x-auto">
+        <div className="no-scrollbar bg-white border border-slate-200/90 flex items-center gap-1 p-1 rounded-xl overflow-x-auto max-w-full shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           {TOURNAMENT_MODE_OPTIONS.map((mode) => (
             <button
               key={mode.id}
               type="button"
               onClick={() => setModeFilter(mode.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3 min-h-[34px] rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                 modeFilter === mode.id
-                  ? 'bg-gradient-to-r from-[#2563EB] to-[#7C3AED] text-white shadow-sm'
-                  : 'text-[#475569] hover:text-[#0F1D35]'
+                  ? 'bg-[#2563EB] text-white font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
               {mode.label}
@@ -200,7 +174,7 @@ export const TournamentsPage: React.FC = () => {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((t) => (
             <TournamentCard
               key={t.id}

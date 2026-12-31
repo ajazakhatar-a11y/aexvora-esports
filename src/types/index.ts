@@ -343,6 +343,7 @@ export type PaymentMethod =
   | 'phonepe'
   | 'gpay'
   | 'paytm'
+  | 'bhim'
   | 'fampay'
   | 'upi_qr'
   | 'upi_intent'
@@ -361,6 +362,12 @@ export interface PaymentSettings {
   bankAccountHint?: string;
   verificationMode?: PaymentProviderMode;
   gatewayActive?: boolean;
+  minAmount?: number;
+  maxAmount?: number;
+  feeFlat?: number;
+  feePercent?: number;
+  upiIntentEnabled?: boolean;
+  qrFallbackEnabled?: boolean;
   enabled: boolean;
   updatedBy: string;
   updatedAt: Timestamp;

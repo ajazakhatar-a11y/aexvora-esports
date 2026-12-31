@@ -10,7 +10,7 @@ import { listTournaments } from '../services/tournamentService';
 import { LeaderboardEntry, LeaderboardScope, Tournament } from '../types';
 import { getErrorMessage } from '../utils/format';
 import { DEFAULT_AVATAR_URL, resolveAssetUrl } from '../assets/media';
-import { EmptyState, SkeletonRows } from '../components/common/UIPrimitives';
+import { EmptyState, SkeletonRows, SmoothSegmentedBar } from '../components/common/UIPrimitives';
 
 export const LeaderboardPage: React.FC = () => {
   const { isAdmin } = useAuth();
@@ -73,17 +73,13 @@ export const LeaderboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="cz-hero-navy relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="absolute inset-x-0 top-0 h-[3px] cz-rainbow-bar" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7DD3FC]">
-            Top Ranked Players &amp; Squads
-          </p>
-          <h2 className="font-display text-3xl font-extrabold text-white mt-0.5">
-            Competitive Leaderboards
+          <h2 className="font-display text-2xl font-bold text-slate-900">
+            Leaderboards
           </h2>
-          <p className="text-xs text-sky-100/85 mt-1">
-            Rankings update deterministically from verified &amp; published match scorecards
+          <p className="text-xs text-slate-500 mt-0.5">
+            Rankings update from verified match scorecards
           </p>
         </div>
 
@@ -92,45 +88,36 @@ export const LeaderboardPage: React.FC = () => {
             type="button"
             disabled={recalculating}
             onClick={handleRecalculate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/14 border border-white/28 backdrop-blur-sm text-xs font-bold text-white hover:bg-white/22 cursor-pointer shrink-0"
+            className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer shrink-0 transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#7DD3FC] ${recalculating ? 'animate-spin' : ''}`} />
-            {recalculating ? 'Recalculating...' : 'Recalculate from Results'}
+            <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${recalculating ? 'animate-spin' : ''}`} />
+            {recalculating ? 'Recalculating...' : 'Recalculate'}
           </button>
         )}
       </div>
 
       {/* Scope Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="cz-glass flex items-center gap-1 p-1 rounded-xl">
-          {(
-            [
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="no-scrollbar overflow-x-auto max-w-full">
+          <SmoothSegmentedBar
+            ariaLabel="Leaderboard scope"
+            fullWidth={false}
+            value={scope}
+            onChange={setScope}
+            options={[
               { id: 'overall', label: 'Overall' },
               { id: 'tournament', label: 'Tournament' },
               { id: 'weekly', label: 'Weekly' },
               { id: 'monthly', label: 'Monthly' },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setScope(tab.id)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                scope === tab.id
-                  ? 'cz-grad-brand text-white shadow-sm'
-                  : 'text-[#475569] hover:text-[#0F1D35]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+            ]}
+          />
         </div>
 
         {scope === 'tournament' && tournaments.length > 0 && (
           <select
             value={selectedTournamentId}
             onChange={(e) => setSelectedTournamentId(e.target.value)}
-            className="bg-white border border-[#CFE2F7] rounded-lg px-3.5 py-2 text-xs text-[#102A43]"
+            className="bg-white border border-slate-300 rounded-lg px-3.5 py-2 min-h-[40px] text-xs font-medium text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
           >
             {tournaments.map((t) => (
               <option key={t.id} value={t.id}>
@@ -149,38 +136,38 @@ export const LeaderboardPage: React.FC = () => {
           description="Standings appear automatically once tournament matches are verified and published."
         />
       ) : (
-        <div className="cz-glass relative rounded-2xl overflow-x-auto shadow-sm">
-          <div className="h-1 w-full cz-rainbow-bar" />
+        <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs text-[#4A607A] bg-[#F0F9FF]/70 border-b border-[#DCE9F8]">
+            <thead className="text-xs font-semibold text-slate-500 bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="py-3.5 px-4">Rank</th>
-                <th className="py-3.5 px-4">Player / Team</th>
-                <th className="py-3.5 px-4 text-right">Matches</th>
-                <th className="py-3.5 px-4 text-right">Wins</th>
-                <th className="py-3.5 px-4 text-right">Kills</th>
-                <th className="py-3.5 px-4 text-right">Placement Pts</th>
-                <th className="py-3.5 px-4 text-right">Total Points</th>
+                <th className="py-3 px-4">Rank</th>
+                <th className="py-3 px-4">Player / Team</th>
+                <th className="py-3 px-4 text-right">Matches</th>
+                <th className="py-3 px-4 text-right">Wins</th>
+                <th className="py-3 px-4 text-right">Kills</th>
+                <th className="py-3 px-4 text-right">Placement</th>
+                <th className="py-3 px-4 text-right">Points</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EBF2FA]">
+            <tbody className="divide-y divide-slate-100">
               {entries.map((row, idx) => (
-                <tr key={row.id} className="hover:bg-[#F0F7FF]/50 transition-colors">
-                  <td className="py-3.5 px-4 font-mono font-bold tabular-nums">
+                <tr
+                  key={row.id}
+                  className={`transition-colors hover:bg-slate-50 ${
+                    idx === 0 ? 'bg-amber-50/40' : ''
+                  }`}
+                >
+                  <td className="py-3.5 px-4 font-mono font-semibold tabular-nums whitespace-nowrap">
                     {idx === 0 ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-800 font-extrabold text-xs">
+                      <span className="inline-flex items-center gap-1 text-amber-700 font-bold">
                         <Trophy className="w-3.5 h-3.5" /> #1
                       </span>
                     ) : idx === 1 ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-sky-100 border border-sky-200 text-[#0F1D35] font-bold text-xs">
-                        #2
-                      </span>
+                      <span className="text-slate-700 font-bold">#2</span>
                     ) : idx === 2 ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-indigo-100 border border-indigo-200 text-[#3730A3] font-bold text-xs">
-                        #3
-                      </span>
+                      <span className="text-slate-600 font-bold">#3</span>
                     ) : (
-                      <span className="text-[#64748B]">#{idx + 1}</span>
+                      <span className="text-slate-400">#{idx + 1}</span>
                     )}
                   </td>
                   <td className="py-3.5 px-4">
@@ -189,27 +176,27 @@ export const LeaderboardPage: React.FC = () => {
                         src={resolveAssetUrl(row.avatarUrl, DEFAULT_AVATAR_URL)}
                         alt={row.subjectName}
                         referrerPolicy="no-referrer"
-                        className="w-8 h-8 rounded-lg object-cover border border-[#CFE2F7] shrink-0"
+                        className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
                       />
                       <div>
-                        <p className="font-semibold text-[#102A43]">{row.subjectName}</p>
+                        <p className="font-semibold text-slate-900">{row.subjectName}</p>
                         {row.isDemo && (
-                          <span className="text-[11px] font-mono text-amber-800">Demo Entry</span>
+                          <span className="text-[11px] font-mono text-slate-400">Demo Entry</span>
                         )}
                       </div>
                     </div>
                   </td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums">
+                  <td className="py-3.5 px-4 text-right font-mono text-slate-700 tabular-nums">
                     {row.matchesPlayed}
                   </td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums">{row.wins}</td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums">
+                  <td className="py-3.5 px-4 text-right font-mono text-slate-700 tabular-nums">{row.wins}</td>
+                  <td className="py-3.5 px-4 text-right font-mono text-slate-700 tabular-nums">
                     {row.totalKills}
                   </td>
-                  <td className="py-3.5 px-4 text-right font-mono tabular-nums">
+                  <td className="py-3.5 px-4 text-right font-mono text-slate-700 tabular-nums">
                     {row.placementPoints}
                   </td>
-                  <td className="py-3.5 px-4 text-right font-mono font-bold text-[#168BFF] tabular-nums">
+                  <td className="py-3.5 px-4 text-right font-mono font-bold text-[#2563EB] tabular-nums">
                     {row.totalPoints}
                   </td>
                 </tr>

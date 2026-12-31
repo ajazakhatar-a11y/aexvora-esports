@@ -162,18 +162,17 @@ export const AuthPage: React.FC = () => {
 
   return (
     <div className="w-full max-w-md mx-auto py-4 sm:py-8">
-      <div className="bg-white/94 backdrop-blur-2xl border border-white/80 rounded-3xl overflow-hidden shadow-[0_24px_60px_-14px_rgba(16,42,67,0.45)]">
-        <div className="h-1.5 w-full cz-rainbow-bar" />
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
           <ClutchZoneLogo size="md" showTagline />
-          <h2 className="font-display text-2xl font-bold cz-text-gradient-brand pt-3">
+          <h2 className="font-display text-2xl font-bold text-slate-900 pt-3">
             {mode === 'login' && 'Sign In to Your Account'}
             {mode === 'signup' && 'Create Competitor Account'}
             {mode === 'forgot' && 'Reset Password'}
             {mode === 'reset' && 'Set New Password'}
           </h2>
-          <p className="text-xs text-[#5A7184]">
+          <p className="text-xs text-slate-500">
             Free community tournaments · Never share your game password
           </p>
         </div>
@@ -184,7 +183,7 @@ export const AuthPage: React.FC = () => {
               type="button"
               disabled={busy}
               onClick={handleGoogleSignIn}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-[#F4F7FF] border border-[#4F46E5]/18 text-[#0F1D35] text-sm font-semibold hover:bg-[#E8F0FE] hover:border-[#4F46E5]/40 transition-colors disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm font-semibold hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -208,8 +207,8 @@ export const AuthPage: React.FC = () => {
             </button>
 
             <div className="relative flex items-center justify-center">
-              <div className="w-full border-t border-[#DCE9F8]" />
-              <span className="bg-white px-3 text-xs text-[#5A7184] shrink-0">
+              <div className="w-full border-t border-slate-200" />
+              <span className="bg-white px-3 text-xs text-slate-500 shrink-0">
                 or with email
               </span>
             </div>
@@ -226,7 +225,7 @@ export const AuthPage: React.FC = () => {
           {mode === 'signup' && (
             <>
               <div>
-                <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -237,12 +236,12 @@ export const AuthPage: React.FC = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Alex Mercer"
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
+                  className="w-full min-h-[44px] bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
                   Username (letters, numbers, underscores)
                 </label>
                 <input
@@ -254,16 +253,16 @@ export const AuthPage: React.FC = () => {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Vortex_FF"
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
+                  className="w-full min-h-[44px] bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
                   Profile Picture (Optional, max 2MB)
                 </label>
-                <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#F4F9FF] border border-dashed border-[#B6D4F3] text-xs text-[#5A7184] hover:border-[#168BFF] cursor-pointer">
-                  <Upload className="w-4 h-4 text-[#168BFF]" />
+                <label className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 hover:border-[#2563EB] hover:bg-[#EFF6FF]/40 transition-colors cursor-pointer">
+                  <Upload className="w-4 h-4 text-[#2563EB] shrink-0" />
                   <span className="truncate">
                     {avatarFile ? avatarFile.name : 'Upload PNG, JPEG, or WebP'}
                   </span>
@@ -280,18 +279,18 @@ export const AuthPage: React.FC = () => {
 
           {mode !== 'reset' && (
             <div>
-              <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#5A7184] absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="player@clutchzone.gg"
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-10 pr-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
+                  className="w-full min-h-[44px] bg-white border border-slate-300 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
                 />
               </div>
             </div>
@@ -299,11 +298,11 @@ export const AuthPage: React.FC = () => {
 
           {(mode === 'login' || mode === 'signup' || mode === 'reset') && (
             <div>
-              <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
                 {mode === 'reset' ? 'New Password' : 'Password'}
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#5A7184] absolute left-3.5 top-3" />
+                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -311,12 +310,12 @@ export const AuthPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-10 pr-10 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
+                  className="w-full min-h-[44px] bg-white border border-slate-300 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-2.5 text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -327,7 +326,7 @@ export const AuthPage: React.FC = () => {
 
           {(mode === 'signup' || mode === 'reset') && (
             <div>
-              <label className="block text-xs font-medium text-[#5A7184] mb-1.5">
+              <label className="block text-xs font-medium text-slate-600 mb-1.5">
                 Confirm Password
               </label>
               <input
@@ -337,7 +336,7 @@ export const AuthPage: React.FC = () => {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
+                className="w-full min-h-[44px] bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               />
             </div>
           )}
@@ -345,7 +344,7 @@ export const AuthPage: React.FC = () => {
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-3 px-4 rounded-xl cz-grad-brand text-white font-bold text-sm hover:opacity-95 transition-all disabled:opacity-50 cursor-pointer shadow-[0_10px_22px_-6px_rgba(79,70,229,0.5)]"
+            className="w-full min-h-[46px] py-3 px-4 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors disabled:opacity-50 cursor-pointer"
           >
             {busy
               ? 'Processing...'
@@ -359,7 +358,7 @@ export const AuthPage: React.FC = () => {
           </button>
         </form>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#DCE9F8] text-xs text-[#5A7184]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 text-xs text-slate-500">
           {mode === 'login' ? (
             <>
               <button
@@ -368,7 +367,7 @@ export const AuthPage: React.FC = () => {
                   setErrorText('');
                   setMode('forgot');
                 }}
-                className="hover:text-[#4F46E5] cursor-pointer"
+                className="hover:text-slate-900 cursor-pointer"
               >
                 Forgot password?
               </button>
@@ -378,7 +377,7 @@ export const AuthPage: React.FC = () => {
                   setErrorText('');
                   navigate('/signup');
                 }}
-                className="text-[#2563EB] font-semibold hover:text-[#4F46E5] cursor-pointer"
+                className="text-[#2563EB] font-semibold hover:text-[#1D4ED8] cursor-pointer"
               >
                 Create account
               </button>
@@ -390,14 +389,14 @@ export const AuthPage: React.FC = () => {
                 setErrorText('');
                 setMode('login');
               }}
-              className="text-[#0F1D35] font-semibold hover:text-[#4F46E5] cursor-pointer"
+              className="text-slate-900 font-semibold hover:text-[#2563EB] cursor-pointer"
             >
               Back to sign in
             </button>
           )}
         </div>
 
-        <div className="pt-2 border-t border-[#DCE9F8]">
+        <div className="pt-3 border-t border-slate-200">
           <PWAInstallButton variant="inline" />
         </div>
         </div>

@@ -178,14 +178,13 @@ export const SignUpPage: React.FC = () => {
 
   return (
     <div className="max-w-md w-full mx-auto">
-      <div className="bg-white/94 backdrop-blur-2xl border border-white/80 rounded-3xl overflow-hidden shadow-[0_24px_60px_-14px_rgba(16,42,67,0.45)]">
-        <div className="h-1.5 w-full cz-rainbow-bar" />
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="p-6 sm:p-8 space-y-6">
         <div className="flex flex-col items-center text-center space-y-3">
           <ClutchZoneLogo size="md" />
           <div>
-            <p className="text-sm font-medium text-[#4A607A]">Welcome to,</p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold cz-text-gradient-brand leading-tight">
+            <p className="text-xs font-medium text-slate-500">Create your player account</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
               Sign Up
             </h1>
           </div>
@@ -196,7 +195,7 @@ export const SignUpPage: React.FC = () => {
           <div>
             <label
               htmlFor="signup-first-name"
-              className="block text-xs font-semibold text-[#172B4D] mb-1.5"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
               First Name
             </label>
@@ -209,7 +208,7 @@ export const SignUpPage: React.FC = () => {
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="Enter first name"
-              className="w-full min-h-[46px] bg-[#F4F9FF] border border-[#CFE2F7] rounded-xl px-4 py-2.5 text-sm text-[#172B4D] placeholder:text-[#5A7184] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition"
+              className="w-full min-h-[46px] bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition"
             />
           </div>
 
@@ -217,7 +216,7 @@ export const SignUpPage: React.FC = () => {
           <div>
             <label
               htmlFor="signup-last-name"
-              className="block text-xs font-semibold text-[#172B4D] mb-1.5"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
               Last Name
             </label>
@@ -230,7 +229,7 @@ export const SignUpPage: React.FC = () => {
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="Enter last name"
-              className="w-full min-h-[46px] bg-[#F4F9FF] border border-[#CFE2F7] rounded-xl px-4 py-2.5 text-sm text-[#172B4D] placeholder:text-[#5A7184] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition"
+              className="w-full min-h-[46px] bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition"
             />
           </div>
 
@@ -238,7 +237,7 @@ export const SignUpPage: React.FC = () => {
           <div>
             <label
               htmlFor="signup-username"
-              className="block text-xs font-semibold text-[#172B4D] mb-1.5"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
               Username
             </label>
@@ -252,10 +251,10 @@ export const SignUpPage: React.FC = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value.replace(/\s+/g, ''))}
               placeholder="Choose a unique username"
-              className="w-full min-h-[46px] bg-[#F4F9FF] border border-[#CFE2F7] rounded-xl px-4 py-2.5 text-sm text-[#172B4D] placeholder:text-[#5A7184] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition"
+              className="w-full min-h-[46px] bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition"
             />
             {usernameStatus === 'checking' && (
-              <p className="text-[11px] text-[#5A7184] mt-1 inline-flex items-center gap-1">
+              <p className="text-[11px] text-slate-500 mt-1 inline-flex items-center gap-1">
                 <Loader2 className="w-3 h-3 animate-spin" />
                 Checking availability...
               </p>
@@ -283,7 +282,7 @@ export const SignUpPage: React.FC = () => {
           <div>
             <label
               htmlFor="signup-phone"
-              className="block text-xs font-semibold text-[#172B4D] mb-1.5"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
               Phone Number
             </label>
@@ -296,7 +295,7 @@ export const SignUpPage: React.FC = () => {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Enter phone number"
-              className="w-full min-h-[46px] bg-[#F4F9FF] border border-[#CFE2F7] rounded-xl px-4 py-2.5 text-sm text-[#172B4D] placeholder:text-[#5A7184] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition"
+              className="w-full min-h-[46px] bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition"
             />
           </div>
 
@@ -304,7 +303,7 @@ export const SignUpPage: React.FC = () => {
           <div>
             <label
               htmlFor="signup-password"
-              className="block text-xs font-semibold text-[#172B4D] mb-1.5"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
               Password
             </label>
@@ -318,13 +317,13 @@ export const SignUpPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full min-h-[46px] bg-[#F4F9FF] border border-[#CFE2F7] rounded-xl pl-4 pr-11 py-2.5 text-sm text-[#172B4D] placeholder:text-[#5A7184] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition"
+                className="w-full min-h-[46px] bg-white border border-slate-300 rounded-xl pl-4 pr-11 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -335,13 +334,13 @@ export const SignUpPage: React.FC = () => {
           <div>
             <label
               htmlFor="signup-promo"
-              className="block text-xs font-semibold text-[#172B4D] mb-1.5"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
               Promo Code (Optional)
             </label>
             <div className="flex items-stretch gap-2">
               <div className="relative flex-1">
-                <Tag className="w-4 h-4 text-[#5A7184] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Tag className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="signup-promo"
                   type="text"
@@ -352,16 +351,16 @@ export const SignUpPage: React.FC = () => {
                     setPromoFeedback(null);
                   }}
                   placeholder="Enter code"
-                  className="w-full min-h-[46px] bg-[#F4F9FF] border border-[#CFE2F7] rounded-xl pl-10 pr-3 py-2.5 text-sm font-mono text-[#172B4D] placeholder:text-[#5A7184] focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition"
+                  className="w-full min-h-[46px] bg-white border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition"
                 />
               </div>
               <button
                 type="button"
                 disabled={checkingPromo}
                 onClick={handleApplyPromo}
-                className="px-4 min-h-[46px] rounded-xl bg-[#0F1D35] hover:bg-[#172B52] text-white text-xs font-extrabold tracking-wide disabled:opacity-50 shrink-0 cursor-pointer transition-all shadow-sm"
+                className="px-4 min-h-[46px] rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold tracking-wide disabled:opacity-50 shrink-0 cursor-pointer transition-colors"
               >
-                {checkingPromo ? 'WAIT...' : 'APPLY'}
+                {checkingPromo ? 'Wait...' : 'Apply'}
               </button>
             </div>
             {promoFeedback && (
@@ -389,28 +388,28 @@ export const SignUpPage: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[48px] rounded-xl cz-grad-brand hover:opacity-95 text-white font-extrabold text-sm tracking-wide shadow-[0_10px_24px_-6px_rgba(79,70,229,0.5)] transition-all disabled:opacity-50 cursor-pointer mt-2"
+            className="w-full min-h-[46px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors disabled:opacity-50 cursor-pointer mt-2"
           >
-            {submitting ? 'CREATING ACCOUNT...' : 'SIGN UP'}
+            {submitting ? 'Creating Account...' : 'Sign Up'}
           </button>
         </form>
 
-        <div className="space-y-3 text-center pt-1">
-          <p className="text-[11px] leading-relaxed text-[#4A607A]">
-            By Registering, I agree to CLUTCHZONE&apos;s{' '}
+        <div className="space-y-2.5 text-center pt-1">
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            By registering, I agree to CLUTCHZONE&apos;s{' '}
             <Link to="/terms" className="font-semibold text-[#2563EB] hover:underline">
               Terms and Conditions
             </Link>{' '}
             and{' '}
-            <Link to="/privacy" className="font-semibold text-[#4F46E5] hover:underline">
+            <Link to="/privacy" className="font-semibold text-[#2563EB] hover:underline">
               Privacy Policy
             </Link>
             .
           </p>
 
-          <p className="text-xs text-[#475569]">
+          <p className="text-xs text-slate-600">
             Already have an account?{' '}
-            <Link to="/auth" className="font-bold text-[#4F46E5] hover:underline">
+            <Link to="/auth" className="font-semibold text-[#2563EB] hover:underline">
               Sign In
             </Link>
           </p>

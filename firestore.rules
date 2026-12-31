@@ -338,7 +338,7 @@ service cloud.firestore {
 
     function isValidPaymentSettings(data) {
       return data.keys().hasAll(['id', 'qrImageUrl', 'merchantName', 'enabled', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'qrImageUrl', 'upiId', 'merchantName', 'note', 'bankAccountHint', 'verificationMode', 'gatewayActive', 'enabled', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'qrImageUrl', 'upiId', 'merchantName', 'note', 'bankAccountHint', 'verificationMode', 'gatewayActive', 'minAmount', 'maxAmount', 'feeFlat', 'feePercent', 'upiIntentEnabled', 'qrFallbackEnabled', 'enabled', 'updatedBy', 'updatedAt'])
         && isValidId(data.id)
         && isValidImageSource(data.qrImageUrl)
         && (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 100))
@@ -347,6 +347,12 @@ service cloud.firestore {
         && (!('bankAccountHint' in data) || (data.bankAccountHint is string && data.bankAccountHint.size() <= 80))
         && (!('verificationMode' in data) || data.verificationMode in ['manual_upi', 'razorpay', 'cashfree'])
         && (!('gatewayActive' in data) || data.gatewayActive is bool)
+        && (!('minAmount' in data) || (data.minAmount is int && data.minAmount >= 1 && data.minAmount <= 50000))
+        && (!('maxAmount' in data) || (data.maxAmount is int && data.maxAmount >= 1 && data.maxAmount <= 50000))
+        && (!('feeFlat' in data) || (data.feeFlat is int && data.feeFlat >= 0 && data.feeFlat <= 500))
+        && (!('feePercent' in data) || ((data.feePercent is int || data.feePercent is float) && data.feePercent >= 0 && data.feePercent <= 10))
+        && (!('upiIntentEnabled' in data) || data.upiIntentEnabled is bool)
+        && (!('qrFallbackEnabled' in data) || data.qrFallbackEnabled is bool)
         && data.enabled is bool
         && isValidId(data.updatedBy)
         && data.updatedAt is timestamp;
@@ -361,7 +367,7 @@ service cloud.firestore {
         && data.amount is int && data.amount >= 1 && data.amount <= 50000
         && (!('currency' in data) || data.currency == 'INR')
         && data.utrNumber is string && data.utrNumber.size() >= 6 && data.utrNumber.size() <= 64 && data.utrNumber.matches('^[a-zA-Z0-9_\\-]+$')
-        && (!('paymentMethod' in data) || data.paymentMethod in ['phonepe', 'gpay', 'paytm', 'fampay', 'upi_qr', 'upi_intent', 'gateway', 'manual_upi', 'razorpay', 'cashfree'])
+        && (!('paymentMethod' in data) || data.paymentMethod in ['phonepe', 'gpay', 'paytm', 'bhim', 'fampay', 'upi_qr', 'upi_intent', 'gateway', 'manual_upi', 'razorpay', 'cashfree'])
         && (!('verificationSource' in data) || data.verificationSource in ['manual_bank_check', 'gateway_webhook', 'gateway_api', 'sms_webhook'])
         && (!('gatewayProvider' in data) || data.gatewayProvider in ['manual_upi', 'razorpay', 'cashfree'])
         && (!('gatewayOrderId' in data) || (data.gatewayOrderId is string && data.gatewayOrderId.size() <= 128))

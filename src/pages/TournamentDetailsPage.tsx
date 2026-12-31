@@ -43,6 +43,7 @@ import {
   EmptyState,
   ImageWithFallback,
   SkeletonRows,
+  SmoothProgressBar,
   StatusLabel,
 } from '../components/common/UIPrimitives';
 
@@ -148,7 +149,7 @@ export const TournamentDetailsPage: React.FC = () => {
         action={
           <Link
             to="/"
-            className="inline-flex px-4 py-2 rounded-lg bg-[#168BFF] text-white font-semibold text-sm"
+            className="inline-flex px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors"
           >
             Back to Home
           </Link>
@@ -274,37 +275,37 @@ export const TournamentDetailsPage: React.FC = () => {
     <div className="space-y-6">
       <Link
         to="/"
-        className="inline-flex items-center gap-2 text-xs font-semibold text-[#5A7184] hover:text-[#102A43]"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Tournaments
       </Link>
 
-      {/* Compact Banner Card */}
-      <section className="cz-glass relative rounded-2xl overflow-hidden shadow-[0_14px_34px_-12px_rgba(16,42,67,0.22)]">
-        <div className="absolute inset-x-0 top-0 h-1.5 cz-rainbow-bar z-10" />
-        <div className="relative h-48 sm:h-64 bg-[#0F1D35]">
+      {/* Banner Card */}
+      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="relative h-52 sm:h-64 bg-slate-900">
           <ImageWithFallback
             src={tournament.bannerUrl}
             alt={tournament.name}
             fallbackTitle={tournament.name}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F1D35]/90 via-[#0F1D35]/30 to-transparent" />
-          <div className="absolute bottom-4 left-5 right-5 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <StatusLabel status={tournament.status} />
-              <span className="px-2 py-0.5 rounded-md bg-white/15 border border-white/25 text-white font-semibold backdrop-blur-sm">
-                {tournament.gameMode}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
+          <div className="absolute bottom-5 left-5 right-5 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-200">
+              <span className="font-semibold text-white">
+                {tournament.status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#4F46E5]/50 border border-[#A5B4FC]/40 text-white font-semibold backdrop-blur-sm">
-                {teamSizeLabel}
-              </span>
-              <span className="px-2 py-0.5 rounded-md cz-grad-brand font-mono text-white font-bold shadow-sm">
+              <span aria-hidden="true">·</span>
+              <span>{tournament.gameMode}</span>
+              <span aria-hidden="true">·</span>
+              <span>{teamSizeLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono font-semibold text-[#93C5FD]">
                 {entryCost > 0 ? `${formatRupees(entryCost)} Entry` : 'Free Entry'}
               </span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white drop-shadow-sm">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight text-balance">
               {tournament.name}
             </h2>
           </div>
@@ -313,61 +314,66 @@ export const TournamentDetailsPage: React.FC = () => {
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-5">
             {tournament.description && (
-              <p className="text-sm text-[#5A7184] leading-relaxed">{tournament.description}</p>
+              <p className="text-sm text-slate-600 leading-relaxed">{tournament.description}</p>
             )}
 
-            {/* Clean Core Info Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 py-4 border-y border-[#DCE9F8] text-xs">
-              <div>
-                <p className="text-[#5A7184]">Mode &amp; Map</p>
-                <p className="text-[#102A43] font-semibold mt-0.5">
-                  {tournament.gameMode} · {tournament.map}
-                </p>
-              </div>
-              <div>
-                <p className="text-[#5A7184]">Schedule</p>
-                <p className="font-mono text-[#102A43] mt-0.5 tabular-nums">
-                  {tournament.matchDate} · {tournament.matchTime}
-                </p>
-              </div>
-              <div>
-                <p className="text-[#5A7184]">Entry Fee</p>
-                <p className="font-mono text-[#168BFF] font-bold mt-0.5 tabular-nums">
-                  {entryCost > 0 ? formatRupees(entryCost) : 'Free'}
-                </p>
-              </div>
-              <div>
-                <p className="text-[#5A7184]">Prize Pool</p>
-                <p className="font-mono text-[#168BFF] font-bold mt-0.5 tabular-nums">
-                  {formatRupees(tournament.rewardPoolPoints || 0)}
-                </p>
-              </div>
-              <div>
-                <p className="text-[#5A7184]">Per Kill</p>
-                <p className="font-mono text-[#102A43] font-bold mt-0.5 tabular-nums">
-                  {perKillInr > 0
-                    ? `${formatRupees(perKillInr)}/Kill`
-                    : perKillPoints > 0
-                      ? `+${perKillPoints} pts`
-                      : 'Standard'}
-                </p>
-                {perKillInr > 0 && perKillPoints > 0 && (
-                  <p className="text-[10px] font-mono text-[#5A7184]">+{perKillPoints} pts/kill</p>
-                )}
+            {/* Unified Match Stats Box: Prize Pool, Per Kill, Kill Points, Entry Fee, Mode/Map, Schedule */}
+            <div className="rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
+              <div className="grid grid-cols-2 sm:grid-cols-3 divide-x divide-y divide-slate-200 -ml-px -mt-px">
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Prize Pool</p>
+                  <p className="font-mono text-base font-bold text-emerald-700 mt-1 tabular-nums">
+                    {formatRupees(tournament.rewardPoolPoints || 0)}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Per Kill Reward</p>
+                  <p className="font-mono text-base font-bold text-slate-900 mt-1 tabular-nums">
+                    {perKillInr > 0
+                      ? `${formatRupees(perKillInr)}/kill`
+                      : perKillPoints > 0
+                        ? `+${perKillPoints} pts`
+                        : 'Standard'}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Entry Fee</p>
+                  <p className="font-mono text-base font-bold text-[#2563EB] mt-1 tabular-nums">
+                    {entryCost > 0 ? formatRupees(entryCost) : 'Free'}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Kill Points</p>
+                  <p className="font-mono text-sm font-bold text-slate-900 mt-1 tabular-nums">
+                    {perKillPoints > 0 ? `+${perKillPoints} pts / kill` : 'Standard'}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Mode &amp; Map</p>
+                  <p className="text-sm font-semibold text-slate-900 mt-1">
+                    {tournament.gameMode} · {tournament.map}
+                  </p>
+                </div>
+                <div className="px-4 py-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">Schedule</p>
+                  <p className="font-mono text-xs sm:text-sm font-semibold text-slate-900 mt-1 tabular-nums">
+                    {tournament.matchDate} · {tournament.matchTime}
+                  </p>
+                </div>
               </div>
             </div>
 
             {tournament.prizeInfo && (
-              <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-lg p-3.5 text-xs text-[#5A7184]">
-                <span className="font-semibold text-[#102A43] mr-1.5">Rewards:</span>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm text-slate-600">
+                <span className="font-semibold text-slate-900 mr-1.5">Reward Breakdown:</span>
                 {tournament.prizeInfo}
               </div>
             )}
 
             {tournament.rules && tournament.rules.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="font-display text-lg font-bold text-[#102A43]">Match Rules</h3>
-                <ul className="space-y-1 text-xs sm:text-sm text-[#5A7184] list-disc pl-5">
+              <div className="space-y-2.5">
+                <h3 className="font-display text-lg font-bold text-slate-900">Match Rules</h3>
+                <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600 list-disc pl-5 leading-relaxed">
                   {tournament.rules.map((r, i) => (
                     <li key={i}>{r}</li>
                   ))}
@@ -377,32 +383,33 @@ export const TournamentDetailsPage: React.FC = () => {
           </div>
 
           {/* Join & Room Credentials Panel */}
-          <div className="lg:col-span-4 bg-[#F5F7FF] border border-[#4F46E5]/18 rounded-2xl p-5 h-fit space-y-4 shadow-sm">
+          <div className="lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-5 h-fit space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#475569]">Slots Filled</span>
-              <span className="font-mono text-sm font-extrabold text-[#0F1D35] tabular-nums">
+              <span className="text-xs font-semibold text-slate-600">Slots Filled</span>
+              <span className="font-mono text-sm font-bold text-slate-900 tabular-nums">
                 {tournament.registeredCount} / {tournament.maxSlots}
               </span>
             </div>
-            <div className="w-full h-2.5 bg-[#E0E7FF] rounded-full overflow-hidden">
-              <div
-                className="h-full cz-rainbow-bar"
-                style={{
-                  width: `${Math.min(
-                    100,
-                    Math.round((tournament.registeredCount / tournament.maxSlots) * 100)
-                  )}%`,
-                }}
-              />
-            </div>
+            <SmoothProgressBar
+              percent={Math.round((tournament.registeredCount / Math.max(1, tournament.maxSlots)) * 100)}
+              tone={
+                tournament.registeredCount >= tournament.maxSlots
+                  ? 'danger'
+                  : tournament.registeredCount / Math.max(1, tournament.maxSlots) >= 0.8
+                    ? 'warning'
+                    : 'primary'
+              }
+              size="md"
+              ariaLabel={`${tournament.registeredCount} of ${tournament.maxSlots} slots filled`}
+            />
 
             {firebaseUser && (
-              <div className="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-white border border-[#DCE9F8]">
-                <span className="text-[#5A7184] flex items-center gap-1.5">
-                  <Coins className="w-3.5 h-3.5 text-[#168BFF]" />
+              <div className="flex items-center justify-between text-xs py-2.5 px-3 rounded-lg bg-white border border-slate-200">
+                <span className="text-slate-600 flex items-center gap-1.5">
+                  <Coins className="w-3.5 h-3.5 text-[#2563EB]" />
                   Wallet Balance
                 </span>
-                <span className="font-mono font-bold text-[#102A43] tabular-nums">
+                <span className="font-mono font-bold text-slate-900 tabular-nums">
                   {formatRupees(currentBalance)}
                 </span>
               </div>
@@ -410,7 +417,7 @@ export const TournamentDetailsPage: React.FC = () => {
 
             {isParticipant ? (
               <div className="space-y-3 pt-1">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#168BFF]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>You have joined this tournament</span>
                 </div>
@@ -421,46 +428,46 @@ export const TournamentDetailsPage: React.FC = () => {
                     {publishedMatchesWithCreds.map(({ match, creds }) => (
                       <div
                         key={match.id}
-                        className="bg-white border border-[#60A5FA] rounded-lg p-3.5 space-y-2.5"
+                        className="bg-white border border-blue-200 rounded-xl p-3.5 space-y-2.5"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="flex items-center gap-1.5 font-bold text-[#168BFF]">
+                          <span className="flex items-center gap-1.5 font-semibold text-[#2563EB]">
                             <KeyRound className="w-3.5 h-3.5" />
                             Room ID &amp; Password
                           </span>
-                          <span className="text-[11px] text-[#5A7184]">
+                          <span className="text-[11px] font-mono text-slate-500">
                             Match #{match.matchNumber}
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between bg-[#F4F9FF] rounded-lg px-3 py-2">
+                        <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
                           <div>
-                            <p className="text-[10px] text-[#5A7184]">Room ID</p>
-                            <p className="font-mono text-sm font-bold text-[#168BFF]">
+                            <p className="text-[10px] text-slate-500">Room ID</p>
+                            <p className="font-mono text-sm font-bold text-[#2563EB]">
                               {creds.roomId}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => copyText('Room ID', creds.roomId)}
-                            className="p-1.5 text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                            className="p-2 text-slate-500 hover:text-slate-900 cursor-pointer"
                             aria-label="Copy Room ID"
                           >
                             <Copy className="w-4 h-4" />
                           </button>
                         </div>
 
-                        <div className="flex items-center justify-between bg-[#F4F9FF] rounded-lg px-3 py-2">
+                        <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
                           <div>
-                            <p className="text-[10px] text-[#5A7184]">Password</p>
-                            <p className="font-mono text-sm font-bold text-[#102A43]">
+                            <p className="text-[10px] text-slate-500">Password</p>
+                            <p className="font-mono text-sm font-bold text-slate-900">
                               {creds.roomPassword}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => copyText('Room Password', creds.roomPassword)}
-                            className="p-1.5 text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                            className="p-2 text-slate-500 hover:text-slate-900 cursor-pointer"
                             aria-label="Copy Room Password"
                           >
                             <Copy className="w-4 h-4" />
@@ -470,17 +477,17 @@ export const TournamentDetailsPage: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="bg-white border border-[#DCE9F8] rounded-lg p-3 flex items-start gap-2 text-xs text-[#5A7184]">
-                    <Lock className="w-4 h-4 text-[#168BFF] shrink-0 mt-0.5" />
+                  <div className="bg-white border border-slate-200 rounded-lg p-3 flex items-start gap-2 text-xs text-slate-600">
+                    <Lock className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                     <span>
-                      Room ID &amp; Password will appear right here as soon as the host publishes the match room.
+                      Room ID &amp; Password will appear here as soon as the host publishes the match room.
                     </span>
                   </div>
                 )}
 
                 <Link
                   to="/matches"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#F0F7FF] border border-[#CFE2F7] text-xs font-semibold text-[#102A43] hover:bg-[#E0F2FE]"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-900 transition-colors"
                 >
                   Open My Matches
                 </Link>
@@ -488,12 +495,12 @@ export const TournamentDetailsPage: React.FC = () => {
             ) : !firebaseUser ? (
               <Link
                 to="/auth"
-                className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm hover:bg-[#0E77E5]"
+                className="w-full inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors"
               >
                 Sign In to Join
               </Link>
             ) : tournament.status !== 'registration_open' || availableSlots <= 0 ? (
-              <p className="text-xs text-[#5A7184]">
+              <p className="text-xs text-slate-500">
                 Registration is currently unavailable ({tournament.status.replace(/_/g, ' ')}).
               </p>
             ) : !regWindow.allowed ? (
@@ -503,19 +510,19 @@ export const TournamentDetailsPage: React.FC = () => {
             ) : (
               <div className="space-y-3">
                 {!hasSufficientPoints && (
-                  <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 space-y-1.5 text-xs">
+                  <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-1.5 text-xs">
                     <p className="font-semibold text-rose-700 flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       Insufficient Wallet Balance
                     </p>
-                    <p className="text-[#5A7184]">
+                    <p className="text-slate-600">
                       Entry fee is{' '}
-                      <strong className="font-mono text-[#102A43]">{formatRupees(entryCost)}</strong>.
+                      <strong className="font-mono text-slate-900">{formatRupees(entryCost)}</strong>.
                       Add money to join.
                     </p>
                     <Link
                       to="/wallet"
-                      className="inline-block text-[#168BFF] font-semibold hover:underline"
+                      className="inline-block text-[#2563EB] font-semibold hover:underline"
                     >
                       Add Money in Wallet →
                     </Link>
@@ -525,7 +532,7 @@ export const TournamentDetailsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={openJoinFlow}
-                  className="w-full py-3 px-4 rounded-xl cz-grad-brand text-white font-extrabold text-sm hover:opacity-95 shadow-md cursor-pointer transition-all"
+                  className="w-full py-3 px-4 min-h-[46px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm cursor-pointer transition-colors"
                 >
                   {entryCost > 0
                     ? `Join Tournament · ${formatRupees(entryCost)}`
@@ -534,8 +541,8 @@ export const TournamentDetailsPage: React.FC = () => {
               </div>
             )}
 
-            <div className="pt-2 border-t border-[#DCE9F8] flex items-center gap-2 text-[11px] text-[#5A7184]">
-              <ShieldCheck className="w-4 h-4 text-[#168BFF] shrink-0" />
+            <div className="pt-3 border-t border-slate-200 flex items-start gap-2 text-[11px] text-slate-500">
+              <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
               <span>
                 Wallet deduction, Free Fire UID check, and Room ID access are verified automatically.
               </span>
@@ -546,26 +553,26 @@ export const TournamentDetailsPage: React.FC = () => {
 
       {/* Published Winners */}
       {winners.length > 0 && (
-        <section className="bg-white border border-[#93C5FD]/60 rounded-xl p-5 space-y-3">
-          <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-[#168BFF]" />
-            Official Tournament Winners
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-amber-500" />
+            Official Winners
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {winners.map((w) => (
               <div
                 key={w.id}
-                className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-lg p-4 space-y-1.5"
+                className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm font-bold text-[#168BFF]">
+                  <span className="font-mono text-sm font-bold text-[#2563EB]">
                     #{w.placement} Place
                   </span>
-                  <span className="font-mono text-xs font-bold text-[#102A43]">
+                  <span className="font-mono text-xs font-bold text-emerald-700 tabular-nums">
                     +{formatRupees(w.awardedPoints)}
                   </span>
                 </div>
-                <p className="text-sm font-semibold text-[#102A43] truncate">
+                <p className="text-sm font-semibold text-slate-900 truncate">
                   {w.participantName}
                 </p>
               </div>
@@ -575,20 +582,20 @@ export const TournamentDetailsPage: React.FC = () => {
       )}
 
       {/* Match Schedule & Standings */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3">
-          <h3 className="font-display text-xl font-bold text-[#102A43]">Match Schedule</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="font-display text-lg font-bold text-slate-900">Match Schedule</h3>
           {matches.length === 0 ? (
-            <p className="text-xs text-[#5A7184]">Match schedule will be posted by admins soon.</p>
+            <p className="text-xs text-slate-500">Match schedule will be posted by admins soon.</p>
           ) : (
-            <div className="divide-y divide-[#EBF2FA]">
+            <div className="divide-y divide-slate-100">
               {matches.map((m) => (
                 <div key={m.id} className="py-3 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-[#102A43]">
+                    <p className="text-sm font-semibold text-slate-900">
                       Match #{m.matchNumber} · {m.roundName}
                     </p>
-                    <p className="text-xs font-mono text-[#5A7184] tabular-nums">
+                    <p className="text-xs font-mono text-slate-500 tabular-nums">
                       {m.map} · {m.scheduledDate} {m.scheduledTime}
                     </p>
                   </div>
@@ -599,23 +606,25 @@ export const TournamentDetailsPage: React.FC = () => {
           )}
         </section>
 
-        <section className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3">
-          <h3 className="font-display text-xl font-bold text-[#102A43]">
-            Tournament Leaderboard
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="font-display text-lg font-bold text-slate-900">
+            Leaderboard
           </h3>
           {standings.length === 0 ? (
-            <p className="text-xs text-[#5A7184]">
+            <p className="text-xs text-slate-500">
               Standings update automatically after match results are verified.
             </p>
           ) : (
-            <div className="divide-y divide-[#EBF2FA]">
+            <div className="divide-y divide-slate-100">
               {standings.map((row, idx) => (
                 <div key={row.id} className="py-2.5 flex items-center justify-between text-sm">
-                  <span className="truncate">
-                    <span className="font-mono text-[#168BFF] mr-2">#{idx + 1}</span>
+                  <span className="truncate text-slate-900">
+                    <span className="font-mono font-semibold text-[#2563EB] mr-2">#{idx + 1}</span>
                     {row.subjectName}
                   </span>
-                  <span className="font-mono font-bold tabular-nums">{row.totalPoints} pts</span>
+                  <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    {row.totalPoints} pts
+                  </span>
                 </div>
               ))}
             </div>
@@ -625,16 +634,16 @@ export const TournamentDetailsPage: React.FC = () => {
 
       {/* Admin Participant List */}
       {isAdmin && profile && (
-        <section className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3">
-          <h3 className="font-display text-xl font-bold text-[#102A43]">
-            Registered Participants (Admin View)
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="font-display text-lg font-bold text-slate-900">
+            Registered Participants
           </h3>
           {registrations.length === 0 ? (
-            <p className="text-xs text-[#5A7184]">No registrations yet.</p>
+            <p className="text-xs text-slate-500">No registrations yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="text-[#5A7184] border-b border-[#DCE9F8]">
+                <thead className="text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="py-2 pr-4">Slot</th>
                     <th className="py-2 pr-4">Player / Team</th>
@@ -644,16 +653,16 @@ export const TournamentDetailsPage: React.FC = () => {
                     <th className="py-2 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EBF2FA]">
+                <tbody className="divide-y divide-slate-100">
                   {registrations.map((reg) => {
                     const approval = reg.approvalStatus || 'approved';
                     return (
                       <tr key={reg.id}>
                         <td className="py-2.5 pr-4 font-mono">#{reg.slotNumber}</td>
-                        <td className="py-2.5 pr-4 font-medium text-[#102A43]">
+                        <td className="py-2.5 pr-4 font-medium text-slate-900">
                           {reg.participantName}
                         </td>
-                        <td className="py-2.5 pr-4 font-mono text-[#5A7184]">
+                        <td className="py-2.5 pr-4 font-mono text-slate-500">
                           {reg.freeFireUid
                             ? `${reg.freeFireUid}${reg.freeFireIgn ? ` · ${reg.freeFireIgn}` : ''}`
                             : '—'}
@@ -684,7 +693,7 @@ export const TournamentDetailsPage: React.FC = () => {
                                   );
                                 }
                               }}
-                              className="px-2.5 py-1 rounded bg-[#168BFF] text-white font-bold cursor-pointer"
+                              className="px-2.5 py-1 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold cursor-pointer"
                             >
                               Approve
                             </button>
@@ -720,7 +729,7 @@ export const TournamentDetailsPage: React.FC = () => {
                                   );
                                 }
                               }}
-                              className="px-2.5 py-1 rounded bg-rose-100 text-rose-700 font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-700 font-semibold hover:bg-rose-100 cursor-pointer"
                             >
                               Reject
                             </button>
@@ -739,53 +748,54 @@ export const TournamentDetailsPage: React.FC = () => {
       {/* Join Tournament Modal: Wallet Deduction + Free Fire UID & Username -> Room ID Access */}
       {showJoinModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#102A43]/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="join-modal-title"
         >
           <form
             onSubmit={handleConfirmJoin}
-            className="bg-white border border-[#B6D4F3] rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl"
+            className="bg-white border-t sm:border border-slate-200 rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl"
           >
+            <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto sm:hidden" />
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 id="join-modal-title" className="font-display text-xl font-bold text-[#102A43]">
+                <h3 id="join-modal-title" className="font-display text-xl font-bold text-slate-900">
                   Join {tournament.name}
                 </h3>
-                <p className="text-xs text-[#5A7184] mt-0.5">
-                  Confirm wallet entry fee &amp; enter your Free Fire details to unlock Room ID.
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Confirm entry fee and enter your Free Fire details to unlock Room ID.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowJoinModal(false)}
                 aria-label="Close join dialog"
-                className="p-1.5 rounded-lg bg-[#F4F9FF] text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                className="p-2 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Wallet Deduction Breakdown */}
-            <div className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-xl p-4 space-y-2 text-xs">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#5A7184]">Wallet Balance</span>
-                <span className="font-mono font-bold text-[#102A43] tabular-nums">
+                <span className="text-slate-500">Wallet Balance</span>
+                <span className="font-mono font-bold text-slate-900 tabular-nums">
                   {formatRupees(currentBalance)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#5A7184]">Tournament Entry Fee</span>
-                <span className="font-mono font-bold text-[#168BFF] tabular-nums">
+                <span className="text-slate-500">Tournament Entry Fee</span>
+                <span className="font-mono font-bold text-[#2563EB] tabular-nums">
                   {entryCost > 0 ? `- ${formatRupees(entryCost)}` : 'Free'}
                 </span>
               </div>
-              <div className="pt-2 border-t border-[#DCE9F8] flex items-center justify-between">
-                <span className="font-semibold text-[#102A43]">Balance After Join</span>
+              <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+                <span className="font-semibold text-slate-900">Balance After Join</span>
                 <span
                   className={`font-mono font-bold tabular-nums ${
-                    hasSufficientPoints ? 'text-[#102A43]' : 'text-rose-600'
+                    hasSufficientPoints ? 'text-slate-900' : 'text-rose-600'
                   }`}
                 >
                   {hasSufficientPoints
@@ -802,7 +812,7 @@ export const TournamentDetailsPage: React.FC = () => {
                 </p>
                 <Link
                   to="/wallet"
-                  className="w-full inline-flex items-center justify-center py-2.5 px-4 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5]"
+                  className="w-full inline-flex items-center justify-center py-2.5 px-4 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors"
                 >
                   Add Money in Wallet
                 </Link>
@@ -811,15 +821,15 @@ export const TournamentDetailsPage: React.FC = () => {
               <>
                 {tournament.teamFormat !== 'solo' && (
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-medium text-[#5A7184]">
+                    <label className="block text-xs font-medium text-slate-600">
                       Select {tournament.teamFormat.toUpperCase()} Team ({minTeamSize}–{maxTeamSize} members)
                     </label>
                     {myTeams.length === 0 ? (
-                      <div className="bg-[#F4F9FF] border border-amber-300 rounded-lg p-3 text-xs text-amber-800 space-y-1.5">
+                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 space-y-1.5">
                         <p>Create a {tournament.teamFormat.toUpperCase()} team first to join.</p>
                         <Link
                           to="/teams"
-                          className="inline-flex items-center gap-1.5 text-[#168BFF] font-semibold underline"
+                          className="inline-flex items-center gap-1.5 text-[#2563EB] font-semibold underline"
                         >
                           <Users className="w-3.5 h-3.5" />
                           Create Team
@@ -829,7 +839,7 @@ export const TournamentDetailsPage: React.FC = () => {
                       <select
                         value={selectedTeamId}
                         onChange={(e) => setSelectedTeamId(e.target.value)}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm text-[#102A43]"
+                        className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB]"
                       >
                         {myTeams.map((t) => (
                           <option key={t.id} value={t.id}>
@@ -843,7 +853,7 @@ export const TournamentDetailsPage: React.FC = () => {
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#5A7184] mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
                       Free Fire UID
                     </label>
                     <input
@@ -854,11 +864,11 @@ export const TournamentDetailsPage: React.FC = () => {
                       value={ffUidInput}
                       onChange={(e) => setFfUidInput(e.target.value)}
                       placeholder="e.g. 2149583012"
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#102A43] focus:outline-none focus:border-[#168BFF]"
+                      className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-mono text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#5A7184] mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
                       Free Fire Username (IGN)
                     </label>
                     <input
@@ -869,7 +879,7 @@ export const TournamentDetailsPage: React.FC = () => {
                       value={ffIgnInput}
                       onChange={(e) => setFfIgnInput(e.target.value)}
                       placeholder="e.g. ClutchKing_FF"
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43] focus:outline-none focus:border-[#168BFF]"
+                      className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
                     />
                   </div>
                 </div>
@@ -879,7 +889,7 @@ export const TournamentDetailsPage: React.FC = () => {
                     type="button"
                     onClick={() => setShowJoinModal(false)}
                     disabled={joining}
-                    className="px-4 py-2.5 rounded-lg bg-[#F0F7FF] text-xs font-semibold text-[#102A43] cursor-pointer"
+                    className="px-4 py-2.5 min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-900 cursor-pointer transition-colors"
                   >
                     Cancel
                   </button>
@@ -892,7 +902,7 @@ export const TournamentDetailsPage: React.FC = () => {
                           selectedTeam.memberIds.length < minTeamSize ||
                           selectedTeam.memberIds.length > maxTeamSize))
                     }
-                    className="flex-1 py-2.5 px-4 rounded-lg bg-[#168BFF] text-white font-bold text-xs sm:text-sm hover:bg-[#0E77E5] disabled:opacity-40 cursor-pointer"
+                    className="flex-1 py-2.5 px-4 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs sm:text-sm disabled:opacity-40 cursor-pointer transition-colors"
                   >
                     {joining
                       ? 'Joining...'

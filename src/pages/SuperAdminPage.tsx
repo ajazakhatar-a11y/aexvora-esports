@@ -8,14 +8,12 @@ import {
   EyeOff,
   IndianRupee,
   Landmark,
-  QrCode,
   RefreshCw,
   RotateCcw,
   Save,
   Search,
   ShieldCheck,
   Trash2,
-  Upload,
   X,
   XCircle,
 } from 'lucide-react';
@@ -32,6 +30,8 @@ import {
   subscribeKillRewardRequests,
 } from '../services/killRewardService';
 import {
+  GatewayCapabilities,
+  fetchGatewayCapabilities,
   isCreditedTopupStatus,
   isPendingTopupStatus,
 } from '../services/paymentGatewayService';
@@ -57,11 +57,11 @@ import {
   superAdminReverseTopupRequest,
   superAdminReviewTopupRequest,
   superAdminReviewWithdrawalRequest,
-  uploadPhonePeQrFile,
 } from '../services/walletService';
 import {
   KillRewardRequest,
   KillRewardStatus,
+  PaymentProviderMode,
   WalletTopupRequest,
   WalletWithdrawalRequest,
 } from '../types';
@@ -79,14 +79,20 @@ export const SuperAdminPage: React.FC = () => {
   const [killRewardRequests, setKillRewardRequests] = useState<KillRewardRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // PhonePe Scanner Settings (Owner / Super Admin Exclusive)
+  // Direct UPI & Payment Gateway Settings (Owner / Super Admin Exclusive)
   const [qrImageUrl, setQrImageUrl] = useState(DEFAULT_PHONEPE_QR_URL);
   const [upiId, setUpiId] = useState('');
   const [merchantName, setMerchantName] = useState(DEFAULT_PHONEPE_MERCHANT);
   const [bankAccountHint, setBankAccountHint] = useState(DEFAULT_BANK_ACCOUNT_HINT);
   const [paymentNote, setPaymentNote] = useState(DEFAULT_PHONEPE_NOTE);
+  const [verificationMode, setVerificationMode] = useState<PaymentProviderMode>('manual_upi');
+  const [minRechargeAmount, setMinRechargeAmount] = useState(10);
+  const [maxRechargeAmount, setMaxRechargeAmount] = useState(50000);
+  const [rechargeFeeFlat, setRechargeFeeFlat] = useState(0);
+  const [rechargeFeePercent, setRechargeFeePercent] = useState(0);
+  const [upiIntentEnabled, setUpiIntentEnabled] = useState(true);
+  const [gatewayCaps, setGatewayCaps] = useState<GatewayCapabilities | null>(null);
   const [scannerEnabled, setScannerEnabled] = useState(true);
-  const [uploadingQr, setUploadingQr] = useState(false);
   const [savingScanner, setSavingScanner] = useState(false);
 
   // Top-up & Withdrawal Request Review
@@ -151,8 +157,15 @@ export const SuperAdminPage: React.FC = () => {
         setMerchantName(phonePeCfg.merchantName || DEFAULT_PHONEPE_MERCHANT);
         setBankAccountHint(phonePeCfg.bankAccountHint || DEFAULT_BANK_ACCOUNT_HINT);
         setPaymentNote(phonePeCfg.note || DEFAULT_PHONEPE_NOTE);
+        setVerificationMode(phonePeCfg.verificationMode || 'manual_upi');
+        setMinRechargeAmount(phonePeCfg.minAmount ?? 10);
+        setMaxRechargeAmount(phonePeCfg.maxAmount ?? 50000);
+        setRechargeFeeFlat(phonePeCfg.feeFlat ?? 0);
+        setRechargeFeePercent(phonePeCfg.feePercent ?? 0);
+        setUpiIntentEnabled(phonePeCfg.upiIntentEnabled !== false);
         setScannerEnabled(Boolean(phonePeCfg.enabled));
       }
+      void fetchGatewayCapabilities().then(setGatewayCaps);
     } catch (err) {
       showToast(getErrorMessage(err, 'Failed to load owner console data.'), 'error');
     } finally {
@@ -170,6 +183,12 @@ export const SuperAdminPage: React.FC = () => {
       setMerchantName(cfg.merchantName || DEFAULT_PHONEPE_MERCHANT);
       setBankAccountHint(cfg.bankAccountHint || DEFAULT_BANK_ACCOUNT_HINT);
       setPaymentNote(cfg.note || DEFAULT_PHONEPE_NOTE);
+      setVerificationMode(cfg.verificationMode || 'manual_upi');
+      setMinRechargeAmount(cfg.minAmount ?? 10);
+      setMaxRechargeAmount(cfg.maxAmount ?? 50000);
+      setRechargeFeeFlat(cfg.feeFlat ?? 0);
+      setRechargeFeePercent(cfg.feePercent ?? 0);
+      setUpiIntentEnabled(cfg.upiIntentEnabled !== false);
       setScannerEnabled(Boolean(cfg.enabled));
     });
     const unsubTopups = subscribeAllTopupRequests((items) => {
@@ -194,7 +213,7 @@ export const SuperAdminPage: React.FC = () => {
     return (
       <EmptyState
         title="Owner / Super Admin Access Only"
-        description="Only the verified platform Owner (Super Admin) can manage the PhonePe scanner, approve wallet deposits, or change admin roles."
+        description="Only the verified platform Owner (Super Admin) can manage direct UPI payment settings, approve wallet deposits, or change admin roles."
         action={
           <Link
             to="/"
@@ -207,48 +226,39 @@ export const SuperAdminPage: React.FC = () => {
     );
   }
 
-  const handleQrFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingQr(true);
-    try {
-      const url = await uploadPhonePeQrFile(file);
-      setQrImageUrl(url);
-      showToast('PhonePe QR image ready. Click Save Scanner to publish.', 'success');
-    } catch (err) {
-      showToast(getErrorMessage(err, 'Failed to process QR image.'), 'error');
-    } finally {
-      setUploadingQr(false);
-      e.target.value = '';
-    }
-  };
-
   const handleSavePhonePeScanner = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingScanner(true);
     try {
       await savePhonePeConfig({
         superAdminUid: profile.uid,
-        qrImageUrl,
+        qrImageUrl: qrImageUrl || DEFAULT_PHONEPE_QR_URL,
         upiId,
         merchantName,
         bankAccountHint,
         note: paymentNote,
+        verificationMode,
+        minAmount: minRechargeAmount,
+        maxAmount: maxRechargeAmount,
+        feeFlat: rechargeFeeFlat,
+        feePercent: rechargeFeePercent,
+        upiIntentEnabled,
+        qrFallbackEnabled: false,
         enabled: scannerEnabled,
       });
       await writeAdminAuditLog({
         actorId: profile.uid,
         actorEmail: privateAccount?.email || 'super_admin',
         actorRole: 'super_admin',
-        action: 'update_phonepe_scanner',
+        action: 'update_payment_settings',
         targetType: 'paymentSettings',
         targetId: 'phonepe',
-        details: `merchant=${merchantName}, enabled=${scannerEnabled}, upi=${upiId || 'none'}`,
+        details: `mode=${verificationMode}, limits=${minRechargeAmount}-${maxRechargeAmount}, fee=${rechargeFeeFlat}+${rechargeFeePercent}%, intent=${upiIntentEnabled}, enabled=${scannerEnabled}, upi=${upiId || 'none'}`,
       });
-      showToast('PhonePe scanner saved and live in player wallets.', 'success');
+      showToast('Payment settings saved and live in player wallets.', 'success');
       await loadSuperAdmin();
     } catch (err) {
-      showToast(getErrorMessage(err, 'Failed to save PhonePe scanner.'), 'error');
+      showToast(getErrorMessage(err, 'Failed to save payment settings.'), 'error');
     } finally {
       setSavingScanner(false);
     }
@@ -256,8 +266,8 @@ export const SuperAdminPage: React.FC = () => {
 
   const handleDeletePhonePeScanner = async () => {
     const ok = await confirm({
-      title: 'Disable PhonePe Scanner',
-      message: 'Disable the PhonePe QR scanner in player wallets?',
+      title: 'Disable Add Money',
+      message: 'Disable direct UPI Add Money in player wallets?',
       confirmLabel: 'Disable',
       destructive: true,
     });
@@ -269,15 +279,15 @@ export const SuperAdminPage: React.FC = () => {
         actorId: profile.uid,
         actorEmail: privateAccount?.email || 'super_admin',
         actorRole: 'super_admin',
-        action: 'delete_phonepe_scanner',
+        action: 'disable_payment_settings',
         targetType: 'paymentSettings',
         targetId: 'phonepe',
-        details: 'Disabled PhonePe QR scanner config',
+        details: 'Disabled direct UPI Add Money config',
       });
-      showToast('PhonePe scanner disabled in player wallets.', 'info');
+      showToast('Add Money disabled in player wallets.', 'info');
       await loadSuperAdmin();
     } catch (err) {
-      showToast(getErrorMessage(err, 'Failed to disable scanner.'), 'error');
+      showToast(getErrorMessage(err, 'Failed to disable Add Money.'), 'error');
     }
   };
 
@@ -641,7 +651,7 @@ export const SuperAdminPage: React.FC = () => {
               Owner &amp; Super Admin Control
             </h2>
             <p className="text-xs text-sky-100/85 mt-0.5">
-              UPI QR scanner, deposit approvals, withdrawals &amp; platform controls
+              Direct UPI settings, deposit approvals, withdrawals &amp; platform controls
             </p>
           </div>
         </div>
@@ -708,7 +718,7 @@ export const SuperAdminPage: React.FC = () => {
             Payout Mode
           </p>
           <p className="text-xs text-[#102A43] font-extrabold mt-0.5">
-            Manual UPI + UTR
+            Direct UPI
           </p>
           <p className="text-[10px] text-[#4A607A] truncate">
             {bankAccountHint || 'Linked Bank'}
@@ -720,9 +730,9 @@ export const SuperAdminPage: React.FC = () => {
         <SkeletonRows rows={6} />
       ) : (
         <>
-          {/* EXCLUSIVE PHONEPE SCANNER & DEPOSIT APPROVALS */}
+          {/* EXCLUSIVE DIRECT UPI & DEPOSIT APPROVALS */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* PhonePe Scanner Upload & Config */}
+            {/* Direct UPI & Payment Gateway Config */}
             <form
               onSubmit={handleSavePhonePeScanner}
               className="lg:col-span-5 cz-glass relative overflow-hidden rounded-2xl p-5 space-y-4 h-fit"
@@ -730,60 +740,34 @@ export const SuperAdminPage: React.FC = () => {
               <div className="absolute inset-x-0 top-0 h-1 cz-rainbow-bar" />
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                  <QrCode className="w-5 h-5 text-[#168BFF]" />
-                  My PhonePe Scanner
+                  <IndianRupee className="w-5 h-5 text-[#168BFF]" />
+                  Direct UPI &amp; Payment Settings
                 </h3>
                 <span className="text-[11px] font-semibold text-[#168BFF]">Owner Only</span>
               </div>
               <p className="text-xs text-[#5A7184]">
-                Upload your PhonePe QR code here. Only your Super Admin account can edit this scanner.
+                Configure merchant UPI ID, recharge limits, optional convenience fees, and gateway verification mode.
               </p>
 
-              {/* QR Upload + Live Preview */}
-              <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
-                <div className="w-36 rounded-xl bg-black border border-[#B6D4F3] p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                  {isSafeImageUrl(qrImageUrl) ? (
-                    <img
-                      src={qrImageUrl}
-                      alt="PhonePe QR Scanner"
-                      className="w-full h-auto object-contain rounded-lg"
-                    />
-                  ) : (
-                    <div className="h-32 flex flex-col items-center justify-center text-center text-[#5A7184] space-y-1">
-                      <QrCode className="w-8 h-8 mx-auto" />
-                      <p className="text-[10px] font-semibold">No QR Uploaded</p>
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 w-full space-y-2.5">
-                  <label className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5] transition-colors cursor-pointer">
-                    <Upload className="w-4 h-4" />
-                    {uploadingQr ? 'Processing QR...' : 'Upload PhonePe QR'}
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={handleQrFileChange}
-                      disabled={uploadingQr}
-                      className="hidden"
-                    />
-                  </label>
-                  <p className="text-[11px] text-[#5A7184]">
-                    PNG, JPEG, or WebP from gallery/PC (auto-optimized for fast scan).
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs text-[#5A7184] mb-1">
-                  Or Direct QR Image URL (HTTPS)
-                </label>
-                <input
-                  type="text"
-                  value={qrImageUrl.startsWith('data:') ? '' : qrImageUrl}
-                  onChange={(e) => setQrImageUrl(e.target.value)}
-                  placeholder={qrImageUrl.startsWith('data:') ? 'Uploaded QR image ready' : 'https://...'}
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-mono"
-                />
+              {/* Server Gateway Readiness Status (No Secrets Exposed) */}
+              <div
+                className={`rounded-xl border px-3.5 py-2.5 text-[11px] space-y-1 ${
+                  gatewayCaps?.gatewayConfigured
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : 'bg-amber-50 border-amber-200 text-amber-900'
+                }`}
+              >
+                <p className="font-bold flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  {gatewayCaps?.gatewayConfigured
+                    ? `Gateway Ready: ${gatewayCaps.activeProvider.toUpperCase()}`
+                    : 'Gateway Keys Not Configured — Direct UPI Intent Active'}
+                </p>
+                <p className="opacity-85">
+                  {gatewayCaps?.gatewayConfigured
+                    ? 'Server-side order creation and webhook signature verification are active.'
+                    : 'Add RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET / RAZORPAY_WEBHOOK_SECRET (or Cashfree equivalents) in server Secrets to enable automated gateway orders.'}
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -834,36 +818,122 @@ export const SuperAdminPage: React.FC = () => {
                     maxLength={300}
                     value={paymentNote}
                     onChange={(e) => setPaymentNote(e.target.value)}
-                    placeholder="Scan & pay via UPI, then submit your 12-digit Bank UTR."
+                    placeholder="Pay securely using your preferred UPI app. Status updates automatically once verified."
                     className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-[#102A43] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={scannerEnabled}
-                  onChange={(e) => setScannerEnabled(e.target.checked)}
-                  className="accent-[#168BFF]"
-                />
-                Show PhonePe Add-Money option in Player Wallets
-              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-[#5A7184] mb-1">
+                    Verification Mode
+                  </label>
+                  <select
+                    value={verificationMode}
+                    onChange={(e) => setVerificationMode(e.target.value as PaymentProviderMode)}
+                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-semibold text-[#102A43]"
+                  >
+                    <option value="manual_upi">Direct UPI Intent + Bank Verify</option>
+                    <option value="razorpay">Razorpay Gateway Auto-Verify</option>
+                    <option value="cashfree">Cashfree Gateway Auto-Verify</option>
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs text-[#5A7184] mb-1">Min (₹)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50000}
+                      value={minRechargeAmount}
+                      onChange={(e) =>
+                        setMinRechargeAmount(Math.max(1, Math.min(50000, Math.trunc(Number(e.target.value) || 1))))
+                      }
+                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-2.5 py-2 text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#5A7184] mb-1">Max (₹)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50000}
+                      value={maxRechargeAmount}
+                      onChange={(e) =>
+                        setMaxRechargeAmount(Math.max(minRechargeAmount, Math.min(50000, Math.trunc(Number(e.target.value) || 100))))
+                      }
+                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-2.5 py-2 text-xs font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-[#5A7184] mb-1">Flat Fee (₹)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={500}
+                    value={rechargeFeeFlat}
+                    onChange={(e) =>
+                      setRechargeFeeFlat(Math.max(0, Math.min(500, Math.trunc(Number(e.target.value) || 0))))
+                    }
+                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#5A7184] mb-1">Fee Percent (%)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10}
+                    step="0.1"
+                    value={rechargeFeePercent}
+                    onChange={(e) =>
+                      setRechargeFeePercent(Math.max(0, Math.min(10, Number(e.target.value) || 0)))
+                    }
+                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-0.5">
+                <label className="flex items-center gap-2 text-xs text-[#102A43] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={scannerEnabled}
+                    onChange={(e) => setScannerEnabled(e.target.checked)}
+                    className="accent-[#168BFF]"
+                  />
+                  Enable Add Money in Player Wallets
+                </label>
+                <label className="flex items-center gap-2 text-xs text-[#102A43] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={upiIntentEnabled}
+                    onChange={(e) => setUpiIntentEnabled(e.target.checked)}
+                    className="accent-[#168BFF]"
+                  />
+                  Enable Direct UPI App Launch (GPay, PhonePe, Paytm, BHIM)
+                </label>
+              </div>
 
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  disabled={savingScanner || uploadingQr || !isSafeImageUrl(qrImageUrl)}
+                  disabled={savingScanner}
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm hover:bg-[#0E77E5] disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
-                  {savingScanner ? 'Saving...' : 'Save Scanner'}
+                  {savingScanner ? 'Saving...' : 'Save Payment Settings'}
                 </button>
-                {qrImageUrl && (
+                {scannerEnabled && (
                   <button
                     type="button"
                     onClick={handleDeletePhonePeScanner}
-                    aria-label="Remove PhonePe Scanner"
+                    aria-label="Disable Direct UPI Add Money"
                     className="p-2.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600/25 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />

@@ -57,7 +57,7 @@ export const SupportPage: React.FC = () => {
         action={
           <Link
             to="/auth"
-            className="inline-flex px-5 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm"
+            className="inline-flex px-5 py-2.5 min-h-[44px] items-center rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors"
           >
             Sign In
           </Link>
@@ -94,32 +94,27 @@ export const SupportPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="cz-hero-navy relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white">
-        <div className="absolute inset-x-0 top-0 h-[3px] cz-rainbow-bar" />
-        <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7DD3FC]">
-          Help Desk &amp; Disputes
-        </p>
-        <h2 className="font-display text-3xl font-extrabold text-white mt-0.5">
-          Player Support Center
+      <div>
+        <h2 className="font-display text-2xl font-bold text-slate-900">
+          Support Center
         </h2>
-        <p className="text-xs text-sky-100/85 mt-1">
+        <p className="text-xs text-slate-500 mt-0.5">
           Submit complaints, report suspicious activity, or get technical help
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 cz-glass relative overflow-hidden rounded-2xl p-5 space-y-4 h-fit"
+          className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-4 h-fit"
         >
-          <div className="absolute inset-x-0 top-0 h-1 cz-rainbow-bar" />
-          <h3 className="font-display text-xl font-bold text-[#0F1D35]">New Support Request</h3>
+          <h3 className="font-display text-lg font-bold text-slate-900">New Support Request</h3>
           <div>
-            <label className="block text-xs text-[#5A7184] mb-1.5">Category</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">Category</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as SupportReport['category'])}
-              className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43]"
+              className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB]"
             >
               <option value="complaint">Tournament Complaint</option>
               <option value="suspicious_activity">Report Suspicious Activity / Cheating</option>
@@ -128,7 +123,7 @@ export const SupportPage: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-[#5A7184] mb-1.5">Subject</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">Subject</label>
             <input
               type="text"
               required
@@ -137,11 +132,11 @@ export const SupportPage: React.FC = () => {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Summary of the issue"
-              className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3.5 py-2.5 text-sm text-[#102A43]"
+              className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB]"
             />
           </div>
           <div>
-            <label className="block text-xs text-[#5A7184] mb-1.5">Details</label>
+            <label className="block text-xs font-medium text-slate-600 mb-1.5">Details</label>
             <textarea
               required
               minLength={10}
@@ -150,13 +145,13 @@ export const SupportPage: React.FC = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Include match ID, player username/UID, and relevant context..."
-              className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg p-3.5 text-sm text-[#102A43]"
+              className="w-full bg-white border border-slate-300 rounded-lg p-3.5 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB]"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl cz-grad-brand text-white font-extrabold text-sm hover:opacity-95 shadow-sm disabled:opacity-50 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm disabled:opacity-50 cursor-pointer transition-colors"
           >
             <Send className="w-4 h-4" />
             {submitting ? 'Submitting...' : 'Submit Ticket'}
@@ -165,7 +160,7 @@ export const SupportPage: React.FC = () => {
 
         <div className="lg:col-span-7 space-y-6">
           <section className="space-y-3">
-            <h3 className="font-display text-xl font-bold text-[#0F1D35]">My Support Tickets</h3>
+            <h3 className="font-display text-lg font-bold text-slate-900">My Support Tickets</h3>
             {loading ? (
               <SkeletonRows rows={3} />
             ) : reports.length === 0 ? (
@@ -174,21 +169,20 @@ export const SupportPage: React.FC = () => {
                 description="Your submitted support requests and admin responses will appear here."
               />
             ) : (
-              <div className="cz-glass relative overflow-hidden rounded-2xl divide-y divide-[#DCE9F8]/70">
-                <div className="h-1 w-full cz-rainbow-bar" />
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
                 {reports.map((rep) => (
                   <div key={rep.id} className="p-5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-[#102A43]">{rep.subject}</p>
+                      <p className="text-sm font-semibold text-slate-900">{rep.subject}</p>
                       <StatusLabel status={rep.status} />
                     </div>
-                    <p className="text-xs text-[#5A7184]">
+                    <p className="text-xs text-slate-500">
                       {rep.category.replace(/_/g, ' ')} · {formatDateTime(rep.createdAt)}
                     </p>
-                    <p className="text-sm text-[#5A7184] leading-relaxed">{rep.description}</p>
+                    <p className="text-sm text-slate-600 leading-relaxed">{rep.description}</p>
                     {rep.adminResponse && (
-                      <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-lg p-3 text-xs text-[#102A43] mt-2">
-                        <span className="text-[#168BFF] font-semibold">Admin Response: </span>
+                      <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-900 mt-2">
+                        <span className="text-[#2563EB] font-semibold">Admin Response: </span>
                         {rep.adminResponse}
                       </div>
                     )}
@@ -199,26 +193,26 @@ export const SupportPage: React.FC = () => {
           </section>
 
           <section className="space-y-3">
-            <h3 className="font-display text-xl font-bold text-[#102A43]">
+            <h3 className="font-display text-lg font-bold text-slate-900">
               My Result Disputes
             </h3>
             {disputes.length === 0 ? (
-              <p className="text-xs text-[#5A7184]">
+              <p className="text-xs text-slate-500">
                 No result disputes filed. Disputes can be initiated from My Matches.
               </p>
             ) : (
-              <div className="bg-white border border-[#DCE9F8] rounded-xl divide-y divide-[#EBF2FA]">
+              <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
                 {disputes.map((dsp) => (
                   <div key={dsp.id} className="p-4 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[#5A7184]">
+                      <span className="font-mono text-xs text-slate-500">
                         Result {dsp.resultId}
                       </span>
                       <StatusLabel status={dsp.status} />
                     </div>
-                    <p className="text-sm text-[#102A43]">{dsp.reason}</p>
+                    <p className="text-sm text-slate-900">{dsp.reason}</p>
                     {dsp.resolutionNote && (
-                      <p className="text-xs text-[#168BFF]">
+                      <p className="text-xs text-[#2563EB]">
                         Resolution: {dsp.resolutionNote}
                       </p>
                     )}

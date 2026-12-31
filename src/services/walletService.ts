@@ -45,7 +45,7 @@ export const DEFAULT_PHONEPE_QR_URL =
   '/assets/aistudio/MY_QR_PAGE_AccountQRCodeIndian_Bank_-_5575_DARK_THEME_f231c55d.png';
 export const DEFAULT_PHONEPE_MERCHANT = 'Mrs Nurasa Khatoon';
 export const DEFAULT_PHONEPE_NOTE =
-  'Scan & pay via PhonePe, GPay, Paytm, FamPay, or any UPI app — then submit your 12-digit Bank UTR/RRN below.';
+  'Select an amount and pay directly via Google Pay, PhonePe, Paytm, BHIM, or any UPI app.';
 export const DEFAULT_BANK_ACCOUNT_HINT = 'Indian Bank (...5575)';
 
 export function buildDefaultPhonePeConfig(): PaymentSettings {
@@ -57,6 +57,8 @@ export function buildDefaultPhonePeConfig(): PaymentSettings {
     bankAccountHint: DEFAULT_BANK_ACCOUNT_HINT,
     verificationMode: 'manual_upi',
     gatewayActive: false,
+    upiIntentEnabled: true,
+    qrFallbackEnabled: false,
     enabled: true,
     updatedBy: 'owner',
     updatedAt: Timestamp.now(),
@@ -369,22 +371,33 @@ export async function savePhonePeConfig(params: {
   note?: string;
   bankAccountHint?: string;
   verificationMode?: PaymentProviderMode;
+  minAmount?: number;
+  maxAmount?: number;
+  feeFlat?: number;
+  feePercent?: number;
+  upiIntentEnabled?: boolean;
+  qrFallbackEnabled?: boolean;
   enabled: boolean;
 }): Promise<void> {
-  const cleanUrl = params.qrImageUrl.trim();
+  const rawUrl = (params.qrImageUrl || '').trim();
+  const cleanUrl = isSafeImageUrl(rawUrl) ? rawUrl : DEFAULT_PHONEPE_QR_URL;
   const cleanName = params.merchantName.trim().slice(0, 80);
   const cleanUpi = (params.upiId || '').trim().slice(0, 100);
   const cleanNote = (params.note || '').trim().slice(0, 300);
   const cleanHint = (params.bankAccountHint || '').trim().slice(0, 80);
+  const minAmount = Math.max(1, Math.min(50000, Math.trunc(params.minAmount ?? 10)));
+  const maxAmount = Math.max(minAmount, Math.min(50000, Math.trunc(params.maxAmount ?? 50000)));
+  const feeFlat = Math.max(0, Math.min(500, Math.trunc(params.feeFlat ?? 0)));
+  const feePercentRaw = Number(params.feePercent ?? 0);
+  const feePercent = Number.isFinite(feePercentRaw)
+    ? Math.max(0, Math.min(10, Math.round(feePercentRaw * 100) / 100))
+    : 0;
 
   if (cleanName.length < 2) {
     throw new Error('Merchant / receiver name must be at least 2 characters.');
   }
   if (cleanUpi && !isValidUpiId(cleanUpi)) {
     throw new Error('Receiver UPI ID format is invalid (e.g. name@ybl or merchant@okaxis).');
-  }
-  if (!isSafeImageUrl(cleanUrl)) {
-    throw new Error('Please upload a valid QR scanner image or provide a valid HTTPS image URL.');
   }
 
   const payload: Record<string, unknown> = {
@@ -394,6 +407,12 @@ export async function savePhonePeConfig(params: {
     enabled: Boolean(params.enabled),
     verificationMode: params.verificationMode || 'manual_upi',
     gatewayActive: false,
+    minAmount,
+    maxAmount,
+    feeFlat,
+    feePercent,
+    upiIntentEnabled: params.upiIntentEnabled !== false,
+    qrFallbackEnabled: false,
     updatedBy: params.superAdminUid,
     updatedAt: serverTimestamp(),
   };
@@ -418,6 +437,12 @@ export async function deletePhonePeConfig(superAdminUid = 'owner'): Promise<void
       bankAccountHint: DEFAULT_BANK_ACCOUNT_HINT,
       verificationMode: 'manual_upi',
       gatewayActive: false,
+      minAmount: 10,
+      maxAmount: 50000,
+      feeFlat: 0,
+      feePercent: 0,
+      upiIntentEnabled: true,
+      qrFallbackEnabled: false,
       enabled: false,
       updatedBy: superAdminUid,
       updatedAt: serverTimestamp(),

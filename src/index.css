@@ -2,53 +2,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Outfit", "Plus Jakarta Sans", sans-serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Unified Signature Combo: Midnight Navy + Royal Sapphire + Electric Violet */
-  --color-cz-navy: #0F1D35;
-  --color-cz-indigo-dark: #172B52;
+  /* Clean Minimal Palette: White Surface + Slate Ink + Single Royal Blue Accent */
+  --color-cz-navy: #0F172A;
+  --color-cz-indigo-dark: #1E293B;
   --color-cz-royal: #2563EB;
-  --color-cz-indigo: #4F46E5;
-  --color-cz-violet: #7C3AED;
-  --color-cz-sky: #38BDF8;
+  --color-cz-indigo: #2563EB;
+  --color-cz-violet: #2563EB;
+  --color-cz-sky: #3B82F6;
 
   /* Compatible semantic aliases */
   --color-sky-primary: #2563EB;
-  --color-sky-primary-hover: #4F46E5;
-  --color-sky-secondary: #38BDF8;
-  --color-sky-light: #E8F0FE;
-  --color-navy-dark: #0F1D35;
-  --color-canvas: #EEF3FF;
+  --color-sky-primary-hover: #1D4ED8;
+  --color-sky-secondary: #3B82F6;
+  --color-sky-light: #EFF6FF;
+  --color-navy-dark: #0F172A;
+  --color-canvas: #F8FAFC;
   --color-card-bg: #FFFFFF;
-  --color-ink-primary: #0F1D35;
-  --color-ink-muted: #4B5D79;
-  --color-border-soft: rgba(79, 70, 229, 0.16);
+  --color-ink-primary: #0F172A;
+  --color-ink-muted: #64748B;
+  --color-border-soft: #E2E8F0;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html,
   body {
     font-family: var(--font-sans);
-    font-weight: 500;
-    letter-spacing: 0.005em;
-    color: #0F1D35;
+    font-weight: 400;
+    color: #0F172A;
     overflow-x: hidden;
     max-width: 100%;
-    background-color: #EEF3FF;
-    background-image:
-      radial-gradient(at 8% 4%, rgba(56, 189, 248, 0.22) 0px, transparent 48%),
-      radial-gradient(at 92% 6%, rgba(124, 58, 237, 0.18) 0px, transparent 46%),
-      radial-gradient(at 50% 96%, rgba(37, 99, 235, 0.14) 0px, transparent 52%),
-      linear-gradient(155deg, #EEF4FF 0%, #EAEFFF 46%, #EFEAFF 100%);
-    background-attachment: fixed;
+    background-color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
+  h1,
+  h2,
+  h3,
   .font-display {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
   }
 
   .tabular-nums {
@@ -56,116 +61,130 @@
   }
 }
 
-/* Smooth Unified Sapphire-Indigo-Violet Canvas */
-.cz-rainbow-canvas {
-  background-color: #EEF3FF;
-  background-image:
-    radial-gradient(at 8% 4%, rgba(56, 189, 248, 0.22) 0px, transparent 48%),
-    radial-gradient(at 92% 6%, rgba(124, 58, 237, 0.18) 0px, transparent 46%),
-    radial-gradient(at 50% 96%, rgba(37, 99, 235, 0.14) 0px, transparent 52%),
-    linear-gradient(155deg, #EEF4FF 0%, #EAEFFF 46%, #EFEAFF 100%);
-  background-attachment: fixed;
+/* Smooth horizontal filter/tab strips without clunky scrollbar chrome */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-/* Deep Midnight Navy + Royal Sapphire + Violet Canvas for Auth & Sign Up */
-.cz-auth-canvas {
-  background-color: #0F1D35;
-  background-image:
-    radial-gradient(at 12% 10%, rgba(56, 189, 248, 0.28) 0px, transparent 50%),
-    radial-gradient(at 88% 14%, rgba(124, 58, 237, 0.34) 0px, transparent 50%),
-    radial-gradient(at 50% 92%, rgba(37, 99, 235, 0.28) 0px, transparent 52%),
-    linear-gradient(145deg, #0B1528 0%, #14254A 52%, #1E1B4B 100%);
+/* Silky animated fill bar for tournament slots & payment steps */
+@keyframes cz-bar-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
 }
 
-/* Signature Brand Accent Bar (Sky → Royal → Indigo → Violet) */
-.cz-rainbow-bar {
+.cz-bar-fill {
+  position: relative;
+  overflow: hidden;
+  transition: width 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease;
+}
+
+.cz-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     90deg,
-    #38BDF8 0%,
-    #2563EB 35%,
-    #4F46E5 68%,
-    #7C3AED 100%
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
   );
+  animation: cz-bar-sheen 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
 }
 
-/* Premium Smooth Frosted Glass Card */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cz-bar-fill {
+    transition: none;
+  }
+  .cz-bar-fill::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Flat Neutral Canvas */
+.cz-rainbow-canvas {
+  background-color: #F8FAFC;
+}
+
+/* Clean Dark Slate Canvas for Auth & Sign Up */
+.cz-auth-canvas {
+  background-color: #0F172A;
+}
+
+/* Flattened accent bar (kept subtle for backwards compatibility across secondary views) */
+.cz-rainbow-bar {
+  background: transparent;
+}
+
+/* Flat Clean White Card */
 .cz-glass {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(79, 70, 229, 0.14);
-  box-shadow:
-    0 12px 30px -14px rgba(15, 29, 53, 0.14),
-    0 4px 12px -6px rgba(79, 70, 229, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-/* Unified Luxury Midnight Navy → Indigo → Violet Hero Surface */
+/* Solid Dark Slate Surface (keeps white text crisp & high-contrast wherever used) */
 .cz-hero-navy {
-  background-color: #0F1D35;
-  background-image:
-    radial-gradient(at 10% 18%, rgba(56, 189, 248, 0.26) 0px, transparent 52%),
-    radial-gradient(at 90% 20%, rgba(124, 58, 237, 0.30) 0px, transparent 52%),
-    linear-gradient(135deg, #0F1D35 0%, #172B52 48%, #2E1F63 100%);
-  box-shadow:
-    0 18px 38px -16px rgba(15, 29, 53, 0.45),
-    0 8px 20px -12px rgba(79, 70, 229, 0.32);
+  background-color: #0F172A;
+  border: 1px solid #1E293B;
 }
 
-/* Smooth Brand Gradient Utilities (all within the single Sapphire–Indigo–Violet family) */
+/* Single Primary Royal Blue Action Utilities */
 .cz-grad-brand {
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 52%, #7C3AED 100%);
+  background-color: #2563EB;
+}
+.cz-grad-brand:hover {
+  background-color: #1D4ED8;
 }
 .cz-grad-brand-soft {
-  background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
+  background-color: #2563EB;
 }
 .cz-grad-sky-royal {
-  background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
+  background-color: #2563EB;
 }
 .cz-grad-royal-purple {
-  background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+  background-color: #2563EB;
 }
 .cz-grad-navy-purple {
-  background: linear-gradient(135deg, #0F1D35 0%, #1E3A8A 55%, #4C1D95 100%);
+  background-color: #0F172A;
 }
 
-/* Signature Gradient Text */
+/* Plain High-Contrast Headings (no gradient text) */
 .cz-text-gradient-hero {
-  background: linear-gradient(90deg, #7DD3FC 0%, #A5B4FC 55%, #C4B5FD 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #93C5FD;
 }
 
 .cz-text-gradient-brand {
-  background: linear-gradient(90deg, #1D4ED8 0%, #4F46E5 55%, #7C3AED 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #0F172A;
 }
 
-/* Smooth Brand Scrollbar */
+/* Quiet Neutral Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(238, 243, 255, 0.75);
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #2563EB 0%, #7C3AED 100%);
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #1D4ED8 0%, #6D28D9 100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cz-rainbow-canvas,
-  .cz-auth-canvas {
-    background-attachment: scroll;
-  }
+  background: #94A3B8;
 }

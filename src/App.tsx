@@ -54,10 +54,13 @@ const TermsPage = lazy(() =>
 const WalletPage = lazy(() =>
   import('./pages/WalletPage').then((m) => ({ default: m.WalletPage }))
 );
+const WithdrawalsPage = lazy(() =>
+  import('./pages/WithdrawalsPage').then((m) => ({ default: m.WithdrawalsPage }))
+);
 
 const PageLoader: React.FC = () => (
   <div className="min-h-[40vh] flex items-center justify-center">
-    <div className="w-8 h-8 rounded-full border-2 border-[#38BDF8]/30 border-t-[#4F46E5] animate-spin" />
+    <div className="w-7 h-7 rounded-full border-2 border-slate-200 border-t-[#2563EB] animate-spin" />
   </div>
 );
 
@@ -66,9 +69,9 @@ const AppRoutes: React.FC = () => {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen cz-auth-canvas flex flex-col items-center justify-center gap-4 px-4">
+      <div className="min-h-screen bg-[#0F172A] flex flex-col items-center justify-center gap-4 px-4">
         <ClutchZoneLogo size="lg" showTagline inverted />
-        <div className="w-8 h-8 rounded-full border-2 border-white/25 border-t-[#38BDF8] animate-spin" />
+        <div className="w-7 h-7 rounded-full border-2 border-white/20 border-t-[#60A5FA] animate-spin" />
       </div>
     );
   }
@@ -171,6 +174,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/matches" element={<Navigate to="/auth" replace />} />
         <Route path="/teams" element={<Navigate to="/auth" replace />} />
         <Route path="/wallet" element={<Navigate to="/auth" replace />} />
+        <Route path="/withdrawals" element={<Navigate to="/auth" replace />} />
         <Route path="/notifications" element={<Navigate to="/auth" replace />} />
         <Route path="/support" element={<Navigate to="/auth" replace />} />
         <Route path="/profile" element={<Navigate to="/auth" replace />} />
@@ -198,6 +202,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/teams" element={<TeamsPage />} />
           <Route path="/leaderboard" element={<LeaderboardPage />} />
           <Route path="/wallet" element={<WalletPage />} />
+          <Route path="/withdrawals" element={<WithdrawalsPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/support" element={<SupportPage />} />
           <Route path="/profile" element={<ProfilePage />} />

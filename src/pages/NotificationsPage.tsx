@@ -39,7 +39,7 @@ export const NotificationsPage: React.FC = () => {
         action={
           <Link
             to="/auth"
-            className="inline-flex px-5 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors"
           >
             Sign In
           </Link>
@@ -50,16 +50,12 @@ export const NotificationsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="cz-hero-navy relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="absolute inset-x-0 top-0 h-[3px] cz-rainbow-bar" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7DD3FC]">
-            Live Match &amp; Wallet Alerts
-          </p>
-          <h2 className="font-display text-3xl font-extrabold text-white mt-0.5">
-            Notifications ({unreadCount} unread)
+          <h2 className="font-display text-2xl font-bold text-slate-900">
+            Notifications {unreadCount > 0 ? `(${unreadCount})` : ''}
           </h2>
-          <p className="text-xs text-sky-100/85 mt-1">{pushStatus}</p>
+          <p className="text-xs text-slate-500 mt-0.5">{pushStatus}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -91,7 +87,7 @@ export const NotificationsPage: React.FC = () => {
                   showToast(getErrorMessage(err, 'Failed to enable notifications.'), 'error');
                 }
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#168BFF] text-white text-xs font-bold hover:bg-[#0E77E5] cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#1D4ED8] transition-colors cursor-pointer"
             >
               <BellRing className="w-4 h-4" />
               Enable Alerts
@@ -111,9 +107,9 @@ export const NotificationsPage: React.FC = () => {
                   );
                 }
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#F0F7FF] border border-[#CFE2F7] text-xs font-semibold text-[#102A43] hover:bg-[#E0F2FE] cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              <CheckCheck className="w-4 h-4 text-[#168BFF]" />
+              <CheckCheck className="w-4 h-4 text-[#2563EB]" />
               Mark All as Read
             </button>
           )}
@@ -126,32 +122,33 @@ export const NotificationsPage: React.FC = () => {
           description="Registration confirmations, match reminders, room releases, and admin updates appear here."
         />
       ) : (
-        <div className="cz-glass relative overflow-hidden rounded-2xl divide-y divide-[#DCE9F8]/70">
-          <div className="h-1 w-full cz-rainbow-bar" />
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
           {notifications.map((item) => (
             <div
               key={item.id}
-              className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                item.read ? 'opacity-75' : ''
+              className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                item.read ? 'bg-white' : 'bg-[#EFF6FF]/40'
               }`}
             >
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-xs">
-                  <Bell className={`w-3.5 h-3.5 ${item.read ? 'text-[#5A7184]' : 'text-[#168BFF]'}`} />
-                  <span className="font-semibold text-[#102A43]">{item.title}</span>
-                  <span className="text-[#5A7184]">·</span>
-                  <span className="font-mono text-[11px] text-[#5A7184]">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <Bell className={`w-3.5 h-3.5 shrink-0 ${item.read ? 'text-slate-400' : 'text-[#2563EB]'}`} />
+                  <span className={`font-semibold ${item.read ? 'text-slate-700' : 'text-slate-900'}`}>
+                    {item.title}
+                  </span>
+                  <span className="text-slate-300">·</span>
+                  <span className="font-mono text-[11px] text-slate-500 tabular-nums">
                     {formatDateTime(item.createdAt)}
                   </span>
                 </div>
-                <p className="text-sm text-[#5A7184] leading-relaxed">{item.message}</p>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.message}</p>
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
                 {item.link && (
                   <Link
                     to={item.link}
-                    className="text-xs font-semibold text-[#168BFF] hover:underline"
+                    className="inline-flex items-center min-h-[36px] text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
                   >
                     Open
                   </Link>
@@ -169,7 +166,7 @@ export const NotificationsPage: React.FC = () => {
                         );
                       }
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#F0F7FF] text-xs font-medium text-[#102A43] hover:bg-[#E0F2FE] cursor-pointer"
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     Mark Read
                   </button>

@@ -122,6 +122,7 @@ import { formatDateTime, formatRupees, getErrorMessage } from '../utils/format';
 import { buildTransactionsCsv, filterWalletTransactions } from '../utils/walletAudit';
 import { EmptyState, SkeletonRows, StatusLabel } from '../components/common/UIPrimitives';
 import { AdminBannersTab } from '../components/admin/AdminBannersTab';
+import { AdminWithdrawalsTab } from '../components/admin/AdminWithdrawalsTab';
 
 type AdminTab =
   | 'tournaments'
@@ -129,6 +130,7 @@ type AdminTab =
   | 'matches'
   | 'results'
   | 'kill_rewards'
+  | 'withdrawals'
   | 'players'
   | 'support'
   | 'comms'
@@ -140,6 +142,7 @@ const VALID_ADMIN_TABS: readonly AdminTab[] = [
   'matches',
   'results',
   'kill_rewards',
+  'withdrawals',
   'players',
   'support',
   'comms',
@@ -1078,6 +1081,7 @@ export const AdminDashboardPage: React.FC = () => {
                   ? `Kill Rewards (${pendingKrRequests.length})`
                   : 'Kill Rewards',
             },
+            { id: 'withdrawals', label: 'Withdrawals (Demo)' },
             { id: 'players', label: 'Players & Wallet' },
             { id: 'support', label: 'Support & Disputes' },
             { id: 'comms', label: 'Announcements & Alerts' },
@@ -1110,6 +1114,9 @@ export const AdminDashboardPage: React.FC = () => {
         <>
           {/* HOME CAROUSEL BANNERS */}
           {activeTab === 'banners' && <AdminBannersTab />}
+
+          {/* DEMO WITHDRAWAL MANAGEMENT */}
+          {activeTab === 'withdrawals' && <AdminWithdrawalsTab />}
 
           {/* TAB 1: ADMIN-CONTROLLED TOURNAMENT SYSTEM */}
           {activeTab === 'tournaments' && (
@@ -2374,17 +2381,17 @@ export const AdminDashboardPage: React.FC = () => {
                 <div className="bg-white border border-[#93C5FD] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-bold text-[#102A43]">
-                      Owner PhonePe Scanner &amp; Deposit Approvals
+                      Owner Payment Settings &amp; Deposit Approvals
                     </p>
                     <p className="text-xs text-[#5A7184]">
-                      Upload your PhonePe QR scanner and approve player ₹ add-money requests (Super Admin only).
+                      Configure direct UPI payment settings and manage player ₹ deposit approvals (Super Admin only).
                     </p>
                   </div>
                   <Link
                     to="/super-admin"
                     className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5] shrink-0"
                   >
-                    Open Owner Scanner Panel →
+                    Open Payment Settings →
                   </Link>
                 </div>
               )}
