@@ -8,9 +8,9 @@ interface RouteSeoMeta {
 }
 
 const DEFAULT_SEO: RouteSeoMeta = {
-  title: 'CLUTCHZONE — Free Fire Esports Tournaments & Scrims',
+  title: 'CLUTCHZONE | Free Fire Esports Tournament App',
   description:
-    'Join CLUTCHZONE for competitive Free Fire tournaments, solo, duo & squad scrims, instant Room IDs, and verified UPI wallet payouts.',
+    'Download CLUTCHZONE Android APK and experience competitive Free Fire tournaments.',
   robots: 'index, follow, max-image-preview:large',
 };
 

@@ -360,3 +360,99 @@
   box-shadow: 0 24px 64px -22px rgba(2, 6, 23, 0.92), 0 0 36px -18px rgba(56, 189, 248, 0.28);
 }
 
+/* =====================================================================
+   SCOPED PUBLIC APK DOWNLOAD WEBSITE (.cz-site)
+   Palette: #080D19 canvas · #101A2C secondary · #14213A cards
+            #176BFF primary blue · #00D5FF cyan accent
+   Strictly scoped so zero existing app screens are affected.
+   ===================================================================== */
+
+.cz-site {
+  background-color: #080D19;
+  color: #FFFFFF;
+  color-scheme: dark;
+}
+
+.cz-site-card {
+  background: linear-gradient(180deg, #14213A 0%, #111C32 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 34px -22px rgba(0, 0, 0, 0.85);
+}
+
+.cz-site-card-hover {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cz-site-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 213, 255, 0.38);
+  box-shadow:
+    0 20px 44px -22px rgba(0, 0, 0, 0.92),
+    0 0 26px -14px rgba(0, 213, 255, 0.35);
+}
+
+.cz-site-btn-primary {
+  background: linear-gradient(95deg, #176BFF 0%, #0EA5E9 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(0, 213, 255, 0.32);
+  box-shadow:
+    0 12px 28px -12px rgba(23, 107, 255, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 150ms ease,
+    box-shadow 180ms ease;
+}
+
+.cz-site-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    0 16px 34px -10px rgba(0, 213, 255, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.cz-site-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+@keyframes cz-site-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cz-site-fade-up {
+  animation: cz-site-fade-up 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cz-site-delay-1 {
+  animation-delay: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-site-fade-up,
+  .cz-site-delay-1 {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .cz-site-card-hover,
+  .cz-site-btn-primary {
+    transition: none;
+  }
+  .cz-site-card-hover:hover,
+  .cz-site-btn-primary:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+
