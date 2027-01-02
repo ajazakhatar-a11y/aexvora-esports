@@ -217,7 +217,7 @@ export const SuperAdminPage: React.FC = () => {
         action={
           <Link
             to="/"
-            className="inline-flex px-5 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm"
+            className="inline-flex px-5 py-2.5 rounded-lg bg-[#0284C7] text-white font-bold text-sm"
           >
             Return to Home
           </Link>
@@ -637,10 +637,10 @@ export const SuperAdminPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div className="cz-hero-navy relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="absolute inset-x-0 top-0 h-[3px] cz-rainbow-bar" />
+      <div className="cz-glow-card relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="absolute inset-x-0 top-0 h-[3px] cz-glow-line" />
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl cz-grad-brand text-white flex items-center justify-center shrink-0 shadow-md">
+          <div className="w-12 h-12 rounded-xl cz-glow-btn text-white flex items-center justify-center shrink-0 shadow-md">
             <Crown className="w-6 h-6" />
           </div>
           <div>
@@ -667,30 +667,30 @@ export const SuperAdminPage: React.FC = () => {
 
       {/* Owner Live Payment & Payout Alerts */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="cz-glass relative overflow-hidden rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm">
+        <div className="cz-glow-card relative overflow-hidden rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm">
           <div className="absolute inset-x-0 top-0 h-1 bg-amber-500" />
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-[#4A607A] font-bold">
+            <p className="text-[11px] uppercase tracking-wider text-slate-300 font-bold">
               Deposits
             </p>
-            <p className="font-mono text-2xl font-extrabold text-amber-700 mt-0.5 tabular-nums">
+            <p className="font-mono text-2xl font-extrabold text-amber-300 mt-0.5 tabular-nums">
               {pendingTopupsCount}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-amber-950/35 text-amber-300 flex items-center justify-center shrink-0">
             <IndianRupee className="w-5 h-5" />
           </div>
         </div>
-        <div className="cz-glass relative overflow-hidden rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm">
+        <div className="cz-glow-card relative overflow-hidden rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#38BDF8] to-[#2563EB]" />
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-[#4A607A] font-bold">
+            <p className="text-[11px] uppercase tracking-wider text-slate-300 font-bold">
               Kill Payouts
             </p>
-            <p className="font-mono text-2xl font-extrabold text-[#2563EB] mt-0.5 tabular-nums">
+            <p className="font-mono text-2xl font-extrabold text-[#38BDF8] mt-0.5 tabular-nums">
               {pendingKrRequests.length}
             </p>
-            <p className="text-[10px] font-mono text-[#5A7184] tabular-nums">
+            <p className="text-[10px] font-mono text-slate-400 tabular-nums">
               {formatRupees(pendingKrTotalInr)} due
             </p>
           </div>
@@ -698,13 +698,13 @@ export const SuperAdminPage: React.FC = () => {
             <Crosshair className="w-5 h-5" />
           </div>
         </div>
-        <div className="cz-glass relative overflow-hidden rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm">
+        <div className="cz-glow-card relative overflow-hidden rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#4F46E5] to-[#7C3AED]" />
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-[#4A607A] font-bold">
+            <p className="text-[11px] uppercase tracking-wider text-slate-300 font-bold">
               Withdrawals
             </p>
-            <p className="font-mono text-2xl font-extrabold text-[#4F46E5] mt-0.5 tabular-nums">
+            <p className="font-mono text-2xl font-extrabold text-[#7DD3FC] mt-0.5 tabular-nums">
               {pendingWithdrawalsCount}
             </p>
           </div>
@@ -712,15 +712,15 @@ export const SuperAdminPage: React.FC = () => {
             <Landmark className="w-5 h-5" />
           </div>
         </div>
-        <div className="cz-glass relative overflow-hidden rounded-2xl p-4 flex flex-col justify-center shadow-sm">
-          <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
-          <p className="text-[11px] uppercase tracking-wider text-emerald-700 font-bold">
+        <div className="cz-glow-card relative overflow-hidden rounded-2xl p-4 flex flex-col justify-center shadow-sm">
+          <div className="absolute inset-x-0 top-0 h-1 bg-[#0284C7]" />
+          <p className="text-[11px] uppercase tracking-wider text-[#7DD3FC] font-bold">
             Payout Mode
           </p>
-          <p className="text-xs text-[#102A43] font-extrabold mt-0.5">
+          <p className="text-xs text-slate-100 font-extrabold mt-0.5">
             Direct UPI
           </p>
-          <p className="text-[10px] text-[#4A607A] truncate">
+          <p className="text-[10px] text-slate-300 truncate">
             {bankAccountHint || 'Linked Bank'}
           </p>
         </div>
@@ -735,17 +735,17 @@ export const SuperAdminPage: React.FC = () => {
             {/* Direct UPI & Payment Gateway Config */}
             <form
               onSubmit={handleSavePhonePeScanner}
-              className="lg:col-span-5 cz-glass relative overflow-hidden rounded-2xl p-5 space-y-4 h-fit"
+              className="lg:col-span-5 cz-glow-card relative overflow-hidden rounded-2xl p-5 space-y-4 h-fit"
             >
-              <div className="absolute inset-x-0 top-0 h-1 cz-rainbow-bar" />
+              <div className="absolute inset-x-0 top-0 h-1 cz-glow-line" />
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                  <IndianRupee className="w-5 h-5 text-[#168BFF]" />
+                <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                  <IndianRupee className="w-5 h-5 text-[#7DD3FC]" />
                   Direct UPI &amp; Payment Settings
                 </h3>
-                <span className="text-[11px] font-semibold text-[#168BFF]">Owner Only</span>
+                <span className="text-[11px] font-semibold text-[#7DD3FC]">Owner Only</span>
               </div>
-              <p className="text-xs text-[#5A7184]">
+              <p className="text-xs text-slate-400">
                 Configure merchant UPI ID, recharge limits, optional convenience fees, and gateway verification mode.
               </p>
 
@@ -753,8 +753,8 @@ export const SuperAdminPage: React.FC = () => {
               <div
                 className={`rounded-xl border px-3.5 py-2.5 text-[11px] space-y-1 ${
                   gatewayCaps?.gatewayConfigured
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : 'bg-amber-50 border-amber-200 text-amber-900'
+                    ? 'bg-[#0369A1]/22 border-[#38BDF8]/35 text-[#E0F2FE]'
+                    : 'bg-amber-950/35 border-amber-400/30 text-amber-200'
                 }`}
               >
                 <p className="font-bold flex items-center gap-1.5">
@@ -772,7 +772,7 @@ export const SuperAdminPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#5A7184] mb-1">Receiver / Merchant Name</label>
+                  <label className="block text-xs text-slate-400 mb-1">Receiver / Merchant Name</label>
                   <input
                     type="text"
                     required
@@ -781,25 +781,25 @@ export const SuperAdminPage: React.FC = () => {
                     value={merchantName}
                     onChange={(e) => setMerchantName(e.target.value)}
                     placeholder="CLUTCHZONE"
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#5A7184] mb-1">PhonePe UPI ID (Optional)</label>
+                  <label className="block text-xs text-slate-400 mb-1">PhonePe UPI ID (Optional)</label>
                   <input
                     type="text"
                     maxLength={100}
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
                     placeholder="yourname@ybl"
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#5A7184] mb-1">
+                  <label className="block text-xs text-slate-400 mb-1">
                     Linked Bank Account Hint
                   </label>
                   <input
@@ -808,31 +808,31 @@ export const SuperAdminPage: React.FC = () => {
                     value={bankAccountHint}
                     onChange={(e) => setBankAccountHint(e.target.value)}
                     placeholder="Indian Bank (...5575)"
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#5A7184] mb-1">Player Instructions</label>
+                  <label className="block text-xs text-slate-400 mb-1">Player Instructions</label>
                   <input
                     type="text"
                     maxLength={300}
                     value={paymentNote}
                     onChange={(e) => setPaymentNote(e.target.value)}
                     placeholder="Pay securely using your preferred UPI app. Status updates automatically once verified."
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#5A7184] mb-1">
+                  <label className="block text-xs text-slate-400 mb-1">
                     Verification Mode
                   </label>
                   <select
                     value={verificationMode}
                     onChange={(e) => setVerificationMode(e.target.value as PaymentProviderMode)}
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-semibold text-[#102A43]"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs font-semibold text-slate-100"
                   >
                     <option value="manual_upi">Direct UPI Intent + Bank Verify</option>
                     <option value="razorpay">Razorpay Gateway Auto-Verify</option>
@@ -841,7 +841,7 @@ export const SuperAdminPage: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs text-[#5A7184] mb-1">Min (₹)</label>
+                    <label className="block text-xs text-slate-400 mb-1">Min (₹)</label>
                     <input
                       type="number"
                       min={1}
@@ -850,11 +850,11 @@ export const SuperAdminPage: React.FC = () => {
                       onChange={(e) =>
                         setMinRechargeAmount(Math.max(1, Math.min(50000, Math.trunc(Number(e.target.value) || 1))))
                       }
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-2.5 py-2 text-xs font-mono"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-2.5 py-2 text-xs font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-[#5A7184] mb-1">Max (₹)</label>
+                    <label className="block text-xs text-slate-400 mb-1">Max (₹)</label>
                     <input
                       type="number"
                       min={1}
@@ -863,7 +863,7 @@ export const SuperAdminPage: React.FC = () => {
                       onChange={(e) =>
                         setMaxRechargeAmount(Math.max(minRechargeAmount, Math.min(50000, Math.trunc(Number(e.target.value) || 100))))
                       }
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-2.5 py-2 text-xs font-mono"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-2.5 py-2 text-xs font-mono"
                     />
                   </div>
                 </div>
@@ -871,7 +871,7 @@ export const SuperAdminPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#5A7184] mb-1">Flat Fee (₹)</label>
+                  <label className="block text-xs text-slate-400 mb-1">Flat Fee (₹)</label>
                   <input
                     type="number"
                     min={0}
@@ -880,11 +880,11 @@ export const SuperAdminPage: React.FC = () => {
                     onChange={(e) =>
                       setRechargeFeeFlat(Math.max(0, Math.min(500, Math.trunc(Number(e.target.value) || 0))))
                     }
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-mono"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#5A7184] mb-1">Fee Percent (%)</label>
+                  <label className="block text-xs text-slate-400 mb-1">Fee Percent (%)</label>
                   <input
                     type="number"
                     min={0}
@@ -894,27 +894,27 @@ export const SuperAdminPage: React.FC = () => {
                     onChange={(e) =>
                       setRechargeFeePercent(Math.max(0, Math.min(10, Number(e.target.value) || 0)))
                     }
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-mono"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs font-mono"
                   />
                 </div>
               </div>
 
               <div className="space-y-2 pt-0.5">
-                <label className="flex items-center gap-2 text-xs text-[#102A43] cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-slate-100 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={scannerEnabled}
                     onChange={(e) => setScannerEnabled(e.target.checked)}
-                    className="accent-[#168BFF]"
+                    className="accent-[#38BDF8]"
                   />
                   Enable Add Money in Player Wallets
                 </label>
-                <label className="flex items-center gap-2 text-xs text-[#102A43] cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-slate-100 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={upiIntentEnabled}
                     onChange={(e) => setUpiIntentEnabled(e.target.checked)}
-                    className="accent-[#168BFF]"
+                    className="accent-[#38BDF8]"
                   />
                   Enable Direct UPI App Launch (GPay, PhonePe, Paytm, BHIM)
                 </label>
@@ -924,7 +924,7 @@ export const SuperAdminPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={savingScanner}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm hover:bg-[#0E77E5] disabled:opacity-50 cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0284C7] text-white font-bold text-sm hover:bg-[#0369A1] disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   {savingScanner ? 'Saving...' : 'Save Payment Settings'}
@@ -934,7 +934,7 @@ export const SuperAdminPage: React.FC = () => {
                     type="button"
                     onClick={handleDeletePhonePeScanner}
                     aria-label="Disable Direct UPI Add Money"
-                    className="p-2.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600/25 cursor-pointer"
+                    className="p-2.5 rounded-lg bg-[#7F1D1D]/25 text-[#FCA5A5] hover:bg-rose-600/25 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -943,18 +943,18 @@ export const SuperAdminPage: React.FC = () => {
             </form>
 
             {/* Wallet Deposit Requests Queue */}
-            <section className="lg:col-span-7 bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-4">
+            <section className="lg:col-span-7 bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                    <IndianRupee className="w-5 h-5 text-[#168BFF]" />
+                  <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                    <IndianRupee className="w-5 h-5 text-[#7DD3FC]" />
                     UPI Deposit Requests ({pendingTopupsCount} Pending)
                   </h3>
-                  <p className="text-xs text-[#5A7184]">
+                  <p className="text-xs text-slate-400">
                     Check {bankAccountHint || 'your bank statement'} before approving — PhonePe, GPay, Paytm &amp; FamPay all settle directly into your bank.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg self-start">
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg self-start">
                   {(
                     [
                       ['pending', `Pending (${pendingTopupsCount})`],
@@ -970,8 +970,8 @@ export const SuperAdminPage: React.FC = () => {
                       onClick={() => setRequestFilter(val)}
                       className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
                         requestFilter === val
-                          ? 'bg-[#168BFF] text-white'
-                          : 'text-[#5A7184] hover:text-[#102A43]'
+                          ? 'bg-[#0284C7] text-white'
+                          : 'text-slate-400 hover:text-slate-100'
                       }`}
                     >
                       {label}
@@ -981,22 +981,22 @@ export const SuperAdminPage: React.FC = () => {
               </div>
 
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#5A7184] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
                   value={topupSearch}
                   onChange={(e) => setTopupSearch(e.target.value)}
                   placeholder="Search deposits by @username, UTR, or note..."
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-8 pr-3 py-2 text-xs text-[#102A43]"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-100"
                 />
               </div>
 
               {visibleTopups.length === 0 ? (
-                <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-8 text-center">
-                  <p className="text-sm font-semibold text-[#102A43]">
+                <div className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-xl p-8 text-center">
+                  <p className="text-sm font-semibold text-slate-100">
                     No Matching Deposit Requests
                   </p>
-                  <p className="text-xs text-[#5A7184] mt-1">
+                  <p className="text-xs text-slate-400 mt-1">
                     Player UPI payments matching the selected status or search will appear here.
                   </p>
                 </div>
@@ -1005,42 +1005,42 @@ export const SuperAdminPage: React.FC = () => {
                   {visibleTopups.map((req) => (
                     <div
                       key={req.id}
-                      className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-4 space-y-3"
+                      className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-xl p-4 space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="font-mono text-lg font-bold text-[#168BFF]">
+                            <span className="font-mono text-lg font-bold text-[#7DD3FC]">
                               {formatRupees(req.amount)}
                             </span>
-                            <span className="text-sm font-semibold text-[#102A43]">
+                            <span className="text-sm font-semibold text-slate-100">
                               @{req.username}
                             </span>
                             <StatusLabel status={req.status} />
                             {req.paymentMethod && (
-                              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white border border-[#CFE2F7] text-[#5A7184]">
+                              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#0B1426] border border-[#38BDF8]/22 text-slate-400">
                                 {req.paymentMethod}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs font-mono text-[#5A7184] mt-1">
-                            UTR: <strong className="text-[#102A43]">{req.utrNumber}</strong> ·{' '}
+                          <p className="text-xs font-mono text-slate-400 mt-1">
+                            UTR: <strong className="text-slate-100">{req.utrNumber}</strong> ·{' '}
                             {formatDateTime(req.createdAt)}
                           </p>
                           {req.note && (
-                            <p className="text-xs text-[#5A7184] mt-0.5">Note: {req.note}</p>
+                            <p className="text-xs text-slate-400 mt-0.5">Note: {req.note}</p>
                           )}
                           {req.rejectionReason && (
-                            <p className="text-xs text-rose-600 mt-0.5">
+                            <p className="text-xs text-[#F87171] mt-0.5">
                               Reason: {req.rejectionReason}
                             </p>
                           )}
                           {Array.isArray(req.statusHistory) && req.statusHistory.length > 0 && (
-                            <details className="mt-1.5 text-[11px] text-[#5A7184]">
-                              <summary className="cursor-pointer hover:text-[#102A43]">
+                            <details className="mt-1.5 text-[11px] text-slate-400">
+                              <summary className="cursor-pointer hover:text-slate-100">
                                 Status Timeline ({req.statusHistory.length})
                               </summary>
-                              <ul className="mt-1 pl-3 border-l border-[#CFE2F7] space-y-0.5 font-mono">
+                              <ul className="mt-1 pl-3 border-l border-[#38BDF8]/22 space-y-0.5 font-mono">
                                 {req.statusHistory.map((h, i) => (
                                   <li key={i}>
                                     {h.previousStatus} → {h.newStatus} ({h.actorRole}) · {h.reason}
@@ -1055,7 +1055,7 @@ export const SuperAdminPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setPreviewProofUrl(req.screenshotUrl || null)}
-                            className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-lg bg-white border border-[#CFE2F7] text-xs font-semibold text-[#168BFF] hover:bg-[#F0F7FF] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-lg bg-[#0B1426] border border-[#38BDF8]/22 text-xs font-semibold text-[#7DD3FC] hover:bg-[#0B1730] cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             View Proof
@@ -1064,7 +1064,7 @@ export const SuperAdminPage: React.FC = () => {
                       </div>
 
                       {isPendingTopupStatus(req.status) && (
-                        <div className="pt-2 border-t border-[#DCE9F8] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="pt-2 border-t border-[#38BDF8]/18 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <input
                             type="text"
                             value={rejectReasonMap[req.id] || ''}
@@ -1072,14 +1072,14 @@ export const SuperAdminPage: React.FC = () => {
                               setRejectReasonMap((prev) => ({ ...prev, [req.id]: e.target.value }))
                             }
                             placeholder="Rejection reason (if rejecting)"
-                            className="flex-1 bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs"
+                            className="flex-1 bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs"
                           />
                           <div className="flex items-center gap-2 shrink-0">
                             <button
                               type="button"
                               disabled={reviewingId === req.id}
                               onClick={() => handleReviewTopup(req, 'approved')}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5] disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0284C7] text-white font-bold text-xs hover:bg-[#0369A1] disabled:opacity-50 cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Approve {formatRupees(req.amount)}
@@ -1088,7 +1088,7 @@ export const SuperAdminPage: React.FC = () => {
                               type="button"
                               disabled={reviewingId === req.id}
                               onClick={() => handleReviewTopup(req, 'rejected')}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-100 text-rose-700 font-semibold text-xs hover:bg-rose-600/30 disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#7F1D1D]/35 text-[#FCA5A5] font-semibold text-xs hover:bg-rose-600/30 disabled:opacity-50 cursor-pointer"
                             >
                               <XCircle className="w-3.5 h-3.5" />
                               Reject
@@ -1098,7 +1098,7 @@ export const SuperAdminPage: React.FC = () => {
                       )}
 
                       {isCreditedTopupStatus(req.status) && (
-                        <div className="pt-2 border-t border-[#DCE9F8] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="pt-2 border-t border-[#38BDF8]/18 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <input
                             type="text"
                             value={reversalReasonMap[req.id] || ''}
@@ -1109,13 +1109,13 @@ export const SuperAdminPage: React.FC = () => {
                               }))
                             }
                             placeholder="Reason to reverse credit (e.g. bank statement shows unpaid)"
-                            className="flex-1 bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs"
+                            className="flex-1 bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs"
                           />
                           <button
                             type="button"
                             disabled={reviewingId === req.id}
                             onClick={() => handleReverseTopup(req)}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-100 border border-rose-300 text-rose-700 font-bold text-xs hover:bg-rose-600/30 disabled:opacity-50 shrink-0 cursor-pointer"
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7F1D1D]/35 border border-[#F87171]/40 text-[#FCA5A5] font-bold text-xs hover:bg-rose-600/30 disabled:opacity-50 shrink-0 cursor-pointer"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             Reverse Credit
@@ -1130,18 +1130,18 @@ export const SuperAdminPage: React.FC = () => {
           </div>
 
           {/* Per-Kill Rewards Payout Queue (Owner sees all users' kills & ₹ due before paying to wallet) */}
-          <section className="bg-white border border-[#93C5FD]/60 rounded-xl p-5 space-y-4">
+          <section className="bg-[#0B1426] border border-[#38BDF8]/30 rounded-xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                  <Crosshair className="w-5 h-5 text-[#168BFF]" />
+                <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                  <Crosshair className="w-5 h-5 text-[#7DD3FC]" />
                   Kill Rewards Payouts ({pendingKrRequests.length} Pending)
                 </h3>
-                <p className="text-xs text-[#5A7184]">
-                  Total Pending: <strong className="font-mono text-[#168BFF]">{formatRupees(pendingKrTotalInr)}</strong> · Paid: <strong className="font-mono text-[#102A43]">{formatRupees(paidKrTotalInr)}</strong>. Paying credits the player&apos;s wallet so they can withdraw right away.
+                <p className="text-xs text-slate-400">
+                  Total Pending: <strong className="font-mono text-[#7DD3FC]">{formatRupees(pendingKrTotalInr)}</strong> · Paid: <strong className="font-mono text-slate-100">{formatRupees(paidKrTotalInr)}</strong>. Paying credits the player&apos;s wallet so they can withdraw right away.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg self-start">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg self-start">
                 {(
                   [
                     ['pending', `Pending (${killRewardRequests.filter((k) => k.status === 'pending').length})`],
@@ -1157,8 +1157,8 @@ export const SuperAdminPage: React.FC = () => {
                     onClick={() => setKrFilter(statusKey)}
                     className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
                       krFilter === statusKey
-                        ? 'bg-[#168BFF] text-white'
-                        : 'text-[#5A7184] hover:text-[#102A43]'
+                        ? 'bg-[#0284C7] text-white'
+                        : 'text-slate-400 hover:text-slate-100'
                     }`}
                   >
                     {label}
@@ -1169,20 +1169,20 @@ export const SuperAdminPage: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 text-[#5A7184] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
                   value={krSearch}
                   onChange={(e) => setKrSearch(e.target.value)}
                   placeholder="Search player, Free Fire UID, or tournament..."
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-8 pr-3 py-2 text-xs text-[#102A43]"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-100"
                 />
               </div>
               {krTournaments.length > 0 && (
                 <select
                   value={krTournamentFilter}
                   onChange={(e) => setKrTournamentFilter(e.target.value)}
-                  className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs text-[#102A43]"
+                  className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs text-slate-100"
                 >
                   <option value="all">All Tournaments ({krTournaments.length})</option>
                   {krTournaments.map(([tid, tname]) => (
@@ -1195,11 +1195,11 @@ export const SuperAdminPage: React.FC = () => {
             </div>
 
             {visibleKillRewards.length === 0 ? (
-              <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-6 text-center">
-                <p className="text-sm font-semibold text-[#102A43]">
+              <div className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-xl p-6 text-center">
+                <p className="text-sm font-semibold text-slate-100">
                   No Kill Reward Payouts in This View
                 </p>
-                <p className="text-xs text-[#5A7184] mt-1">
+                <p className="text-xs text-slate-400 mt-1">
                   Once a tournament result is verified in Admin → Results (with Per-Kill ₹ &gt; 0), every player&apos;s kills and calculated payout will appear here.
                 </p>
               </div>
@@ -1212,21 +1212,21 @@ export const SuperAdminPage: React.FC = () => {
                   return (
                     <div
                       key={req.id}
-                      className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-4 space-y-3"
+                      className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-xl p-4 space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="font-mono text-lg font-bold text-[#168BFF]">
+                            <span className="font-mono text-lg font-bold text-[#7DD3FC]">
                               {formatRupees(req.rewardAmount)}
                             </span>
-                            <span className="text-sm font-semibold text-[#102A43]">
+                            <span className="text-sm font-semibold text-slate-100">
                               {req.playerName}
                             </span>
                             <StatusLabel status={req.status} />
                           </div>
-                          <p className="text-xs font-mono text-[#5A7184] mt-1">
-                            <strong className="text-[#102A43]">
+                          <p className="text-xs font-mono text-slate-400 mt-1">
+                            <strong className="text-slate-100">
                               {req.verifiedKills} kills × ₹{req.perKillRateInr}
                             </strong>{' '}
                             · {req.tournamentName}
@@ -1234,10 +1234,10 @@ export const SuperAdminPage: React.FC = () => {
                             {req.gameUid ? ` · UID: ${req.gameUid}` : ''}
                           </p>
                           {req.adminNotes && (
-                            <p className="text-xs text-[#5A7184] mt-0.5">Note: {req.adminNotes}</p>
+                            <p className="text-xs text-slate-400 mt-0.5">Note: {req.adminNotes}</p>
                           )}
                           {isSelf && reviewable && (
-                            <p className="text-[11px] text-amber-800 mt-1">
+                            <p className="text-[11px] text-amber-300 mt-1">
                               Self-approval blocked: another admin must verify your own kill reward.
                             </p>
                           )}
@@ -1247,7 +1247,7 @@ export const SuperAdminPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setPreviewProofUrl(req.screenshotUrl || null)}
-                            className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-lg bg-white border border-[#CFE2F7] text-xs font-semibold text-[#168BFF] hover:bg-[#F0F7FF] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-lg bg-[#0B1426] border border-[#38BDF8]/22 text-xs font-semibold text-[#7DD3FC] hover:bg-[#0B1730] cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             View Proof
@@ -1256,7 +1256,7 @@ export const SuperAdminPage: React.FC = () => {
                       </div>
 
                       {reviewable && (
-                        <div className="pt-2 border-t border-[#DCE9F8] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="pt-2 border-t border-[#38BDF8]/18 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <input
                             type="text"
                             value={krNotesMap[req.id] || ''}
@@ -1264,14 +1264,14 @@ export const SuperAdminPage: React.FC = () => {
                               setKrNotesMap((prev) => ({ ...prev, [req.id]: e.target.value }))
                             }
                             placeholder="Note (required only if rejecting or requesting correction)"
-                            className="flex-1 bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs"
+                            className="flex-1 bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs"
                           />
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
                             <button
                               type="button"
                               disabled={reviewingKrId === req.id || isSelf}
                               onClick={() => handleReviewKillReward(req, 'approve')}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5] disabled:opacity-40 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0284C7] text-white font-bold text-xs hover:bg-[#0369A1] disabled:opacity-40 cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Pay {formatRupees(req.rewardAmount)} to Wallet
@@ -1280,7 +1280,7 @@ export const SuperAdminPage: React.FC = () => {
                               type="button"
                               disabled={reviewingKrId === req.id}
                               onClick={() => handleReviewKillReward(req, 'request_correction')}
-                              className="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 font-semibold text-xs hover:bg-amber-200 disabled:opacity-40 cursor-pointer"
+                              className="px-3 py-2 rounded-lg bg-amber-950/50 text-amber-300 font-semibold text-xs hover:bg-amber-900/60 disabled:opacity-40 cursor-pointer"
                             >
                               Correction
                             </button>
@@ -1288,7 +1288,7 @@ export const SuperAdminPage: React.FC = () => {
                               type="button"
                               disabled={reviewingKrId === req.id}
                               onClick={() => handleReviewKillReward(req, 'reject')}
-                              className="px-3 py-2 rounded-lg bg-rose-100 text-rose-700 font-semibold text-xs hover:bg-rose-600/30 disabled:opacity-40 cursor-pointer"
+                              className="px-3 py-2 rounded-lg bg-[#7F1D1D]/35 text-[#FCA5A5] font-semibold text-xs hover:bg-rose-600/30 disabled:opacity-40 cursor-pointer"
                             >
                               Reject
                             </button>
@@ -1303,18 +1303,18 @@ export const SuperAdminPage: React.FC = () => {
           </section>
 
           {/* UPI Withdrawal Requests Queue */}
-          <section className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-4">
+          <section className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                  <Landmark className="w-5 h-5 text-amber-800" />
+                <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                  <Landmark className="w-5 h-5 text-amber-300" />
                   Player UPI Withdrawal Requests ({pendingWithdrawalsCount} Active)
                 </h3>
-                <p className="text-xs text-[#5A7184]">
+                <p className="text-xs text-slate-400">
                   Reserved funds are held atomically. Enter the verified payout UTR before marking Paid; failed, rejected, or reversed payouts return funds automatically.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg self-start">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg self-start">
                 {(
                   [
                     ['active', `Active (${pendingWithdrawalsCount})`],
@@ -1330,8 +1330,8 @@ export const SuperAdminPage: React.FC = () => {
                     onClick={() => setWithdrawalFilter(val)}
                     className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
                       withdrawalFilter === val
-                        ? 'bg-[#168BFF] text-white'
-                        : 'text-[#5A7184] hover:text-[#102A43]'
+                        ? 'bg-[#0284C7] text-white'
+                        : 'text-slate-400 hover:text-slate-100'
                     }`}
                   >
                     {label}
@@ -1341,18 +1341,18 @@ export const SuperAdminPage: React.FC = () => {
             </div>
 
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#5A7184] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={withdrawalSearch}
                 onChange={(e) => setWithdrawalSearch(e.target.value)}
                 placeholder="Search withdrawals by @username, UPI ID, payout UTR, or request ID..."
-                className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-8 pr-3 py-2 text-xs text-[#102A43]"
+                className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-100"
               />
             </div>
 
             {visibleWithdrawals.length === 0 ? (
-              <p className="text-xs text-[#5A7184]">No withdrawal requests match the selected filter.</p>
+              <p className="text-xs text-slate-400">No withdrawal requests match the selected filter.</p>
             ) : (
               <div className="space-y-3">
                 {visibleWithdrawals.map((req) => {
@@ -1364,34 +1364,34 @@ export const SuperAdminPage: React.FC = () => {
                   return (
                     <div
                       key={req.id}
-                      className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-4 space-y-3"
+                      className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-xl p-4 space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="font-mono text-lg font-bold text-amber-800">
+                            <span className="font-mono text-lg font-bold text-amber-300">
                               {formatRupees(req.amount)}
                             </span>
-                            <span className="text-sm font-semibold text-[#102A43]">
+                            <span className="text-sm font-semibold text-slate-100">
                               @{req.username}
                             </span>
                             <StatusLabel status={paid ? 'paid' : req.status} />
                             {req.fundsReserved && (
-                              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white border border-[#CFE2F7] text-[#168BFF]">
+                              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#0B1426] border border-[#38BDF8]/22 text-[#7DD3FC]">
                                 Held in Reserve
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#5A7184] mt-1">
+                          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400 mt-1">
                             <span>
-                              UPI: <strong className="text-[#102A43]">{displayedUpi}</strong>
+                              UPI: <strong className="text-slate-100">{displayedUpi}</strong>
                             </span>
                             <button
                               type="button"
                               onClick={() =>
                                 setRevealedUpiIds((prev) => ({ ...prev, [req.id]: !isRevealed }))
                               }
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#CFE2F7] text-[10px] text-[#168BFF] cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0B1426] border border-[#38BDF8]/22 text-[10px] text-[#7DD3FC] cursor-pointer"
                             >
                               {isRevealed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                               {isRevealed ? 'Hide' : 'Reveal'}
@@ -1400,26 +1400,26 @@ export const SuperAdminPage: React.FC = () => {
                             <span>· {formatDateTime(req.createdAt)}</span>
                           </div>
                           {req.payoutUtr && (
-                            <p className="text-xs font-mono text-[#168BFF] mt-0.5">
+                            <p className="text-xs font-mono text-[#7DD3FC] mt-0.5">
                               Payout UTR: {req.payoutUtr}
                             </p>
                           )}
                           {req.ledgerTransactionId && (
-                            <p className="text-[11px] font-mono text-[#5A7184] mt-0.5">
+                            <p className="text-[11px] font-mono text-slate-400 mt-0.5">
                               Ledger Ref: {req.ledgerTransactionId}
                             </p>
                           )}
                           {req.rejectionReason && (
-                            <p className="text-xs text-rose-600 mt-0.5">
+                            <p className="text-xs text-[#F87171] mt-0.5">
                               Reason: {req.rejectionReason}
                             </p>
                           )}
                           {Array.isArray(req.statusHistory) && req.statusHistory.length > 0 && (
-                            <details className="mt-1.5 text-[11px] text-[#5A7184]">
-                              <summary className="cursor-pointer hover:text-[#102A43]">
+                            <details className="mt-1.5 text-[11px] text-slate-400">
+                              <summary className="cursor-pointer hover:text-slate-100">
                                 Withdrawal Status Timeline ({req.statusHistory.length})
                               </summary>
-                              <ul className="mt-1 pl-3 border-l border-[#CFE2F7] space-y-0.5 font-mono">
+                              <ul className="mt-1 pl-3 border-l border-[#38BDF8]/22 space-y-0.5 font-mono">
                                 {req.statusHistory.map((h, idx) => (
                                   <li key={idx}>
                                     {h.previousStatus} → {h.newStatus} ({h.actorRole}) · {h.reason}
@@ -1432,7 +1432,7 @@ export const SuperAdminPage: React.FC = () => {
                       </div>
 
                       {active && (
-                        <div className="pt-2 border-t border-[#DCE9F8] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="pt-2 border-t border-[#38BDF8]/18 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <input
                             type="text"
                             value={payoutUtrMap[req.id] || ''}
@@ -1440,7 +1440,7 @@ export const SuperAdminPage: React.FC = () => {
                               setPayoutUtrMap((prev) => ({ ...prev, [req.id]: e.target.value }))
                             }
                             placeholder="Verified Payout UTR (min 6 chars)"
-                            className="sm:w-52 bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-mono"
+                            className="sm:w-52 bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs font-mono"
                           />
                           <input
                             type="text"
@@ -1449,7 +1449,7 @@ export const SuperAdminPage: React.FC = () => {
                               setRejectReasonMap((prev) => ({ ...prev, [req.id]: e.target.value }))
                             }
                             placeholder="Failure / rejection reason"
-                            className="flex-1 bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs"
+                            className="flex-1 bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs"
                           />
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
                             {!isProcessing && (
@@ -1457,7 +1457,7 @@ export const SuperAdminPage: React.FC = () => {
                                 type="button"
                                 disabled={reviewingId === req.id}
                                 onClick={() => handleReviewWithdrawal(req, 'processing')}
-                                className="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 font-semibold text-xs hover:bg-amber-200 disabled:opacity-50 cursor-pointer"
+                                className="px-3 py-2 rounded-lg bg-amber-950/50 text-amber-300 font-semibold text-xs hover:bg-amber-900/60 disabled:opacity-50 cursor-pointer"
                               >
                                 Processing
                               </button>
@@ -1466,7 +1466,7 @@ export const SuperAdminPage: React.FC = () => {
                               type="button"
                               disabled={reviewingId === req.id}
                               onClick={() => handleReviewWithdrawal(req, 'paid')}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5] disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0284C7] text-white font-bold text-xs hover:bg-[#0369A1] disabled:opacity-50 cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Mark Paid
@@ -1475,7 +1475,7 @@ export const SuperAdminPage: React.FC = () => {
                               type="button"
                               disabled={reviewingId === req.id}
                               onClick={() => handleReviewWithdrawal(req, 'failed')}
-                              className="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-600/25 disabled:opacity-50 cursor-pointer"
+                              className="px-3 py-2 rounded-lg bg-[#7F1D1D]/25 text-[#FCA5A5] font-semibold text-xs hover:bg-rose-600/25 disabled:opacity-50 cursor-pointer"
                             >
                               Fail
                             </button>
@@ -1483,7 +1483,7 @@ export const SuperAdminPage: React.FC = () => {
                               type="button"
                               disabled={reviewingId === req.id}
                               onClick={() => handleReviewWithdrawal(req, 'rejected')}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-100 text-rose-700 font-semibold text-xs hover:bg-rose-600/30 disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#7F1D1D]/35 text-[#FCA5A5] font-semibold text-xs hover:bg-rose-600/30 disabled:opacity-50 cursor-pointer"
                             >
                               <XCircle className="w-3.5 h-3.5" />
                               Reject
@@ -1493,7 +1493,7 @@ export const SuperAdminPage: React.FC = () => {
                       )}
 
                       {paid && (
-                        <div className="pt-2 border-t border-[#DCE9F8] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="pt-2 border-t border-[#38BDF8]/18 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <input
                             type="text"
                             value={reversalReasonMap[req.id] || ''}
@@ -1501,13 +1501,13 @@ export const SuperAdminPage: React.FC = () => {
                               setReversalReasonMap((prev) => ({ ...prev, [req.id]: e.target.value }))
                             }
                             placeholder="Reason to reverse payout & credit wallet back (min 5 chars)"
-                            className="flex-1 bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs"
+                            className="flex-1 bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs"
                           />
                           <button
                             type="button"
                             disabled={reviewingId === req.id}
                             onClick={() => handleReviewWithdrawal(req, 'reversed')}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-100 border border-rose-300 text-rose-700 font-bold text-xs hover:bg-rose-600/30 disabled:opacity-50 shrink-0 cursor-pointer"
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7F1D1D]/35 border border-[#F87171]/40 text-[#FCA5A5] font-bold text-xs hover:bg-rose-600/30 disabled:opacity-50 shrink-0 cursor-pointer"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             Reverse Payout
@@ -1524,23 +1524,23 @@ export const SuperAdminPage: React.FC = () => {
           {/* Platform Settings */}
           <form
             onSubmit={handleSaveSettings}
-            className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-4"
+            className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-4"
           >
-            <h3 className="font-display text-xl font-bold text-[#102A43]">
+            <h3 className="font-display text-xl font-bold text-slate-100">
               Global Platform Settings
             </h3>
             <div>
-              <label className="block text-xs text-[#5A7184] mb-1">Platform Title</label>
+              <label className="block text-xs text-slate-400 mb-1">Platform Title</label>
               <input
                 type="text"
                 required
                 value={platformName}
                 onChange={(e) => setPlatformName(e.target.value)}
-                className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#5A7184] mb-1">
+              <label className="block text-xs text-slate-400 mb-1">
                 Supported Esports Titles (comma-separated)
               </label>
               <input
@@ -1548,44 +1548,44 @@ export const SuperAdminPage: React.FC = () => {
                 required
                 value={supportedGamesText}
                 onChange={(e) => setSupportedGamesText(e.target.value)}
-                className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-[#5A7184] mb-1">Default Kill Pts</label>
+                <label className="block text-xs text-slate-400 mb-1">Default Kill Pts</label>
                 <input
                   type="number"
                   min={0}
                   max={100}
                   value={defaultKillPoints}
                   onChange={(e) => setDefaultKillPoints(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#5A7184] mb-1">Default Bonus Pts</label>
+                <label className="block text-xs text-slate-400 mb-1">Default Bonus Pts</label>
                 <input
                   type="number"
                   min={0}
                   max={500}
                   value={defaultBonusPoints}
                   onChange={(e) => setDefaultBonusPoints(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono"
                 />
               </div>
             </div>
             <div className="space-y-2 pt-1">
-              <label className="flex items-center gap-2 text-xs text-[#102A43] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-slate-100 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={allowRegistrations}
                   onChange={(e) => setAllowRegistrations(e.target.checked)}
-                  className="accent-[#168BFF]"
+                  className="accent-[#38BDF8]"
                 />
                 Allow new tournament registrations globally
               </label>
-              <label className="flex items-center gap-2 text-xs text-amber-800 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-amber-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={maintenanceMode}
@@ -1597,7 +1597,7 @@ export const SuperAdminPage: React.FC = () => {
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0284C7] text-white font-bold text-sm cursor-pointer"
             >
               <Save className="w-4 h-4" />
               Save Global Settings
@@ -1608,14 +1608,14 @@ export const SuperAdminPage: React.FC = () => {
           <SuperAdminContactCard />
 
           {/* Wallet Reconciliation Audit (Read-Only Non-Destructive) */}
-          <section className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-4">
+          <section className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-[#168BFF]" />
+                <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#7DD3FC]" />
                   Wallet Reconciliation &amp; Integrity Audit
                 </h3>
-                <p className="text-xs text-[#5A7184]">
+                <p className="text-xs text-slate-400">
                   Read-only scan comparing wallet balances, immutable ledger totals, duplicate UTRs, and approved deposits/withdrawals. Never mutates balances.
                 </p>
               </div>
@@ -1623,7 +1623,7 @@ export const SuperAdminPage: React.FC = () => {
                 type="button"
                 disabled={runningAudit}
                 onClick={handleRunAudit}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5] disabled:opacity-50 self-start cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0284C7] text-white font-bold text-xs hover:bg-[#0369A1] disabled:opacity-50 self-start cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${runningAudit ? 'animate-spin' : ''}`} />
                 {runningAudit ? 'Auditing...' : 'Run Wallet Audit'}
@@ -1633,33 +1633,33 @@ export const SuperAdminPage: React.FC = () => {
             {auditReport && (
               <div className="space-y-3 pt-1">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-lg p-3">
-                    <p className="text-[#5A7184]">Wallets Scanned</p>
-                    <p className="font-mono text-base font-bold text-[#102A43]">{auditReport.walletsScanned}</p>
+                  <div className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-lg p-3">
+                    <p className="text-slate-400">Wallets Scanned</p>
+                    <p className="font-mono text-base font-bold text-slate-100">{auditReport.walletsScanned}</p>
                   </div>
-                  <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-lg p-3">
-                    <p className="text-[#5A7184]">Ledger Entries</p>
-                    <p className="font-mono text-base font-bold text-[#102A43]">{auditReport.transactionsScanned}</p>
+                  <div className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-lg p-3">
+                    <p className="text-slate-400">Ledger Entries</p>
+                    <p className="font-mono text-base font-bold text-slate-100">{auditReport.transactionsScanned}</p>
                   </div>
-                  <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-lg p-3">
-                    <p className="text-[#5A7184]">Balance Mismatches</p>
-                    <p className={`font-mono text-base font-bold ${auditReport.balanceMismatches.length ? 'text-rose-600' : 'text-[#168BFF]'}`}>
+                  <div className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-lg p-3">
+                    <p className="text-slate-400">Balance Mismatches</p>
+                    <p className={`font-mono text-base font-bold ${auditReport.balanceMismatches.length ? 'text-[#F87171]' : 'text-[#7DD3FC]'}`}>
                       {auditReport.balanceMismatches.length}
                     </p>
                   </div>
-                  <div className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-lg p-3">
-                    <p className="text-[#5A7184]">Anomalies Flagged</p>
-                    <p className={`font-mono text-base font-bold ${auditReport.anomalies.length ? 'text-amber-800' : 'text-[#168BFF]'}`}>
+                  <div className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-lg p-3">
+                    <p className="text-slate-400">Anomalies Flagged</p>
+                    <p className={`font-mono text-base font-bold ${auditReport.anomalies.length ? 'text-amber-300' : 'text-[#7DD3FC]'}`}>
                       {auditReport.anomalies.length}
                     </p>
                   </div>
                 </div>
 
                 {auditReport.balanceMismatches.length > 0 && (
-                  <div className="bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs space-y-1">
-                    <p className="font-bold text-rose-700">Balance Mismatches Found:</p>
+                  <div className="bg-[#7F1D1D]/25 border border-[#DC2626]/35 rounded-lg p-3 text-xs space-y-1">
+                    <p className="font-bold text-[#FCA5A5]">Balance Mismatches Found:</p>
                     {auditReport.balanceMismatches.map((m) => (
-                      <p key={m.userId} className="font-mono text-rose-800">
+                      <p key={m.userId} className="font-mono text-[#FECACA]">
                         {m.userId}: Actual={formatRupees(m.storedAvailable)} · Expected={formatRupees(m.computedNetFromLedger)} (Δ {m.delta})
                       </p>
                     ))}
@@ -1667,10 +1667,10 @@ export const SuperAdminPage: React.FC = () => {
                 )}
 
                 {auditReport.anomalies.length > 0 && (
-                  <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 text-xs space-y-1">
-                    <p className="font-bold text-amber-800">Ledger Anomalies:</p>
+                  <div className="bg-amber-950/35 border border-amber-400/40 rounded-lg p-3 text-xs space-y-1">
+                    <p className="font-bold text-amber-300">Ledger Anomalies:</p>
                     {auditReport.anomalies.map((a, idx) => (
-                      <p key={idx} className="font-mono text-amber-900">
+                      <p key={idx} className="font-mono text-amber-200">
                         [{a.kind}] {a.details}
                       </p>
                     ))}
@@ -1685,21 +1685,21 @@ export const SuperAdminPage: React.FC = () => {
       {/* Safe Screenshot Preview Modal */}
       {previewProofUrl && isSafeImageUrl(previewProofUrl) && (
         <div
-          className="fixed inset-0 z-50 bg-[#102A43]/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#03060E]/75 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setPreviewProofUrl(null)}
         >
           <div
-            className="bg-white border border-[#B6D4F3] rounded-2xl max-w-md w-full p-4 space-y-3"
+            className="bg-[#0B1426] border border-[#38BDF8]/30 rounded-2xl max-w-md w-full p-4 space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h4 className="font-display text-lg font-bold text-[#102A43]">
+              <h4 className="font-display text-lg font-bold text-slate-100">
                 Payment Proof Screenshot
               </h4>
               <button
                 type="button"
                 onClick={() => setPreviewProofUrl(null)}
-                className="p-1.5 rounded-lg bg-[#F0F7FF] text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                className="p-1.5 rounded-lg bg-[#0B1730] text-slate-400 hover:text-slate-100 cursor-pointer"
                 aria-label="Close proof preview"
               >
                 <X className="w-4 h-4" />
@@ -1708,7 +1708,7 @@ export const SuperAdminPage: React.FC = () => {
             <img
               src={previewProofUrl}
               alt="Player PhonePe payment proof"
-              className="w-full max-h-[70vh] object-contain rounded-xl bg-[#F4F9FF]"
+              className="w-full max-h-[70vh] object-contain rounded-xl bg-[#070E1F]"
             />
           </div>
         </div>

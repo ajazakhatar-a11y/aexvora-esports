@@ -316,28 +316,28 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
           name: 'Google Pay',
           subtitle: 'GPay UPI',
           href: upiLinks.gpay,
-          accent: 'border-[#2563EB]/30 hover:border-[#2563EB] hover:bg-[#EFF6FF]',
+          accent: 'border-[#38BDF8]/30 hover:border-[#38BDF8] hover:bg-[#0D2142]',
         },
         {
           id: 'phonepe',
           name: 'PhonePe',
           subtitle: 'Fast UPI',
           href: upiLinks.phonepe,
-          accent: 'border-[#7C3AED]/30 hover:border-[#7C3AED] hover:bg-[#F5F3FF]',
+          accent: 'border-[#2563EB]/40 hover:border-[#60A5FA] hover:bg-[#0E1E3F]',
         },
         {
           id: 'paytm',
           name: 'Paytm',
           subtitle: 'Paytm UPI',
           href: upiLinks.paytm,
-          accent: 'border-[#0284C7]/30 hover:border-[#0284C7] hover:bg-[#F0F9FF]',
+          accent: 'border-[#0284C7]/40 hover:border-[#7DD3FC] hover:bg-[#0B223C]',
         },
         {
           id: 'bhim',
           name: 'BHIM',
           subtitle: 'NPCI UPI',
           href: upiLinks.bhim,
-          accent: 'border-slate-200 hover:border-[#2563EB] hover:bg-slate-50',
+          accent: 'border-[#DC2626]/30 hover:border-[#F87171] hover:bg-[#220C14]',
         },
       ]
     : [];
@@ -347,17 +347,18 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-[#03060E]/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-money-modal-title"
     >
       <div
-        className="relative overflow-hidden w-full max-w-md bg-white border-t sm:border border-slate-200 rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto shadow-xl"
+        className="relative overflow-hidden w-full max-w-md cz-glow-card rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto sm:hidden" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[3px] cz-glow-line" />
+        <div className="w-10 h-1 rounded-full bg-[#38BDF8]/30 mx-auto sm:hidden" />
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
@@ -367,7 +368,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 type="button"
                 onClick={() => setStep('amount')}
                 aria-label="Back to amount selection"
-                className="p-2 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
+                className="p-2 rounded-lg bg-[#0B1730] border border-[#38BDF8]/25 text-[#BAE6FD] hover:text-white hover:border-[#38BDF8]/50 transition-colors cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -375,7 +376,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
             <div className="min-w-0">
               <h3
                 id="add-money-modal-title"
-                className="font-display text-lg font-bold text-slate-900"
+                className="font-display text-lg font-bold text-white"
               >
                 {step === 'amount'
                   ? 'Add Money'
@@ -383,7 +384,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                     ? 'Select UPI App'
                     : 'Payment Status'}
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5 truncate">
+              <p className="text-xs text-slate-400 mt-0.5 truncate">
                 {step === 'amount'
                   ? `Limits: ₹${summary.minAmount.toLocaleString('en-IN')} – ₹${summary.maxAmount.toLocaleString('en-IN')} per transaction`
                   : step === 'pay'
@@ -396,7 +397,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-2 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-lg bg-[#0B1730] border border-[#38BDF8]/20 text-slate-300 hover:text-white hover:border-[#38BDF8]/45 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -410,29 +411,29 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 key={label}
                 className={`transition-colors duration-200 ${
                   idx === activeIdx
-                    ? 'text-[#2563EB] font-semibold'
+                    ? 'text-[#38BDF8] font-semibold'
                     : idx < activeIdx
-                      ? 'text-slate-700'
-                      : 'text-slate-400'
+                      ? 'text-slate-200'
+                      : 'text-slate-500'
                 }`}
               >
                 {idx + 1}. {label}
               </span>
             ))}
           </div>
-          <div className="w-full h-1.5 rounded-full bg-slate-200/80 overflow-hidden shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]">
+          <div className="w-full h-1.5 rounded-full bg-[#081226] border border-[#38BDF8]/15 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#3B82F6] cz-bar-fill"
+              className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#38BDF8] to-[#991B1B] cz-bar-fill"
               style={{ width: `${progressPct}%` }}
             />
           </div>
         </div>
 
         {!addMoneyEnabled ? (
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-2.5">
-            <Smartphone className="w-8 h-8 text-slate-400 mx-auto" />
-            <p className="text-sm font-semibold text-slate-900">Add Money Unavailable</p>
-            <p className="text-xs text-slate-500 leading-relaxed">
+          <div className="cz-glow-inset rounded-xl p-6 text-center space-y-2.5">
+            <Smartphone className="w-8 h-8 text-[#38BDF8]/70 mx-auto" />
+            <p className="text-sm font-semibold text-white">Add Money Unavailable</p>
+            <p className="text-xs text-slate-400 leading-relaxed">
               Direct UPI payments are currently paused or a merchant UPI ID / payment gateway has not been configured yet.
             </p>
           </div>
@@ -440,7 +441,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
           <div className="space-y-4">
             {/* Amount Presets */}
             <div>
-              <p className="text-xs font-medium text-slate-600 mb-2">
+              <p className="text-xs font-medium text-slate-300 mb-2">
                 Select Amount
               </p>
               <div className="grid grid-cols-3 gap-2">
@@ -455,8 +456,8 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                       onClick={() => setSelectedAmount(amt)}
                       className={`min-h-[44px] py-2.5 rounded-xl font-mono text-sm font-bold border transition-all duration-200 disabled:opacity-35 tabular-nums cursor-pointer active:scale-[0.98] ${
                         active
-                          ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-[0_2px_8px_-2px_rgba(37,99,235,0.45)]'
-                          : 'bg-slate-50 border-slate-200 text-slate-900 hover:border-[#2563EB] hover:bg-white'
+                          ? 'cz-glow-btn'
+                          : 'bg-[#081226] border-[#38BDF8]/20 text-slate-100 hover:border-[#38BDF8]/50 hover:bg-[#0D1E3A]'
                       }`}
                     >
                       ₹{amt.toLocaleString('en-IN')}
@@ -470,12 +471,12 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
             <div>
               <label
                 htmlFor="cz-custom-recharge-amount"
-                className="block text-xs font-medium text-slate-600 mb-1.5"
+                className="block text-xs font-medium text-slate-300 mb-1.5"
               >
                 Custom Amount (₹)
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-base font-bold text-[#2563EB]">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-base font-bold text-[#38BDF8]">
                   ₹
                 </span>
                 <input
@@ -494,38 +495,38 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                     setSelectedAmount(Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0);
                   }}
                   placeholder={`${summary.minAmount} – ${summary.maxAmount}`}
-                  className="w-full min-h-[46px] bg-white border border-slate-300 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none rounded-xl pl-8 pr-4 py-2.5 text-base font-mono font-bold text-slate-900 tabular-nums"
+                  className="w-full min-h-[46px] cz-glow-input rounded-xl pl-8 pr-4 py-2.5 text-base font-mono font-bold tabular-nums"
                 />
               </div>
               {!summary.valid && summary.error && (
-                <p className="text-[11px] text-rose-600 mt-1 font-medium">{summary.error}</p>
+                <p className="text-[11px] text-[#F87171] mt-1 font-medium">{summary.error}</p>
               )}
             </div>
 
             {/* Summary Card */}
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-              <div className="flex items-center justify-between text-xs text-slate-600">
+            <div className="rounded-xl cz-glow-inset p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>Selected Amount</span>
-                <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                <span className="font-mono font-semibold text-white tabular-nums">
                   {formatRupees(summary.baseAmount)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-slate-600">
+              <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>Payment Fee</span>
-                <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                <span className="font-mono font-semibold text-[#7DD3FC] tabular-nums">
                   {summary.feeAmount > 0 ? formatRupees(summary.feeAmount) : '₹0 · Free'}
                 </span>
               </div>
-              <div className="border-t border-slate-200 pt-2.5 flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-900">
+              <div className="border-t border-[#38BDF8]/15 pt-2.5 flex items-center justify-between">
+                <span className="text-xs font-semibold text-white">
                   Total Payable
                 </span>
-                <span className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                <span className="font-mono text-xl font-bold text-[#7DD3FC] tabular-nums">
                   {formatRupees(summary.totalPayable)}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 pt-0.5 text-[11px] text-slate-500">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+              <div className="flex items-center gap-1.5 pt-0.5 text-[11px] text-slate-400">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
                 <span>
                   {gatewayReady
                     ? `${capabilities?.activeProvider === 'cashfree' ? 'Cashfree' : 'Razorpay'} server-verified order`
@@ -535,7 +536,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
             </div>
 
             {!isVerified && (
-              <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900">
+              <div className="rounded-xl cz-glow-card-red p-3 text-xs text-rose-100">
                 Please verify your email address before adding funds.
               </div>
             )}
@@ -544,7 +545,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
               type="button"
               onClick={handleProceedToPay}
               disabled={!summary.valid || !isVerified || creatingOrder}
-              className="w-full min-h-[46px] py-3 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[46px] py-3 px-4 rounded-xl cz-glow-btn font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {creatingOrder ? (
                 <>
@@ -562,32 +563,32 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
         ) : step === 'pay' ? (
           <div className="space-y-4">
             {/* Compact Amount Banner */}
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3">
+            <div className="rounded-xl cz-glow-inset p-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-medium text-slate-500">
+                <p className="text-[11px] font-medium text-[#7DD3FC]">
                   Total Payable
                 </p>
-                <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
+                <p className="font-mono text-2xl font-bold text-white tabular-nums">
                   {formatRupees(summary.totalPayable)}
                 </p>
-                <p className="text-[11px] text-slate-500 truncate">
+                <p className="text-[11px] text-slate-400 truncate">
                   To: {config.merchantName}
                 </p>
               </div>
               <div className="text-right shrink-0">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-700">
-                  <ShieldCheck className="w-3 h-3 text-[#2563EB]" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0C2042] border border-[#38BDF8]/30 text-[10px] font-semibold text-[#BAE6FD]">
+                  <ShieldCheck className="w-3 h-3 text-[#38BDF8]" />
                   INR
                 </span>
-                <p className="text-[10px] font-mono text-slate-500 mt-1">{orderRef}</p>
+                <p className="text-[10px] font-mono text-slate-400 mt-1">{orderRef}</p>
               </div>
             </div>
 
             {upiIntentAvailable && upiLinks ? (
               <div className="space-y-3">
-                <p className="text-xs font-medium text-slate-700">
+                <p className="text-xs font-medium text-slate-300">
                   Tap your UPI app below — exact amount{' '}
-                  <strong className="text-slate-900">{formatRupees(summary.totalPayable)}</strong>{' '}
+                  <strong className="text-white">{formatRupees(summary.totalPayable)}</strong>{' '}
                   is already prefilled:
                 </p>
 
@@ -597,13 +598,13 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                       key={app.id}
                       href={app.href}
                       onClick={() => handleLaunchUpiApp(app.id)}
-                      className={`flex items-center justify-between gap-2 p-3 min-h-[54px] rounded-xl bg-white border transition-colors ${app.accent}`}
+                      className={`flex items-center justify-between gap-2 p-3 min-h-[54px] rounded-xl bg-[#081226] border transition-all ${app.accent}`}
                     >
                       <div>
-                        <p className="text-xs font-semibold text-slate-900">{app.name}</p>
-                        <p className="text-[11px] text-slate-500">{app.subtitle}</p>
+                        <p className="text-xs font-semibold text-white">{app.name}</p>
+                        <p className="text-[11px] text-slate-400">{app.subtitle}</p>
                       </div>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
                     </a>
                   ))}
                 </div>
@@ -611,24 +612,24 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 <a
                   href={upiLinks.genericUpi}
                   onClick={() => handleLaunchUpiApp('upi_intent')}
-                  className="w-full min-h-[46px] py-3 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[46px] py-3 px-4 rounded-xl cz-glow-btn font-semibold text-xs flex items-center justify-center gap-2"
                 >
                   <Smartphone className="w-4 h-4" />
                   Open Any Other UPI App ({formatRupees(summary.totalPayable)})
                 </a>
 
                 {config.upiId && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div className="cz-glow-inset rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-slate-500">
+                      <p className="text-[11px] font-medium text-slate-400">
                         Merchant UPI ID
                       </p>
-                      <p className="font-mono text-xs text-slate-900 truncate">{config.upiId}</p>
+                      <p className="font-mono text-xs text-white truncate">{config.upiId}</p>
                     </div>
                     <button
                       type="button"
                       onClick={handleCopyUpi}
-                      className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1.5 rounded-lg bg-[#EFF6FF] text-[11px] font-semibold text-[#2563EB] hover:bg-blue-100 shrink-0 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1.5 rounded-lg bg-[#0C2042] border border-[#38BDF8]/30 text-[11px] font-semibold text-[#7DD3FC] hover:text-white shrink-0 transition-colors cursor-pointer"
                     >
                       {copiedUpi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copiedUpi ? 'Copied' : 'Copy'}
@@ -637,7 +638,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 )}
               </div>
             ) : (
-              <div className="rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-900 leading-relaxed">
+              <div className="rounded-xl cz-glow-card-red p-3.5 text-xs text-rose-100 leading-relaxed">
                 {gatewayOrderId
                   ? `Gateway order ${gatewayOrderId} created. Tap Check Status below once payment completes.`
                   : 'Direct UPI app launch requires a valid merchant UPI ID configured in Super Admin Payment Settings.'}
@@ -648,20 +649,20 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
               <button
                 type="button"
                 onClick={handleProceedToStatus}
-                className="min-h-[42px] py-2.5 px-3 rounded-xl bg-[#EFF6FF] border border-blue-200 text-[#2563EB] font-semibold text-xs hover:bg-blue-100 transition-colors cursor-pointer"
+                className="min-h-[42px] py-2.5 px-3 rounded-xl bg-[#0C2042] border border-[#38BDF8]/35 text-[#BAE6FD] font-semibold text-xs hover:text-white hover:border-[#38BDF8]/60 transition-colors cursor-pointer"
               >
                 Check Payment Status
               </button>
               <button
                 type="button"
                 onClick={handleCancelPayment}
-                className="min-h-[42px] py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 transition-colors cursor-pointer"
+                className="min-h-[42px] py-2.5 px-3 rounded-xl bg-[#2A0B12] border border-[#DC2626]/35 text-rose-100 font-semibold text-xs hover:bg-[#3A0F19] transition-colors cursor-pointer"
               >
                 Cancel Payment
               </button>
             </div>
 
-            <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+            <p className="text-[11px] text-slate-400 text-center leading-relaxed">
               Wallet is credited only after server-side payment verification. Returning from your UPI app never adds balance automatically.
             </p>
           </div>
@@ -671,23 +672,23 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
             <div
               className={`rounded-2xl p-5 text-center space-y-2.5 border ${
                 outcome === 'success'
-                  ? 'bg-emerald-50 border-emerald-200'
+                  ? 'bg-[#091E36] border-[#38BDF8]/40'
                   : outcome === 'failed'
-                    ? 'bg-rose-50 border-rose-200'
+                    ? 'bg-[#260B13] border-[#DC2626]/45'
                     : outcome === 'cancelled'
-                      ? 'bg-slate-50 border-slate-200'
-                      : 'bg-amber-50 border-amber-200'
+                      ? 'bg-[#0B1221] border-slate-600/40'
+                      : 'bg-[#1C1221] border-[#38BDF8]/25'
               }`}
             >
               <div
-                className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center ${
+                className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center border ${
                   outcome === 'success'
-                    ? 'bg-emerald-100 text-emerald-600'
+                    ? 'bg-[#0D2B4E] border-[#38BDF8]/40 text-[#38BDF8]'
                     : outcome === 'failed'
-                      ? 'bg-rose-100 text-rose-600'
+                      ? 'bg-[#3A0E19] border-[#F87171]/40 text-[#F87171]'
                       : outcome === 'cancelled'
-                        ? 'bg-slate-200 text-slate-600'
-                        : 'bg-amber-100 text-amber-600'
+                        ? 'bg-slate-800 border-slate-600 text-slate-300'
+                        : 'bg-[#132040] border-[#60A5FA]/35 text-[#7DD3FC]'
                 }`}
               >
                 {outcome === 'success' ? (
@@ -701,7 +702,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 )}
               </div>
 
-              <h4 className="font-display text-xl font-bold text-slate-900">
+              <h4 className="font-display text-xl font-bold text-white">
                 {outcome === 'success'
                   ? 'Payment Verified'
                   : outcome === 'failed'
@@ -710,31 +711,31 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                       ? 'Payment Cancelled'
                       : 'Payment Pending'}
               </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">{statusMessage}</p>
+              <p className="text-xs text-slate-300 leading-relaxed">{statusMessage}</p>
 
-              <div className="pt-2.5 border-t border-black/10 grid grid-cols-2 gap-2 text-left text-xs">
+              <div className="pt-2.5 border-t border-[#38BDF8]/15 grid grid-cols-2 gap-2 text-left text-xs">
                 <div>
-                  <p className="text-slate-500">Order ID</p>
-                  <p className="font-mono font-semibold text-slate-900 truncate">{orderRef}</p>
+                  <p className="text-slate-400">Order ID</p>
+                  <p className="font-mono font-semibold text-white truncate">{orderRef}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-slate-500">Amount</p>
-                  <p className="font-mono font-semibold text-slate-900 tabular-nums">
+                  <p className="text-slate-400">Amount</p>
+                  <p className="font-mono font-semibold text-white tabular-nums">
                     {formatRupees(summary.totalPayable)}
                   </p>
                 </div>
                 {gatewayVerifiedPaymentId && (
                   <div className="col-span-2">
-                    <p className="text-slate-500">Payment ID</p>
-                    <p className="font-mono font-semibold text-slate-900 truncate">
+                    <p className="text-slate-400">Payment ID</p>
+                    <p className="font-mono font-semibold text-white truncate">
                       {gatewayVerifiedPaymentId}
                     </p>
                   </div>
                 )}
                 {outcome === 'success' && (
                   <div className="col-span-2 flex items-center justify-between pt-1">
-                    <span className="text-slate-500">Current Wallet Balance</span>
-                    <span className="font-mono font-bold text-emerald-700 tabular-nums">
+                    <span className="text-slate-400">Current Wallet Balance</span>
+                    <span className="font-mono font-bold text-[#7DD3FC] tabular-nums">
                       {formatRupees(availableBalance)}
                     </span>
                   </div>
@@ -748,7 +749,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                   type="button"
                   onClick={handleCheckStatus}
                   disabled={checkingStatus}
-                  className="w-full min-h-[46px] py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="w-full min-h-[46px] py-3 rounded-xl cz-glow-btn font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw className={`w-4 h-4 ${checkingStatus ? 'animate-spin' : ''}`} />
                   {checkingStatus ? 'Checking Status...' : 'Check Payment Status'}
@@ -756,7 +757,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full min-h-[44px] py-2.5 rounded-xl bg-slate-100 text-slate-800 font-semibold text-xs hover:bg-slate-200 transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#0B1730] border border-[#38BDF8]/25 text-slate-200 font-semibold text-xs hover:text-white transition-colors cursor-pointer"
                 >
                   Return to Wallet
                 </button>
@@ -767,7 +768,7 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full min-h-[46px] py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors cursor-pointer"
+                className="w-full min-h-[46px] py-3 rounded-xl cz-glow-btn font-semibold text-sm cursor-pointer"
               >
                 Continue to Wallet
               </button>
@@ -778,14 +779,14 @@ export const AddMoneyModal: React.FC<AddMoneyModalProps> = ({
                 <button
                   type="button"
                   onClick={handleRetry}
-                  className="min-h-[44px] py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors cursor-pointer"
+                  className="min-h-[44px] py-3 rounded-xl cz-glow-btn font-semibold text-xs cursor-pointer"
                 >
                   {outcome === 'failed' ? 'Retry Payment' : 'Try Again'}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] py-3 rounded-xl bg-slate-100 text-slate-800 font-semibold text-xs hover:bg-slate-200 transition-colors cursor-pointer"
+                  className="min-h-[44px] py-3 rounded-xl bg-[#0B1730] border border-[#38BDF8]/25 text-slate-200 font-semibold text-xs hover:text-white transition-colors cursor-pointer"
                 >
                   Back to Wallet
                 </button>

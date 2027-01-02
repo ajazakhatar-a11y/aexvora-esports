@@ -85,22 +85,22 @@ export const TournamentsPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900">
+          <h2 className="font-display text-2xl font-bold text-white">
             Tournaments
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Free &amp; Rupee entry community events
           </p>
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#38BDF8]/75 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search tournament or map..."
-            className="w-full min-h-[42px] bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-colors"
+            className="w-full min-h-[42px] cz-glow-input rounded-xl pl-9 pr-3 py-2 text-sm"
           />
         </div>
       </div>
@@ -119,7 +119,7 @@ export const TournamentsPage: React.FC = () => {
 
       {/* Filter Bars */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="bg-white border border-slate-200/90 flex items-center gap-1 p-1 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="bg-[#080F20] border border-[#38BDF8]/18 flex items-center gap-1 p-1 rounded-xl">
           {(['all', 'solo', 'duo', 'squad'] as const).map((fmt) => (
             <button
               key={fmt}
@@ -127,8 +127,8 @@ export const TournamentsPage: React.FC = () => {
               onClick={() => setFormatFilter(fmt)}
               className={`px-3 min-h-[34px] rounded-lg text-xs font-medium tracking-[-0.01em] transition-all duration-200 whitespace-nowrap cursor-pointer active:scale-[0.97] ${
                 formatFilter === fmt
-                  ? 'bg-[#2563EB] text-white font-semibold shadow-[0_2px_8px_-2px_rgba(37,99,235,0.45)]'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'cz-glow-btn font-semibold'
+                  : 'text-slate-400 hover:text-[#BAE6FD] hover:bg-[#0F1E3A]'
               }`}
             >
               {fmt === 'all' ? 'All' : fmt.toUpperCase()}
@@ -136,16 +136,16 @@ export const TournamentsPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="no-scrollbar bg-white border border-slate-200/90 flex items-center gap-1 p-1 rounded-xl overflow-x-auto max-w-full shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="no-scrollbar bg-[#080F20] border border-[#38BDF8]/18 flex items-center gap-1 p-1 rounded-xl overflow-x-auto max-w-full">
           {TOURNAMENT_MODE_OPTIONS.map((mode) => (
             <button
               key={mode.id}
               type="button"
               onClick={() => setModeFilter(mode.id)}
-              className={`px-3 min-h-[34px] rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-3 min-h-[34px] rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                 modeFilter === mode.id
-                  ? 'bg-[#2563EB] text-white font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'cz-glow-btn-red font-semibold'
+                  : 'text-slate-400 hover:text-[#BAE6FD] hover:bg-[#0F1E3A]'
               }`}
             >
               {mode.label}
@@ -155,7 +155,7 @@ export const TournamentsPage: React.FC = () => {
       </div>
 
       {loading ? (
-        <SkeletonCards count={6} />
+        <SkeletonCards count={6} variant="dark" />
       ) : filtered.length === 0 ? (
         <EmptyState
           title={
@@ -179,6 +179,7 @@ export const TournamentsPage: React.FC = () => {
             <TournamentCard
               key={t.id}
               tournament={t}
+              variant="dark"
               isRegistered={registeredIds.has(t.id)}
             />
           ))}

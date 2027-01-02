@@ -63,22 +63,28 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-lg text-sm text-slate-800"
+            className={`pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 text-sm text-slate-100 backdrop-blur-xl shadow-[0_18px_40px_-14px_rgba(2,6,23,0.92)] border ${
+              toast.variant === 'error'
+                ? 'bg-[#1D0B12]/95 border-[#DC2626]/45 shadow-[0_0_24px_-10px_rgba(220,38,38,0.6)]'
+                : toast.variant === 'success'
+                  ? 'bg-[#0A182D]/95 border-[#38BDF8]/45 shadow-[0_0_24px_-10px_rgba(56,189,248,0.55)]'
+                  : 'bg-[#0B152B]/95 border-[#2563EB]/40'
+            }`}
           >
             {toast.variant === 'success' && (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
             )}
             {toast.variant === 'error' && (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
             )}
             {toast.variant === 'info' && (
-              <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+              <Info className="w-4 h-4 text-[#60A5FA] shrink-0 mt-0.5" />
             )}
             <p className="flex-1 leading-snug">{toast.message}</p>
             <button
               type="button"
               onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-              className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
+              className="text-slate-400 hover:text-white p-0.5 cursor-pointer"
               aria-label="Dismiss notification"
             >
               <X className="w-4 h-4" />
@@ -90,32 +96,36 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {/* Confirmation Dialog */}
       {confirmState && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#03060E]/75 backdrop-blur-md flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <h2 className="font-display text-xl font-bold text-slate-900">
+          <div className="relative overflow-hidden cz-glow-card rounded-2xl max-w-md w-full p-6 space-y-4">
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] ${
+                confirmState.options.destructive ? 'cz-glow-line-red' : 'cz-glow-line'
+              }`}
+            />
+            <h2 className="font-display text-xl font-bold text-white">
               {confirmState.options.title}
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-300 leading-relaxed">
               {confirmState.options.message}
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => handleConfirmClose(false)}
-                className="min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold bg-[#0B162C] border border-[#38BDF8]/25 text-slate-200 hover:text-white hover:border-[#38BDF8]/50 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handleConfirmClose(true)}
-                className={`min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-                  confirmState.options.destructive
-                    ? 'bg-rose-600 text-white hover:bg-rose-700'
-                    : 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+                className={`min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
+                  confirmState.options.destructive ? 'cz-glow-btn-red' : 'cz-glow-btn'
                 }`}
               >
                 {confirmState.options.confirmLabel || 'Confirm'}

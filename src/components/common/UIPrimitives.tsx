@@ -19,11 +19,11 @@ export const ImageWithFallback: React.FC<{
   if (!resolvedSrc || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-slate-900 text-white ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0F1E3A] via-[#0B1427] to-[#230C14] text-white ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Trophy className="w-6 h-6 text-slate-400 mb-1.5" />
+        <Trophy className="w-6 h-6 text-[#38BDF8] mb-1.5" />
         {fallbackTitle && (
           <span className="text-xs font-medium px-3 text-center truncate max-w-full text-slate-200">
             {fallbackTitle}
@@ -50,37 +50,63 @@ export const EmptyState: React.FC<{
   description: string;
   action?: React.ReactNode;
 }> = ({ title, description, action }) => (
-  <div className="bg-white border border-slate-200 rounded-xl p-8 text-center space-y-2.5">
-    <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-    <p className="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">{description}</p>
+  <div className="relative overflow-hidden cz-glow-card rounded-2xl p-8 text-center space-y-2.5">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line" />
+    <h3 className="font-display text-lg font-bold text-white">{title}</h3>
+    <p className="text-sm text-slate-300/80 max-w-md mx-auto leading-relaxed">{description}</p>
     {action && <div className="pt-2">{action}</div>}
   </div>
 );
 
-export const SkeletonCards: React.FC<{ count?: number }> = ({ count = 3 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-    {Array.from({ length: count }).map((_, idx) => (
-      <div
-        key={idx}
-        className="bg-white border border-slate-200 rounded-xl overflow-hidden animate-pulse"
-      >
-        <div className="h-32 bg-slate-200/70" />
-        <div className="p-4 space-y-3">
-          <div className="h-5 w-2/3 bg-slate-200/80 rounded" />
-          <div className="h-4 w-1/2 bg-slate-100 rounded" />
-          <div className="h-10 w-full bg-slate-100 rounded-lg mt-3" />
-        </div>
+export const SkeletonCards: React.FC<{ count?: number; variant?: 'light' | 'dark' }> = ({
+  count = 3,
+  variant = 'light',
+}) => {
+  if (variant === 'dark') {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {Array.from({ length: count }).map((_, idx) => (
+          <div
+            key={idx}
+            className="cz-glow-card rounded-2xl overflow-hidden animate-pulse"
+          >
+            <div className="h-32 bg-[#11203A]" />
+            <div className="p-4 space-y-3">
+              <div className="h-5 w-2/3 bg-[#172B4D] rounded" />
+              <div className="h-4 w-1/2 bg-[#10203A] rounded" />
+              <div className="h-10 w-full bg-[#10203A] rounded-lg mt-3" />
+            </div>
+          </div>
+        ))}
       </div>
-    ))}
-  </div>
-);
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      {Array.from({ length: count }).map((_, idx) => (
+        <div
+          key={idx}
+          className="bg-white border border-slate-200 rounded-xl overflow-hidden animate-pulse"
+        >
+          <div className="h-32 bg-slate-200/70" />
+          <div className="p-4 space-y-3">
+            <div className="h-5 w-2/3 bg-slate-200/80 rounded" />
+            <div className="h-4 w-1/2 bg-slate-100 rounded" />
+            <div className="h-10 w-full bg-slate-100 rounded-lg mt-3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 export const SkeletonRows: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
-  <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 animate-pulse">
+  <div className="cz-glow-card rounded-2xl divide-y divide-[#38BDF8]/10 animate-pulse">
     {Array.from({ length: rows }).map((_, i) => (
       <div key={i} className="px-4 py-4 flex items-center justify-between gap-4">
-        <div className="h-4 w-1/3 bg-slate-200/80 rounded" />
-        <div className="h-4 w-1/4 bg-slate-100 rounded" />
+        <div className="h-4 w-1/3 bg-[#172B4D] rounded" />
+        <div className="h-4 w-1/4 bg-[#10203A] rounded" />
       </div>
     ))}
   </div>
@@ -88,7 +114,7 @@ export const SkeletonRows: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
 
 export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
   const normalized = status.toLowerCase();
-  let color = 'text-slate-600';
+  let color = 'text-slate-300';
   if (
     [
       'registration_open',
@@ -104,7 +130,7 @@ export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
       'reviewed',
     ].includes(normalized)
   ) {
-    color = 'text-emerald-700';
+    color = 'text-[#7DD3FC]';
   } else if (
     [
       'live',
@@ -120,7 +146,7 @@ export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
       'unpublished',
     ].includes(normalized)
   ) {
-    color = 'text-amber-700';
+    color = 'text-amber-300';
   } else if (
     [
       'cancelled',
@@ -135,7 +161,7 @@ export const StatusLabel: React.FC<{ status: string }> = ({ status }) => {
       'flagged',
     ].includes(normalized)
   ) {
-    color = 'text-rose-600';
+    color = 'text-[#F87171]';
   }
 
   const label = normalized.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -154,12 +180,13 @@ export const VerificationBanner: React.FC<{
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="relative overflow-hidden cz-glow-card-red rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line-red" />
       <div className="flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <ShieldAlert className="w-5 h-5 text-[#F87171] shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm font-semibold text-slate-900">Email Verification Required</p>
-          <p className="text-xs text-slate-600 mt-0.5">
+          <p className="text-sm font-semibold text-white">Email Verification Required</p>
+          <p className="text-xs text-slate-300/85 mt-0.5">
             Verify your email address to join tournaments, form teams, submit match results, or file support tickets.
           </p>
         </div>
@@ -176,7 +203,7 @@ export const VerificationBanner: React.FC<{
               setBusy(false);
             }
           }}
-          className="px-3 py-2 rounded-lg text-xs font-medium bg-white border border-amber-300 text-slate-900 hover:bg-amber-50 transition-colors whitespace-nowrap cursor-pointer"
+          className="px-3 py-2 rounded-lg text-xs font-medium bg-[#0B152B] border border-[#F87171]/35 text-rose-100 hover:bg-[#1E0E18] transition-colors whitespace-nowrap cursor-pointer"
         >
           Resend Email
         </button>
@@ -191,7 +218,7 @@ export const VerificationBanner: React.FC<{
               setBusy(false);
             }
           }}
-          className="px-3 py-2 rounded-lg text-xs font-semibold bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition-colors whitespace-nowrap cursor-pointer"
+          className="px-3 py-2 rounded-lg text-xs font-semibold cz-glow-btn transition-all whitespace-nowrap cursor-pointer"
         >
           I Verified
         </button>
@@ -231,15 +258,15 @@ export function SmoothSegmentedBar<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`relative bg-slate-100/90 border border-slate-200/90 rounded-xl p-1 ${
+      className={`relative bg-[#080F20] border border-[#38BDF8]/20 rounded-xl p-1 shadow-[inset_0_1px_0_rgba(125,211,252,0.06)] ${
         fullWidth ? 'grid' : 'inline-grid'
       } ${className}`}
       style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
     >
-      {/* Gliding active thumb */}
+      {/* Gliding active glowing thumb */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-lg bg-white border border-slate-200/60 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.12),0_1px_2px_rgba(15,23,42,0.06)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-lg bg-gradient-to-r from-[#1D4ED8] via-[#0369A1] to-[#0284C7] border border-[#38BDF8]/45 shadow-[0_6px_20px_-6px_rgba(56,189,248,0.65)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           width: `calc((100% - 0.5rem) / ${count})`,
           transform: `translateX(${activeIndex * 100}%)`,
@@ -257,15 +284,15 @@ export function SmoothSegmentedBar<T extends string>({
             onClick={() => onChange(tab.id)}
             className={`relative z-10 min-h-[40px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold tracking-[-0.01em] transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-[0.98] ${
               isActive
-                ? 'text-slate-900'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'text-white'
+                : 'text-slate-400 hover:text-[#BAE6FD]'
             }`}
           >
             <span>{tab.label}</span>
             {typeof tab.count === 'number' && (
               <span
                 className={`text-[11px] font-mono font-semibold tabular-nums transition-colors duration-200 ${
-                  isActive ? 'text-[#2563EB]' : 'text-slate-400'
+                  isActive ? 'text-[#E0F2FE]' : 'text-[#38BDF8]/70'
                 }`}
               >
                 {tab.count}
@@ -282,17 +309,23 @@ export const SmoothProgressBar: React.FC<{
   percent: number;
   tone?: 'primary' | 'warning' | 'danger' | 'success';
   size?: 'sm' | 'md';
+  variant?: 'light' | 'dark';
   ariaLabel?: string;
-}> = ({ percent, tone = 'primary', size = 'sm', ariaLabel }) => {
+}> = ({ percent, tone = 'primary', size = 'sm', variant = 'dark', ariaLabel }) => {
   const clamped = Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : 0));
   const fillClass =
     tone === 'danger'
-      ? 'bg-gradient-to-r from-rose-500 to-rose-600'
+      ? 'bg-gradient-to-r from-[#991B1B] via-[#DC2626] to-[#F87171]'
       : tone === 'warning'
-        ? 'bg-gradient-to-r from-amber-500 to-orange-500'
+        ? 'bg-gradient-to-r from-[#991B1B] via-[#D97706] to-[#F59E0B]'
         : tone === 'success'
-          ? 'bg-gradient-to-r from-emerald-500 to-emerald-600'
-          : 'bg-gradient-to-r from-[#2563EB] to-[#3B82F6]';
+          ? 'bg-gradient-to-r from-[#0369A1] via-[#0EA5E9] to-[#7DD3FC]'
+          : 'bg-gradient-to-r from-[#1D4ED8] via-[#0EA5E9] to-[#38BDF8]';
+
+  const trackClass =
+    variant === 'light'
+      ? 'bg-slate-200/75 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]'
+      : 'bg-[#081226] border border-[#38BDF8]/15 shadow-[inset_0_1px_2px_rgba(2,6,23,0.65)]';
 
   return (
     <div
@@ -301,7 +334,7 @@ export const SmoothProgressBar: React.FC<{
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={ariaLabel}
-      className={`w-full rounded-full bg-slate-200/75 overflow-hidden shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] ${
+      className={`w-full rounded-full overflow-hidden ${trackClass} ${
         size === 'md' ? 'h-2.5' : 'h-2'
       }`}
     >
@@ -313,18 +346,41 @@ export const SmoothProgressBar: React.FC<{
   );
 };
 
-export const DisclaimerFooter: React.FC = () => (
-  <footer className="mt-10 pt-5 pb-4 lg:pb-8 border-t border-slate-200 text-xs text-slate-500">
+export const DisclaimerFooter: React.FC<{ variant?: 'light' | 'dark' }> = ({
+  variant = 'dark',
+}) => (
+  <footer
+    className={`mt-10 pt-5 pb-4 lg:pb-8 border-t text-xs ${
+      variant === 'light'
+        ? 'border-slate-200 text-slate-500'
+        : 'border-[#38BDF8]/15 text-slate-400'
+    }`}
+  >
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <p>CLUTCHZONE · Independent Free Fire community tournament platform.</p>
       <div className="flex flex-wrap items-center gap-4 shrink-0">
-        <Link to="/contact" className="hover:text-slate-900 font-medium transition-colors">
+        <Link
+          to="/contact"
+          className={`font-medium transition-colors ${
+            variant === 'light' ? 'hover:text-slate-900' : 'hover:text-[#7DD3FC]'
+          }`}
+        >
           Contact Us
         </Link>
-        <Link to="/terms" className="hover:text-slate-900 font-medium transition-colors">
+        <Link
+          to="/terms"
+          className={`font-medium transition-colors ${
+            variant === 'light' ? 'hover:text-slate-900' : 'hover:text-[#7DD3FC]'
+          }`}
+        >
           Terms
         </Link>
-        <Link to="/privacy" className="hover:text-slate-900 font-medium transition-colors">
+        <Link
+          to="/privacy"
+          className={`font-medium transition-colors ${
+            variant === 'light' ? 'hover:text-slate-900' : 'hover:text-[#7DD3FC]'
+          }`}
+        >
           Privacy
         </Link>
       </div>

@@ -68,26 +68,27 @@ export const HomeBannerCarousel: React.FC<HomeBannerCarouselProps> = ({
 
   if (loading) {
     return (
-      <div className="w-full aspect-[16/9] sm:aspect-[16/7] lg:aspect-[16/6] rounded-xl bg-slate-200/70 animate-pulse" />
+      <div className="w-full aspect-[16/9] sm:aspect-[16/7] lg:aspect-[16/6] rounded-2xl bg-[#0D1A33] border border-[#38BDF8]/18 animate-pulse" />
     );
   }
 
   if (banners.length === 0) {
     if (!isAdmin) return null;
     return (
-      <div className="bg-white border border-slate-200 rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="relative overflow-hidden cz-glow-card rounded-2xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line" />
         <div>
-          <p className="text-sm font-semibold text-slate-900">
+          <p className="text-sm font-semibold text-white">
             No active Promo / Video Banners yet
           </p>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Add guide or YouTube video banners. Tournament banners are managed separately in Tournaments.
           </p>
         </div>
         <button
           type="button"
           onClick={() => navigate('/admin?tab=banners')}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl cz-glow-btn text-xs font-semibold shrink-0 cursor-pointer"
         >
           <ImagePlus className="w-3.5 h-3.5" />
           Manage Banners
@@ -136,13 +137,14 @@ export const HomeBannerCarousel: React.FC<HomeBannerCarouselProps> = ({
   return (
     <section
       aria-label="Featured Promo and Video Banners"
-      className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 group"
+      className="relative rounded-2xl overflow-hidden border border-[#38BDF8]/30 bg-[#070E1F] shadow-[0_20px_50px_-24px_rgba(2,6,23,0.92),0_0_28px_-14px_rgba(56,189,248,0.4)] group"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] z-20 cz-glow-line" />
       {isAdmin && (
         <button
           type="button"
@@ -150,7 +152,7 @@ export const HomeBannerCarousel: React.FC<HomeBannerCarouselProps> = ({
             e.stopPropagation();
             navigate('/admin?tab=banners');
           }}
-          className="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+          className="absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#070E1F]/85 hover:bg-[#0D1A35] border border-[#38BDF8]/35 text-[#BAE6FD] text-[11px] font-semibold transition-colors cursor-pointer"
         >
           <ImagePlus className="w-3 h-3" />
           <span>Manage ({banners.length})</span>

@@ -170,25 +170,26 @@ export const PermissionOnboardingModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#03060E]/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="permission-onboarding-title"
     >
-      <div className="w-full max-w-md bg-white border-t sm:border border-slate-200 rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-5 shadow-xl my-auto">
-        <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto sm:hidden" />
+      <div className="relative overflow-hidden w-full max-w-md cz-glow-card rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-5 my-auto">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line" />
+        <div className="w-10 h-1 rounded-full bg-[#38BDF8]/30 mx-auto sm:hidden" />
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2">
-            <ClutchZoneLogo size="sm" />
+            <ClutchZoneLogo size="sm" inverted />
             <h2
               id="permission-onboarding-title"
-              className="font-display text-xl font-bold text-slate-900 leading-tight"
+              className="font-display text-xl font-bold text-white leading-tight"
             >
               Welcome{profile?.username ? `, ${profile.username}` : ''} — Match Permissions
             </h2>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-slate-300/80 leading-relaxed">
               Before requesting Android access, here is exactly what CLUTCHZONE uses and why.
               Every feature works even if you skip.
             </p>
@@ -197,24 +198,24 @@ export const PermissionOnboardingModal: React.FC = () => {
             type="button"
             onClick={handleSkip}
             aria-label="Skip permission setup"
-            className="min-h-[40px] min-w-[40px] -mt-1 -mr-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            className="min-h-[40px] min-w-[40px] -mt-1 -mr-1 rounded-xl bg-[#0B1730] hover:bg-[#132548] border border-[#38BDF8]/20 text-slate-300 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Permission 1: Notifications */}
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+        <div className="cz-glow-inset rounded-xl p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-blue-200 flex items-center justify-center shrink-0">
-                <BellRing className="w-5 h-5 text-[#2563EB]" />
+              <div className="w-10 h-10 rounded-xl bg-[#0E2244] border border-[#38BDF8]/35 flex items-center justify-center shrink-0">
+                <BellRing className="w-5 h-5 text-[#38BDF8]" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-white">
                   Tournament &amp; Wallet Notifications
                 </h3>
-                <p className="text-[11px] font-mono text-slate-500">
+                <p className="text-[11px] font-mono text-slate-400">
                   {deviceInfo?.isNativeAndroid
                     ? deviceInfo.requiresPostNotifications
                       ? 'Android 13+ POST_NOTIFICATIONS'
@@ -223,53 +224,53 @@ export const PermissionOnboardingModal: React.FC = () => {
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-semibold text-[#2563EB] shrink-0">
+            <span className="text-[11px] font-semibold text-[#7DD3FC] shrink-0">
               {formatPermissionStatusLabel(notifStatus)}
             </span>
           </div>
 
-          <ul className="space-y-1.5 text-xs text-slate-700 pl-1">
+          <ul className="space-y-1.5 text-xs text-slate-300 pl-1">
             <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#38BDF8] shrink-0 mt-0.5" />
               <span>Tournament registration confirmations &amp; slot updates</span>
             </li>
             <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#38BDF8] shrink-0 mt-0.5" />
               <span>Match countdown reminders &amp; Room ID alerts</span>
             </li>
             <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#38BDF8] shrink-0 mt-0.5" />
               <span>Important Rupee wallet, deposit &amp; prize notifications</span>
             </li>
           </ul>
         </div>
 
         {/* Permission 2: Photos & Media (Photo Picker) */}
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+        <div className="cz-glow-inset rounded-xl p-4 space-y-2">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                <Image className="w-5 h-5 text-[#2563EB]" />
+              <div className="w-10 h-10 rounded-xl bg-[#0D1A33] border border-[#38BDF8]/25 flex items-center justify-center shrink-0">
+                <Image className="w-5 h-5 text-[#7DD3FC]" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-white">
                   Photos &amp; Media Uploads
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-400">
                   Android Photo Picker · No storage permission required
                 </p>
               </div>
             </div>
           </div>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-slate-300/80 leading-relaxed">
             When you upload a profile avatar or match scorecard, Android opens the system Photo
             Picker for just the image you select.
           </p>
         </div>
 
         {/* Privacy transparency */}
-        <div className="flex items-start gap-2.5 text-[11px] text-slate-600 bg-[#EFF6FF] border border-blue-200 rounded-xl px-3.5 py-2.5">
-          <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 text-[11px] text-[#BAE6FD] bg-[#0B1D3B] border border-[#38BDF8]/25 rounded-xl px-3.5 py-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
           <span>
             CLUTCHZONE does not request Camera, Microphone, or Location permissions unless a
             feature actively requires them.
@@ -277,7 +278,7 @@ export const PermissionOnboardingModal: React.FC = () => {
         </div>
 
         {inlineNotice && (
-          <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 leading-relaxed">
+          <div className="text-xs text-rose-100 cz-glow-card-red rounded-xl px-3.5 py-2.5 leading-relaxed">
             {inlineNotice}
           </div>
         )}
@@ -288,7 +289,7 @@ export const PermissionOnboardingModal: React.FC = () => {
             type="button"
             onClick={handleSkip}
             disabled={requesting}
-            className="min-h-[44px] px-4 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl bg-[#0B1730] border border-[#38BDF8]/25 text-xs font-semibold text-slate-200 hover:text-white hover:border-[#38BDF8]/50 transition-colors disabled:opacity-50 cursor-pointer"
           >
             Skip
           </button>
@@ -297,7 +298,7 @@ export const PermissionOnboardingModal: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleContinueNotifications()}
-              className="min-h-[44px] px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl cz-glow-btn text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               App Settings
@@ -307,7 +308,7 @@ export const PermissionOnboardingModal: React.FC = () => {
               type="button"
               onClick={() => void handleContinueNotifications()}
               disabled={requesting}
-              className="min-h-[44px] px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl cz-glow-btn text-xs font-semibold disabled:opacity-50 cursor-pointer"
             >
               {requesting
                 ? 'Requesting...'

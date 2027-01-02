@@ -55,28 +55,28 @@ export const ContactUsPage: React.FC = () => {
       label: 'Telegram',
       url: settings.telegramUrl,
       icon: Send,
-      iconBg: 'bg-sky-50 text-sky-600',
+      iconBg: 'bg-[#0369A1]/30 border border-[#38BDF8]/30 text-[#7DD3FC]',
     },
     {
       key: 'whatsapp',
       label: 'WhatsApp',
       url: settings.whatsappUrl,
       icon: MessageCircle,
-      iconBg: 'bg-emerald-50 text-emerald-600',
+      iconBg: 'bg-[#0284C7]/25 border border-[#38BDF8]/30 text-[#BAE6FD]',
     },
     {
       key: 'instagram',
       label: 'Instagram',
       url: settings.instagramUrl,
       icon: Instagram,
-      iconBg: 'bg-pink-50 text-pink-600',
+      iconBg: 'bg-[#7F1D1D]/35 border border-[#F87171]/30 text-[#FCA5A5]',
     },
     {
       key: 'youtube',
       label: 'YouTube',
       url: settings.youtubeUrl,
       icon: Youtube,
-      iconBg: 'bg-rose-50 text-rose-600',
+      iconBg: 'bg-[#991B1B]/40 border border-[#F87171]/35 text-[#FECACA]',
     },
   ] as const;
 
@@ -84,43 +84,45 @@ export const ContactUsPage: React.FC = () => {
     <div className="max-w-4xl mx-auto space-y-5">
       {/* Header */}
       <div>
-        <h2 className="font-display text-2xl font-bold text-slate-900">Contact Us</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h2 className="font-display text-2xl font-bold text-white">Contact Us</h2>
+        <p className="text-xs text-slate-400 mt-0.5">
           Reach our official team for tournament help, payout queries, or community updates.
         </p>
       </div>
 
       {/* Mission */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-2.5">
+      <section className="relative overflow-hidden cz-glow-card rounded-2xl p-5 space-y-2.5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line" />
         <div className="flex items-center gap-2.5">
-          <Target className="w-4 h-4 text-[#2563EB] shrink-0" />
-          <h3 className="font-display text-lg font-bold text-slate-900">Our Mission</h3>
+          <Target className="w-4 h-4 text-[#38BDF8] shrink-0" />
+          <h3 className="font-display text-lg font-bold text-white">Our Mission</h3>
         </div>
         {loading ? (
-          <div className="h-10 rounded-lg bg-slate-100 animate-pulse" />
+          <div className="h-10 rounded-lg bg-[#0B1730] animate-pulse" />
         ) : (
-          <p className="text-sm text-slate-600 leading-relaxed">{settings.missionText}</p>
+          <p className="text-sm text-slate-300 leading-relaxed">{settings.missionText}</p>
         )}
       </section>
 
       {/* Contact Details & Social Channels */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
-        <h3 className="font-display text-lg font-bold text-slate-900">Get in Touch</h3>
+      <section className="relative overflow-hidden cz-glow-card rounded-2xl p-5 space-y-5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line" />
+        <h3 className="font-display text-lg font-bold text-white">Get in Touch</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Email ID */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
+          <div className="cz-glow-inset rounded-xl p-4 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+              <Mail className="w-3.5 h-3.5 text-[#38BDF8]" />
               Email ID
             </div>
-            <p className="text-sm font-mono font-semibold text-slate-900 break-all">
+            <p className="text-sm font-mono font-semibold text-white break-all">
               {settings.email}
             </p>
             <div className="flex items-center gap-2 pt-0.5">
               <a
                 href={`mailto:${settings.email}`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg cz-glow-btn text-white text-xs font-semibold transition-all"
               >
                 <Mail className="w-3.5 h-3.5" />
                 Send Email
@@ -128,37 +130,37 @@ export const ContactUsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleCopy(settings.email, 'Email address')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-[#0B1730] border border-[#38BDF8]/25 text-slate-200 text-xs font-medium hover:text-white hover:border-[#38BDF8]/55 transition-colors cursor-pointer"
               >
-                <Copy className="w-3.5 h-3.5 text-slate-500" />
+                <Copy className="w-3.5 h-3.5 text-[#38BDF8]" />
                 Copy
               </button>
             </div>
           </div>
 
           {/* Phone / Support ID */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              <Phone className="w-3.5 h-3.5 text-[#2563EB]" />
+          <div className="cz-glow-inset rounded-xl p-4 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+              <Phone className="w-3.5 h-3.5 text-[#F87171]" />
               Phone / Support ID
             </div>
             {settings.phone ? (
               <>
-                <p className="text-sm font-mono font-semibold text-slate-900">
+                <p className="text-sm font-mono font-semibold text-white">
                   {settings.phone}
                 </p>
                 <div className="flex items-center gap-2 pt-0.5">
                   <button
                     type="button"
                     onClick={() => handleCopy(settings.phone, 'Support phone / ID')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-[#0B1730] border border-[#38BDF8]/25 text-slate-200 text-xs font-medium hover:text-white hover:border-[#38BDF8]/55 transition-colors cursor-pointer"
                   >
-                    <Copy className="w-3.5 h-3.5 text-slate-500" />
+                    <Copy className="w-3.5 h-3.5 text-[#38BDF8]" />
                     Copy
                   </button>
                   <Link
                     to="/support"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg cz-glow-btn-red text-white text-xs font-semibold transition-all"
                   >
                     <HelpCircle className="w-3.5 h-3.5" />
                     Support Center
@@ -167,13 +169,13 @@ export const ContactUsPage: React.FC = () => {
               </>
             ) : (
               <>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-slate-300">
                   Open a ticket for fast in-app assistance.
                 </p>
                 <div className="pt-0.5">
                   <Link
                     to="/support"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg cz-glow-btn-red text-white text-xs font-semibold transition-all"
                   >
                     <HelpCircle className="w-3.5 h-3.5" />
                     Open Support Ticket
@@ -186,7 +188,7 @@ export const ContactUsPage: React.FC = () => {
 
         {/* Social Links — Telegram, WhatsApp, Instagram, YouTube */}
         <div className="space-y-2.5 pt-1">
-          <p className="text-xs font-semibold text-slate-500">Official Channels</p>
+          <p className="text-xs font-semibold text-slate-400">Official Channels</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {socialChannels.map(({ key, label, url, icon: Icon, iconBg }) => {
               const configured = Boolean(url && url.startsWith('https://'));
@@ -197,7 +199,7 @@ export const ContactUsPage: React.FC = () => {
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-white border border-slate-200 hover:border-slate-300 rounded-xl px-3 py-2.5 min-h-[48px] flex items-center justify-between gap-2 text-xs font-semibold text-slate-900 transition-colors"
+                    className="cz-glow-inset hover:border-[#38BDF8]/45 rounded-xl px-3 py-2.5 min-h-[48px] flex items-center justify-between gap-2 text-xs font-semibold text-white transition-colors"
                   >
                     <span className="inline-flex items-center gap-2 min-w-0">
                       <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
@@ -205,7 +207,7 @@ export const ContactUsPage: React.FC = () => {
                       </span>
                       <span className="whitespace-nowrap">{label}</span>
                     </span>
-                    <ExternalLink className="hidden sm:block w-3.5 h-3.5 shrink-0 text-slate-400" />
+                    <ExternalLink className="hidden sm:block w-3.5 h-3.5 shrink-0 text-[#7DD3FC]" />
                   </a>
                 );
               }
@@ -216,7 +218,7 @@ export const ContactUsPage: React.FC = () => {
                   onClick={() =>
                     showToast(`${label} link has not been configured yet.`, 'info')
                   }
-                  className="bg-white border border-slate-200 hover:border-slate-300 rounded-xl px-3 py-2.5 min-h-[48px] flex items-center gap-2 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                  className="cz-glow-inset hover:border-[#38BDF8]/45 rounded-xl px-3 py-2.5 min-h-[48px] flex items-center gap-2 text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer"
                 >
                   <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
                     <Icon className="w-4 h-4" />
@@ -230,12 +232,13 @@ export const ContactUsPage: React.FC = () => {
       </section>
 
       {/* Address */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between gap-3">
+      <section className="relative overflow-hidden cz-glow-card rounded-2xl p-5 flex items-center justify-between gap-3">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line-red" />
         <div className="flex items-center gap-2.5">
-          <MapPin className="w-4 h-4 text-[#2563EB] shrink-0" />
-          <h3 className="font-display text-base font-bold text-slate-900">Our Address</h3>
+          <MapPin className="w-4 h-4 text-[#F87171] shrink-0" />
+          <h3 className="font-display text-base font-bold text-white">Our Address</h3>
         </div>
-        <p className="text-sm font-semibold text-slate-900 tracking-wide">
+        <p className="text-sm font-semibold text-[#7DD3FC] tracking-wide">
           {settings.address || 'INDIA'}
         </p>
       </section>

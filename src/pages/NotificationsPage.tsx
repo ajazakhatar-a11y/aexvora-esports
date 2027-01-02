@@ -39,7 +39,7 @@ export const NotificationsPage: React.FC = () => {
         action={
           <Link
             to="/auth"
-            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl cz-glow-btn text-white font-semibold text-sm transition-all"
           >
             Sign In
           </Link>
@@ -52,10 +52,10 @@ export const NotificationsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900">
-            Notifications {unreadCount > 0 ? `(${unreadCount})` : ''}
+          <h2 className="font-display text-2xl font-bold text-white">
+            Notifications {unreadCount > 0 ? <span className="text-[#F87171]">({unreadCount})</span> : ''}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">{pushStatus}</p>
+          <p className="text-xs text-slate-400 mt-0.5">{pushStatus}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -87,7 +87,7 @@ export const NotificationsPage: React.FC = () => {
                   showToast(getErrorMessage(err, 'Failed to enable notifications.'), 'error');
                 }
               }}
-              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#1D4ED8] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg cz-glow-btn text-white text-xs font-semibold transition-all cursor-pointer"
             >
               <BellRing className="w-4 h-4" />
               Enable Alerts
@@ -107,9 +107,9 @@ export const NotificationsPage: React.FC = () => {
                   );
                 }
               }}
-              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-[#0B1730] border border-[#38BDF8]/30 text-xs font-semibold text-[#7DD3FC] hover:text-white hover:border-[#38BDF8]/60 transition-colors cursor-pointer"
             >
-              <CheckCheck className="w-4 h-4 text-[#2563EB]" />
+              <CheckCheck className="w-4 h-4 text-[#38BDF8]" />
               Mark All as Read
             </button>
           )}
@@ -122,33 +122,34 @@ export const NotificationsPage: React.FC = () => {
           description="Registration confirmations, match reminders, room releases, and admin updates appear here."
         />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+        <div className="relative cz-glow-card rounded-2xl overflow-hidden divide-y divide-[#38BDF8]/12">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line" />
           {notifications.map((item) => (
             <div
               key={item.id}
               className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
-                item.read ? 'bg-white' : 'bg-[#EFF6FF]/40'
+                item.read ? 'bg-transparent' : 'bg-[#0369A1]/18'
               }`}
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <Bell className={`w-3.5 h-3.5 shrink-0 ${item.read ? 'text-slate-400' : 'text-[#2563EB]'}`} />
-                  <span className={`font-semibold ${item.read ? 'text-slate-700' : 'text-slate-900'}`}>
+                  <Bell className={`w-3.5 h-3.5 shrink-0 ${item.read ? 'text-slate-500' : 'text-[#38BDF8]'}`} />
+                  <span className={`font-semibold ${item.read ? 'text-slate-300' : 'text-white'}`}>
                     {item.title}
                   </span>
-                  <span className="text-slate-300">·</span>
-                  <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                  <span className="text-[#38BDF8]/35">·</span>
+                  <span className="font-mono text-[11px] text-slate-400 tabular-nums">
                     {formatDateTime(item.createdAt)}
                   </span>
                 </div>
-                <p className="text-sm text-slate-600 leading-relaxed">{item.message}</p>
+                <p className="text-sm text-slate-300 leading-relaxed">{item.message}</p>
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
                 {item.link && (
                   <Link
                     to={item.link}
-                    className="inline-flex items-center min-h-[36px] text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
+                    className="inline-flex items-center min-h-[36px] text-xs font-semibold text-[#7DD3FC] hover:text-white hover:underline"
                   >
                     Open
                   </Link>
@@ -166,7 +167,7 @@ export const NotificationsPage: React.FC = () => {
                         );
                       }
                     }}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#0B1730] border border-[#38BDF8]/25 text-xs font-medium text-slate-200 hover:text-white hover:border-[#38BDF8]/55 transition-colors cursor-pointer"
                   >
                     Mark Read
                   </button>

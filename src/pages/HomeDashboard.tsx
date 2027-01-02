@@ -110,13 +110,14 @@ export const HomeDashboard: React.FC = () => {
 
       {/* Live Announcements Strip (shown only when active announcements exist) */}
       {announcements.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl px-4 py-3 space-y-2">
+        <section className="relative overflow-hidden cz-glow-card-red rounded-2xl px-4 py-3 space-y-2">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line-red" />
           {announcements.map((ann) => (
             <div key={ann.id} className="flex items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 min-w-0">
-                <Megaphone className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
-                <span className="font-semibold text-slate-900 truncate">{ann.title}</span>
-                <span className="text-slate-500 truncate hidden sm:inline">— {ann.body}</span>
+                <Megaphone className="w-3.5 h-3.5 text-[#F87171] shrink-0" />
+                <span className="font-semibold text-white truncate">{ann.title}</span>
+                <span className="text-slate-300/80 truncate hidden sm:inline">— {ann.body}</span>
               </div>
               <StatusLabel status={ann.priority === 'high' ? 'live' : 'active'} />
             </div>
@@ -128,7 +129,7 @@ export const HomeDashboard: React.FC = () => {
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
               Tournaments
             </h2>
             {isAdmin && tournaments.length === 0 && (
@@ -136,22 +137,22 @@ export const HomeDashboard: React.FC = () => {
                 type="button"
                 disabled={seeding}
                 onClick={handleSeedDemo}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border border-[#38BDF8]/30 bg-[#0B1730] hover:bg-[#132548] text-[#BAE6FD] font-semibold text-xs cursor-pointer transition-colors"
               >
-                <PlusCircle className="w-3.5 h-3.5 text-[#2563EB]" />
+                <PlusCircle className="w-3.5 h-3.5 text-[#38BDF8]" />
                 {seeding ? 'Seeding...' : 'Seed Demo'}
               </button>
             )}
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#38BDF8]/75 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search tournament or map..."
-              className="w-full min-h-[42px] bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-colors"
+              className="w-full min-h-[42px] cz-glow-input rounded-xl pl-9 pr-3 py-2 text-sm"
             />
           </div>
         </div>
@@ -170,7 +171,7 @@ export const HomeDashboard: React.FC = () => {
 
         {/* Compact Smooth Filter Row */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-white border border-slate-200/90 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex items-center gap-1 p-1 bg-[#080F20] border border-[#38BDF8]/18 rounded-xl">
             {(['all', 'solo', 'duo', 'squad'] as const).map((fmt) => (
               <button
                 key={fmt}
@@ -178,8 +179,8 @@ export const HomeDashboard: React.FC = () => {
                 onClick={() => setFormatFilter(fmt)}
                 className={`px-3 min-h-[34px] rounded-lg text-xs font-medium tracking-[-0.01em] transition-all duration-200 whitespace-nowrap cursor-pointer active:scale-[0.97] ${
                   formatFilter === fmt
-                    ? 'bg-[#2563EB] text-white font-semibold shadow-[0_2px_8px_-2px_rgba(37,99,235,0.45)]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'cz-glow-btn font-semibold'
+                    : 'text-slate-400 hover:text-[#BAE6FD] hover:bg-[#0F1E3A]'
                 }`}
               >
                 {fmt === 'all' ? 'All' : fmt.toUpperCase()}
@@ -187,16 +188,16 @@ export const HomeDashboard: React.FC = () => {
             ))}
           </div>
 
-          <div className="no-scrollbar flex items-center gap-1 p-1 bg-white border border-slate-200/90 rounded-xl overflow-x-auto max-w-full shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="no-scrollbar flex items-center gap-1 p-1 bg-[#080F20] border border-[#38BDF8]/18 rounded-xl overflow-x-auto max-w-full">
             {TOURNAMENT_MODE_OPTIONS.map((mode) => (
               <button
                 key={mode.id}
                 type="button"
                 onClick={() => setModeFilter(mode.id)}
-                className={`px-3 min-h-[34px] rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3 min-h-[34px] rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                   modeFilter === mode.id
-                    ? 'bg-[#2563EB] text-white font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'cz-glow-btn-red font-semibold'
+                    : 'text-slate-400 hover:text-[#BAE6FD] hover:bg-[#0F1E3A]'
                 }`}
               >
                 {mode.label}
@@ -206,7 +207,7 @@ export const HomeDashboard: React.FC = () => {
         </div>
 
         {loading ? (
-          <SkeletonCards count={6} />
+          <SkeletonCards count={6} variant="dark" />
         ) : filteredTournaments.length === 0 ? (
           <EmptyState
             title={
@@ -232,6 +233,7 @@ export const HomeDashboard: React.FC = () => {
               <TournamentCard
                 key={t.id}
                 tournament={t}
+                variant="dark"
                 isRegistered={registeredIds.has(t.id)}
               />
             ))}

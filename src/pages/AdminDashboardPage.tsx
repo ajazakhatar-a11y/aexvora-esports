@@ -490,7 +490,7 @@ export const AdminDashboardPage: React.FC = () => {
         action={
           <Link
             to="/"
-            className="inline-flex px-5 py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm"
+            className="inline-flex px-5 py-2.5 rounded-lg bg-[#0284C7] text-white font-bold text-sm"
           >
             Return to Home
           </Link>
@@ -997,8 +997,8 @@ export const AdminDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div className="cz-hero-navy relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="absolute inset-x-0 top-0 h-[3px] cz-rainbow-bar" />
+      <div className="cz-glow-card relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="absolute inset-x-0 top-0 h-[3px] cz-glow-line" />
         <div>
           <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7DD3FC]">
             Operations Console
@@ -1041,23 +1041,23 @@ export const AdminDashboardPage: React.FC = () => {
       {metrics && (
         <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {[
-            { label: 'Total Players', val: metrics.totalPlayers, bar: 'from-[#38BDF8] to-[#2563EB]', num: 'text-[#0F1D35]' },
-            { label: 'Active Players', val: metrics.activePlayers, bar: 'from-emerald-500 to-emerald-400', num: 'text-emerald-700' },
-            { label: 'Total Tournaments', val: metrics.totalTournaments, bar: 'from-[#2563EB] to-[#4F46E5]', num: 'text-[#2563EB]' },
-            { label: 'Upcoming / Open', val: metrics.upcomingTournaments, bar: 'from-[#38BDF8] to-[#2563EB]', num: 'text-[#2563EB]' },
-            { label: 'Live Tournaments', val: metrics.liveTournaments, bar: 'from-[#4F46E5] to-[#7C3AED]', num: 'text-[#4F46E5]' },
-            { label: 'Completed', val: metrics.completedTournaments, bar: 'from-[#2563EB] to-[#4F46E5]', num: 'text-[#0F1D35]' },
-            { label: 'Total Matches', val: metrics.totalMatches, bar: 'from-[#4F46E5] to-[#7C3AED]', num: 'text-[#6D28D9]' },
-            { label: 'Pending Results', val: metrics.pendingResults, bar: 'from-amber-500 to-amber-400', num: 'text-amber-700' },
-            { label: 'Pending Kill Rewards', val: pendingKrRequests.length, bar: 'from-amber-500 to-amber-400', num: 'text-amber-700' },
-            { label: 'Flagged Wallet Tx', val: suspiciousCount, bar: 'from-rose-500 to-rose-400', num: 'text-rose-600' },
+            { label: 'Total Players', val: metrics.totalPlayers, bar: 'from-[#38BDF8] to-[#2563EB]', num: 'text-white' },
+            { label: 'Active Players', val: metrics.activePlayers, bar: 'from-emerald-500 to-emerald-400', num: 'text-[#7DD3FC]' },
+            { label: 'Total Tournaments', val: metrics.totalTournaments, bar: 'from-[#2563EB] to-[#4F46E5]', num: 'text-[#38BDF8]' },
+            { label: 'Upcoming / Open', val: metrics.upcomingTournaments, bar: 'from-[#38BDF8] to-[#2563EB]', num: 'text-[#38BDF8]' },
+            { label: 'Live Tournaments', val: metrics.liveTournaments, bar: 'from-[#4F46E5] to-[#7C3AED]', num: 'text-[#7DD3FC]' },
+            { label: 'Completed', val: metrics.completedTournaments, bar: 'from-[#2563EB] to-[#4F46E5]', num: 'text-white' },
+            { label: 'Total Matches', val: metrics.totalMatches, bar: 'from-[#4F46E5] to-[#7C3AED]', num: 'text-[#7DD3FC]' },
+            { label: 'Pending Results', val: metrics.pendingResults, bar: 'from-amber-500 to-amber-400', num: 'text-amber-300' },
+            { label: 'Pending Kill Rewards', val: pendingKrRequests.length, bar: 'from-amber-500 to-amber-400', num: 'text-amber-300' },
+            { label: 'Flagged Wallet Tx', val: suspiciousCount, bar: 'from-rose-500 to-rose-400', num: 'text-[#F87171]' },
           ].map((k) => (
             <div
               key={k.label}
-              className="cz-glass relative overflow-hidden rounded-2xl p-4 space-y-1 shadow-sm"
+              className="cz-glow-card relative overflow-hidden rounded-2xl p-4 space-y-1 shadow-sm"
             >
               <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${k.bar}`} />
-              <p className="text-[11px] font-semibold text-[#4A607A]">{k.label}</p>
+              <p className="text-[11px] font-semibold text-slate-300">{k.label}</p>
               <p className={`font-mono text-2xl font-extrabold tabular-nums ${k.num}`}>
                 {k.val}
               </p>
@@ -1067,7 +1067,7 @@ export const AdminDashboardPage: React.FC = () => {
       )}
 
       {/* Navigation Tabs */}
-      <div className="cz-glass flex items-center gap-1 p-1.5 rounded-xl overflow-x-auto">
+      <div className="cz-glow-card flex items-center gap-1 p-1.5 rounded-xl overflow-x-auto">
         {(
           [
             { id: 'tournaments', label: 'Tournaments' },
@@ -1099,8 +1099,8 @@ export const AdminDashboardPage: React.FC = () => {
             }}
             className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === tab.id
-                ? 'cz-grad-brand text-white shadow-sm'
-                : 'text-[#4A607A] hover:text-[#102A43]'
+                ? 'cz-glow-btn text-white shadow-sm'
+                : 'text-slate-300 hover:text-slate-100'
             }`}
           >
             {tab.label}
@@ -1124,17 +1124,17 @@ export const AdminDashboardPage: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <form
                   onSubmit={handleSaveTournament}
-                  className="lg:col-span-5 bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3 h-fit"
+                  className="lg:col-span-5 bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-3 h-fit"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-xl font-bold text-[#102A43]">
+                    <h3 className="font-display text-xl font-bold text-slate-100">
                       {editingTournamentId ? 'Edit Tournament' : 'Create Tournament'}
                     </h3>
                     {editingTournamentId && (
                       <button
                         type="button"
                         onClick={resetTournamentForm}
-                        className="text-xs text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                        className="text-xs text-slate-400 hover:text-slate-100 cursor-pointer"
                       >
                         Cancel Edit
                       </button>
@@ -1142,7 +1142,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">Tournament Name</label>
+                    <label className="text-[11px] text-slate-400">Tournament Name</label>
                     <input
                       type="text"
                       required
@@ -1151,23 +1151,23 @@ export const AdminDashboardPage: React.FC = () => {
                       value={tName}
                       onChange={(e) => setTName(e.target.value)}
                       placeholder="e.g. CLUTCHZONE Bermuda Clash"
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">Description</label>
+                    <label className="text-[11px] text-slate-400">Description</label>
                     <textarea
                       rows={2}
                       value={tDesc}
                       onChange={(e) => setTDesc(e.target.value)}
                       placeholder="Short match overview"
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">Match Selection</label>
+                    <label className="text-[11px] text-slate-400">Match Selection</label>
                     <div className="grid grid-cols-4 gap-1.5 mt-1">
                       {(['BR', 'CS', 'Lone Wolf', 'Custom'] as const).map((preset) => (
                         <button
@@ -1176,8 +1176,8 @@ export const AdminDashboardPage: React.FC = () => {
                           onClick={() => setTMode(preset)}
                           className={`py-2 px-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                             tMode.trim().toLowerCase() === preset.toLowerCase()
-                              ? 'bg-[#168BFF] text-white border-[#168BFF]'
-                              : 'bg-[#F4F9FF] text-[#5A7184] border-[#CFE2F7] hover:text-[#102A43]'
+                              ? 'bg-[#0284C7] text-white border-[#168BFF]'
+                              : 'bg-[#070E1F] text-slate-400 border-[#38BDF8]/22 hover:text-slate-100'
                           }`}
                         >
                           {preset}
@@ -1188,7 +1188,7 @@ export const AdminDashboardPage: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Format</label>
+                      <label className="text-[11px] text-slate-400">Format</label>
                       <select
                         value={tFormat}
                         onChange={(e) => {
@@ -1198,7 +1198,7 @@ export const AdminDashboardPage: React.FC = () => {
                           setTMinTeamSize(def);
                           setTMaxTeamSize(def);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                       >
                         <option value="solo">Solo</option>
                         <option value="duo">Duo</option>
@@ -1206,7 +1206,7 @@ export const AdminDashboardPage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Map</label>
+                      <label className="text-[11px] text-slate-400">Map</label>
                       <select
                         value={tMap}
                         onChange={(e) => {
@@ -1219,7 +1219,7 @@ export const AdminDashboardPage: React.FC = () => {
                             setTBannerUrl(TOURNAMENT_BANNERS[nextMap]);
                           }
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                       >
                         <option value="Bermuda">Bermuda</option>
                         <option value="Purgatory">Purgatory</option>
@@ -1231,7 +1231,7 @@ export const AdminDashboardPage: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Entry Fee (₹)</label>
+                      <label className="text-[11px] text-slate-400">Entry Fee (₹)</label>
                       <input
                         type="number"
                         min={0}
@@ -1241,11 +1241,11 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setTEntryCost(Number.isFinite(v) ? Math.max(0, Math.min(1000000, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Prize Pool (₹)</label>
+                      <label className="text-[11px] text-slate-400">Prize Pool (₹)</label>
                       <input
                         type="number"
                         min={0}
@@ -1255,17 +1255,17 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setTRewardPool(Number.isFinite(v) ? Math.max(0, Math.min(1000000, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] text-[#5A7184] flex items-center gap-1">
+                      <label className="text-[11px] text-slate-400 flex items-center gap-1">
                         Per Kill (Pts)
                         {editingTournamentId && tRewardRateLocked && (
-                          <Lock className="w-3 h-3 text-amber-700" />
+                          <Lock className="w-3 h-3 text-amber-300" />
                         )}
                       </label>
                       <input
@@ -1278,14 +1278,14 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setTKillPts(Number.isFinite(v) ? Math.max(0, Math.min(100, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1 disabled:opacity-50"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1 disabled:opacity-50"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#5A7184] flex items-center gap-1">
+                      <label className="text-[11px] text-slate-400 flex items-center gap-1">
                         Per-Kill ₹
                         {editingTournamentId && tRewardRateLocked && (
-                          <Lock className="w-3 h-3 text-amber-700" />
+                          <Lock className="w-3 h-3 text-amber-300" />
                         )}
                       </label>
                       <input
@@ -1300,11 +1300,11 @@ export const AdminDashboardPage: React.FC = () => {
                             Number.isFinite(v) ? Math.max(0, Math.min(10000, Math.trunc(v))) : 0
                           );
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1 disabled:opacity-50"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1 disabled:opacity-50"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Slots</label>
+                      <label className="text-[11px] text-slate-400">Slots</label>
                       <input
                         type="number"
                         min={2}
@@ -1314,12 +1314,12 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setTSlots(Number.isFinite(v) ? Math.max(0, Math.min(200, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                       />
                     </div>
                   </div>
                   {editingTournamentId && tRewardRateLocked && (
-                    <p className="text-[11px] text-amber-800 flex items-center gap-1.5">
+                    <p className="text-[11px] text-amber-300 flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 shrink-0" />
                       Per-kill points and ₹ reward rate are locked because this tournament has started or completed.
                     </p>
@@ -1327,22 +1327,22 @@ export const AdminDashboardPage: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Match Date</label>
+                      <label className="text-[11px] text-slate-400">Match Date</label>
                       <input
                         type="date"
                         value={tMatchDate}
                         onChange={(e) => setTMatchDate(e.target.value)}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Match Time</label>
+                      <label className="text-[11px] text-slate-400">Match Time</label>
                       <input
                         type="text"
                         value={tMatchTime}
                         onChange={(e) => setTMatchTime(e.target.value)}
                         placeholder="20:00 IST"
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                       />
                     </div>
                   </div>
@@ -1350,34 +1350,34 @@ export const AdminDashboardPage: React.FC = () => {
                   {!editingTournamentId && (
                     <div className="grid grid-cols-2 gap-3 pt-1">
                       <div>
-                        <label className="text-[11px] text-[#5A7184]">Room ID (Optional)</label>
+                        <label className="text-[11px] text-slate-400">Room ID (Optional)</label>
                         <input
                           type="text"
                           value={tRoomId}
                           onChange={(e) => setTRoomId(e.target.value)}
                           placeholder="e.g. 9482011"
-                          className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                          className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] text-[#5A7184]">Room Password (Optional)</label>
+                        <label className="text-[11px] text-slate-400">Room Password (Optional)</label>
                         <input
                           type="text"
                           value={tRoomPass}
                           onChange={(e) => setTRoomPass(e.target.value)}
                           placeholder="e.g. CZ2026"
-                          className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                          className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                         />
                       </div>
                     </div>
                   )}
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">Status</label>
+                    <label className="text-[11px] text-slate-400">Status</label>
                     <select
                       value={tStatus}
                       onChange={(e) => setTStatus(e.target.value as TournamentStatus)}
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                     >
                       <option value="registration_open">Registration Open</option>
                       <option value="upcoming">Upcoming</option>
@@ -1390,10 +1390,10 @@ export const AdminDashboardPage: React.FC = () => {
                     </select>
                   </div>
 
-                  <div className="bg-[#F4F7FF] border border-[#CFE2F7] rounded-xl p-3 space-y-2.5">
+                  <div className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-xl p-3 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <label className="text-xs font-bold text-[#0F1D35] flex items-center gap-1.5">
-                        <ImagePlus className="w-4 h-4 text-[#4F46E5]" />
+                      <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                        <ImagePlus className="w-4 h-4 text-[#7DD3FC]" />
                         Tournament Banner (Custom Image)
                       </label>
                       {tBannerUrl &&
@@ -1405,7 +1405,7 @@ export const AdminDashboardPage: React.FC = () => {
                                 TOURNAMENT_BANNERS[tMap] || TOURNAMENT_BANNERS.Bermuda
                               )
                             }
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#475569] hover:text-[#0F1D35] cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-300 hover:text-white cursor-pointer"
                           >
                             <X className="w-3 h-3" />
                             Reset to Map Default
@@ -1414,7 +1414,7 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
 
                     {tBannerUrl && isValidBannerImageSource(tBannerUrl) && (
-                      <div className="relative aspect-[16/9] rounded-lg overflow-hidden border border-[#CFE2F7] bg-[#0F1D35]">
+                      <div className="relative aspect-[16/9] rounded-lg overflow-hidden border border-[#38BDF8]/22 bg-[#070E1F]">
                         <img
                           src={tBannerUrl}
                           alt="Tournament banner preview"
@@ -1425,7 +1425,7 @@ export const AdminDashboardPage: React.FC = () => {
                     )}
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg cz-grad-brand text-white text-xs font-bold hover:opacity-95 shadow-sm cursor-pointer">
+                      <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg cz-glow-btn text-white text-xs font-bold hover:opacity-95 shadow-sm cursor-pointer">
                         <Upload className="w-3.5 h-3.5" />
                         <span>
                           {tUploadingBanner ? 'Uploading...' : 'Upload Banner Image'}
@@ -1438,7 +1438,7 @@ export const AdminDashboardPage: React.FC = () => {
                           onChange={handleTournamentBannerUpload}
                         />
                       </label>
-                      <span className="text-[11px] text-[#5A7184]">
+                      <span className="text-[11px] text-slate-400">
                         16:9 recommended · PNG/JPG/WebP (max 4MB)
                       </span>
                     </div>
@@ -1452,39 +1452,39 @@ export const AdminDashboardPage: React.FC = () => {
                           ? 'Custom banner uploaded (paste https:// URL to replace)'
                           : 'Or paste https:// banner image URL'
                       }
-                      className="w-full bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs font-mono text-[#102A43] focus:outline-none focus:border-[#4F46E5]"
+                      className="w-full bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-[#4F46E5]"
                     />
                   </div>
 
-                  <details className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-lg p-3 text-xs">
-                    <summary className="cursor-pointer font-semibold text-[#5A7184] hover:text-[#102A43]">
+                  <details className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-lg p-3 text-xs">
+                    <summary className="cursor-pointer font-semibold text-slate-400 hover:text-slate-100">
                       Optional Rules &amp; Advanced Settings
                     </summary>
                     <div className="space-y-3 pt-3">
                       <div>
-                        <label className="text-[11px] text-[#5A7184]">Rules (one per line)</label>
+                        <label className="text-[11px] text-slate-400">Rules (one per line)</label>
                         <textarea
                           rows={2}
                           value={tRulesText}
                           onChange={(e) => setTRulesText(e.target.value)}
-                          className="w-full bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs mt-1"
+                          className="w-full bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs mt-1"
                         />
                       </div>
-                      <label className="flex items-center gap-2 text-xs text-[#5A7184] cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={tRequireApproval}
                           onChange={(e) => setTRequireApproval(e.target.checked)}
-                          className="accent-[#168BFF]"
+                          className="accent-[#38BDF8]"
                         />
                         Require manual admin approval
                       </label>
-                      <label className="flex items-center gap-2 text-xs text-[#5A7184] cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={tFeatured}
                           onChange={(e) => setTFeatured(e.target.checked)}
-                          className="accent-[#168BFF]"
+                          className="accent-[#38BDF8]"
                         />
                         Feature on Home Dashboard
                       </label>
@@ -1494,7 +1494,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={tUploadingBanner}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl cz-grad-brand text-white font-bold text-sm hover:opacity-95 shadow-sm disabled:opacity-50 cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl cz-glow-btn text-white font-bold text-sm hover:opacity-95 shadow-sm disabled:opacity-50 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     {editingTournamentId ? 'Save Changes' : 'Create Tournament'}
@@ -1502,7 +1502,7 @@ export const AdminDashboardPage: React.FC = () => {
                 </form>
 
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="bg-white border border-[#DCE9F8] rounded-xl divide-y divide-[#EBF2FA]">
+                  <div className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl divide-y divide-[#38BDF8]/12">
                     {tournaments.map((t) => {
                       const isUnpublished = t.status === 'unpublished';
                       const cost = Math.max(0, t.entryCostPoints || 0);
@@ -1513,7 +1513,7 @@ export const AdminDashboardPage: React.FC = () => {
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-20 aspect-[16/9] rounded-lg overflow-hidden bg-[#0F1D35] border border-[#DCE9F8] shrink-0 hidden sm:block">
+                              <div className="w-20 aspect-[16/9] rounded-lg overflow-hidden bg-[#070E1F] border border-[#38BDF8]/18 shrink-0 hidden sm:block">
                                 {t.bannerUrl && (
                                   <img
                                     src={t.bannerUrl}
@@ -1527,13 +1527,13 @@ export const AdminDashboardPage: React.FC = () => {
                                 <div className="flex items-center gap-2">
                                   <Link
                                     to={`/tournaments/${t.id}`}
-                                    className="text-sm font-semibold text-[#102A43] hover:text-[#4F46E5] truncate"
+                                    className="text-sm font-semibold text-slate-100 hover:text-[#7DD3FC] truncate"
                                   >
                                     {t.name}
                                   </Link>
                                   <StatusLabel status={t.status} />
                                 </div>
-                                <p className="text-xs text-[#5A7184] font-mono tabular-nums mt-0.5">
+                                <p className="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
                                   {t.teamFormat.toUpperCase()} · {t.registeredCount}/{t.maxSlots} slots ·{' '}
                                   {cost > 0 ? `${formatRupees(cost)} Entry` : 'Free'} · {t.matchDate} {t.matchTime}
                                 </p>
@@ -1569,15 +1569,15 @@ export const AdminDashboardPage: React.FC = () => {
                                     );
                                   }
                                 }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F0F7FF] border border-[#CFE2F7] text-xs text-[#102A43] hover:bg-[#E0F2FE] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0B1730] border border-[#38BDF8]/22 text-xs text-slate-100 hover:bg-[#0369A1]/25 cursor-pointer"
                               >
                                 {isUnpublished ? (
                                   <>
-                                    <Eye className="w-3.5 h-3.5 text-[#168BFF]" /> Publish
+                                    <Eye className="w-3.5 h-3.5 text-[#7DD3FC]" /> Publish
                                   </>
                                 ) : (
                                   <>
-                                    <EyeOff className="w-3.5 h-3.5 text-amber-800" /> Unpublish
+                                    <EyeOff className="w-3.5 h-3.5 text-amber-300" /> Unpublish
                                   </>
                                 )}
                               </button>
@@ -1585,15 +1585,15 @@ export const AdminDashboardPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => loadTournamentForEdit(t)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F0F7FF] border border-[#CFE2F7] text-xs text-[#102A43] hover:bg-[#E0F2FE] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0B1730] border border-[#38BDF8]/22 text-xs text-slate-100 hover:bg-[#0369A1]/25 cursor-pointer"
                               >
-                                <Edit3 className="w-3.5 h-3.5 text-[#168BFF]" /> Edit
+                                <Edit3 className="w-3.5 h-3.5 text-[#7DD3FC]" /> Edit
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => openRegistrationInspector(t)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F0F7FF] border border-[#93C5FD] text-xs text-[#168BFF] hover:bg-[#E0F2FE] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0B1730] border border-[#38BDF8]/38 text-xs text-[#7DD3FC] hover:bg-[#0369A1]/25 cursor-pointer"
                               >
                                 <Users className="w-3.5 h-3.5" /> Entries ({t.registeredCount})
                               </button>
@@ -1646,7 +1646,7 @@ export const AdminDashboardPage: React.FC = () => {
                                     );
                                   }
                                 }}
-                                className="bg-[#F4F9FF] border border-[#CFE2F7] rounded px-2 py-1 text-xs text-[#102A43]"
+                                className="bg-[#070E1F] border border-[#38BDF8]/22 rounded px-2 py-1 text-xs text-slate-100"
                               >
                                 <option value="unpublished">Unpublished</option>
                                 <option value="upcoming">Upcoming</option>
@@ -1681,7 +1681,7 @@ export const AdminDashboardPage: React.FC = () => {
                                     );
                                   }
                                 }}
-                                className="p-1.5 rounded text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                className="p-1.5 rounded text-[#F87171] hover:bg-[#7F1D1D]/25 cursor-pointer"
                                 aria-label="Delete tournament"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -1695,20 +1695,20 @@ export const AdminDashboardPage: React.FC = () => {
 
                   {/* Registered Players & Teams Approval Inspector */}
                   {inspectTrn && (
-                    <div className="bg-white border border-[#93C5FD] rounded-xl p-5 space-y-4">
+                    <div className="bg-[#0B1426] border border-[#38BDF8]/38 rounded-xl p-5 space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <h4 className="font-display text-lg font-bold text-[#102A43]">
+                          <h4 className="font-display text-lg font-bold text-slate-100">
                             Registered Players & Teams · {inspectTrn.name}
                           </h4>
-                          <p className="text-xs text-[#5A7184]">
+                          <p className="text-xs text-slate-400">
                             Approve or reject registrations. Rejecting a paid entry refunds Rupees automatically.
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setInspectTrn(null)}
-                          className="text-xs text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                          className="text-xs text-slate-400 hover:text-slate-100 cursor-pointer"
                         >
                           Close
                         </button>
@@ -1717,11 +1717,11 @@ export const AdminDashboardPage: React.FC = () => {
                       {loadingRegs ? (
                         <SkeletonRows rows={3} />
                       ) : inspectRegs.length === 0 ? (
-                        <p className="text-xs text-[#5A7184]">
+                        <p className="text-xs text-slate-400">
                           No players or teams have registered for this tournament yet.
                         </p>
                       ) : (
-                        <div className="divide-y divide-[#EBF2FA]">
+                        <div className="divide-y divide-[#38BDF8]/12">
                           {inspectRegs.map((reg) => {
                             const approval = reg.approvalStatus || 'approved';
                             return (
@@ -1731,15 +1731,15 @@ export const AdminDashboardPage: React.FC = () => {
                               >
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2">
-                                    <span className="font-mono text-xs text-[#168BFF]">
+                                    <span className="font-mono text-xs text-[#7DD3FC]">
                                       #{reg.slotNumber}
                                     </span>
-                                    <p className="text-sm font-semibold text-[#102A43] truncate">
+                                    <p className="text-sm font-semibold text-slate-100 truncate">
                                       {reg.participantName}
                                     </p>
                                     <StatusLabel status={approval} />
                                   </div>
-                                  <p className="text-xs text-[#5A7184] font-mono mt-0.5">
+                                  <p className="text-xs text-slate-400 font-mono mt-0.5">
                                     {reg.teamFormat.toUpperCase()} · {reg.memberIds.length} member(s) ·{' '}
                                     {reg.entryCostPaid ? `${formatRupees(reg.entryCostPaid)} paid` : 'Free entry'}
                                     {reg.freeFireUid ? ` · UID: ${reg.freeFireUid}` : ''}
@@ -1759,7 +1759,7 @@ export const AdminDashboardPage: React.FC = () => {
                                         }))
                                       }
                                       placeholder="Rejection reason (optional)"
-                                      className="bg-[#F4F9FF] border border-[#CFE2F7] rounded px-2.5 py-1 text-xs w-44"
+                                      className="bg-[#070E1F] border border-[#38BDF8]/22 rounded px-2.5 py-1 text-xs w-44"
                                     />
                                   )}
                                   {approval === 'pending' && (
@@ -1787,7 +1787,7 @@ export const AdminDashboardPage: React.FC = () => {
                                           );
                                         }
                                       }}
-                                      className="px-3 py-1.5 rounded bg-[#168BFF] text-white text-xs font-bold cursor-pointer"
+                                      className="px-3 py-1.5 rounded bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
                                     >
                                       Approve
                                     </button>
@@ -1822,7 +1822,7 @@ export const AdminDashboardPage: React.FC = () => {
                                           );
                                         }
                                       }}
-                                      className="px-3 py-1.5 rounded bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer"
+                                      className="px-3 py-1.5 rounded bg-[#7F1D1D]/35 text-[#FCA5A5] text-xs font-semibold cursor-pointer"
                                     >
                                       Reject
                                     </button>
@@ -1846,15 +1846,15 @@ export const AdminDashboardPage: React.FC = () => {
               <div className="lg:col-span-5 space-y-6">
                 <form
                   onSubmit={handleScheduleMatch}
-                  className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3"
+                  className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-3"
                 >
-                  <h3 className="font-display text-xl font-bold text-[#102A43]">
+                  <h3 className="font-display text-xl font-bold text-slate-100">
                     Schedule Match
                   </h3>
                   <select
                     value={mTrnId}
                     onChange={(e) => setMTrnId(e.target.value)}
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                   >
                     {tournaments.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -1873,14 +1873,14 @@ export const AdminDashboardPage: React.FC = () => {
                         setMNum(Number.isFinite(v) ? Math.max(1, Math.min(100, Math.trunc(v))) : 1);
                       }}
                       placeholder="Match #"
-                      className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono"
+                      className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono"
                     />
                     <input
                       type="text"
                       value={mRound}
                       onChange={(e) => setMRound(e.target.value)}
                       placeholder="Round Name"
-                      className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                      className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
@@ -1888,19 +1888,19 @@ export const AdminDashboardPage: React.FC = () => {
                       type="date"
                       value={mDate}
                       onChange={(e) => setMDate(e.target.value)}
-                      className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono"
+                      className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono"
                     />
                     <input
                       type="text"
                       value={mTime}
                       onChange={(e) => setMTime(e.target.value)}
                       placeholder="20:00 UTC"
-                      className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono"
+                      className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-2.5 px-4 rounded-lg bg-[#168BFF] text-white font-bold text-sm hover:bg-[#0E77E5] cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#0284C7] text-white font-bold text-sm hover:bg-[#0369A1] cursor-pointer"
                   >
                     Create Match Lobby
                   </button>
@@ -1908,16 +1908,16 @@ export const AdminDashboardPage: React.FC = () => {
 
                 <form
                   onSubmit={handleSaveRoomCredentials}
-                  className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3"
+                  className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-3"
                 >
-                  <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                    <KeyRound className="w-4 h-4 text-[#168BFF]" />
+                  <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                    <KeyRound className="w-4 h-4 text-[#7DD3FC]" />
                     Room ID & Password
                   </h3>
                   <select
                     value={roomMatchId}
                     onChange={(e) => setRoomMatchId(e.target.value)}
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                   >
                     {matches.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -1932,7 +1932,7 @@ export const AdminDashboardPage: React.FC = () => {
                       value={roomIdVal}
                       onChange={(e) => setRoomIdVal(e.target.value)}
                       placeholder="Room ID"
-                      className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono"
+                      className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono"
                     />
                     <input
                       type="text"
@@ -1940,35 +1940,35 @@ export const AdminDashboardPage: React.FC = () => {
                       value={roomPassVal}
                       onChange={(e) => setRoomPassVal(e.target.value)}
                       placeholder="Password"
-                      className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono"
+                      className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono"
                     />
                   </div>
-                  <label className="flex items-center gap-2 text-xs text-[#5A7184] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={publishRoomNow}
                       onChange={(e) => setPublishRoomNow(e.target.checked)}
-                      className="accent-[#168BFF]"
+                      className="accent-[#38BDF8]"
                     />
                     Publish immediately to verified participants
                   </label>
                   <button
                     type="submit"
-                    className="w-full py-2.5 px-4 rounded-lg bg-[#F0F7FF] border border-[#38BDF8] text-[#168BFF] font-bold text-sm hover:bg-[#E0F2FE] cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#0B1730] border border-[#38BDF8] text-[#7DD3FC] font-bold text-sm hover:bg-[#0369A1]/25 cursor-pointer"
                   >
                     Save Private Room Credentials
                   </button>
                 </form>
               </div>
 
-              <div className="lg:col-span-7 bg-white border border-[#DCE9F8] rounded-xl divide-y divide-[#EBF2FA]">
+              <div className="lg:col-span-7 bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl divide-y divide-[#38BDF8]/12">
                 {matches.map((m) => (
                   <div key={m.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-[#102A43]">
+                      <p className="text-sm font-semibold text-slate-100">
                         {m.tournamentName} · Match #{m.matchNumber}
                       </p>
-                      <p className="text-xs font-mono text-[#5A7184]">
+                      <p className="text-xs font-mono text-slate-400">
                         {m.roundName} · {m.scheduledDate} {m.scheduledTime} ·{' '}
                         {m.roomPublished ? 'Room Published' : 'Room Sealed'}
                       </p>
@@ -1991,7 +1991,7 @@ export const AdminDashboardPage: React.FC = () => {
                             );
                           }
                         }}
-                        className="px-2.5 py-1 rounded bg-[#F0F7FF] text-xs text-[#102A43] cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-[#0B1730] text-xs text-slate-100 cursor-pointer"
                       >
                         {m.roomPublished ? 'Hide Room' : 'Publish Room'}
                       </button>
@@ -2011,7 +2011,7 @@ export const AdminDashboardPage: React.FC = () => {
                             );
                           }
                         }}
-                        className="bg-[#F4F9FF] border border-[#CFE2F7] rounded px-2 py-1 text-xs"
+                        className="bg-[#070E1F] border border-[#38BDF8]/22 rounded px-2 py-1 text-xs"
                       >
                         <option value="scheduled">Scheduled</option>
                         <option value="live">Live</option>
@@ -2032,22 +2032,22 @@ export const AdminDashboardPage: React.FC = () => {
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <form
                   onSubmit={handlePublishWinner}
-                  className="lg:col-span-6 bg-white border border-[#93C5FD]/60 rounded-xl p-5 space-y-3"
+                  className="lg:col-span-6 bg-[#0B1426] border border-[#38BDF8]/30 rounded-xl p-5 space-y-3"
                 >
-                  <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                    <Trophy className="w-5 h-5 text-[#168BFF]" />
+                  <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                    <Trophy className="w-5 h-5 text-[#7DD3FC]" />
                     Winner Management & Rewards
                   </h3>
-                  <p className="text-xs text-[#5A7184]">
+                  <p className="text-xs text-slate-400">
                     Select a tournament winner, assign Rupee rewards, award badges/achievements, publish official results, and automatically update leaderboards.
                   </p>
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">Tournament</label>
+                    <label className="text-[11px] text-slate-400">Tournament</label>
                     <select
                       value={winTrnId}
                       onChange={(e) => setWinTrnId(e.target.value)}
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                     >
                       {tournaments.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -2058,7 +2058,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">
+                    <label className="text-[11px] text-slate-400">
                       Select Winner ({winRegs.length > 0 ? 'Registered Entries & Players' : 'All Players'})
                     </label>
                     <select
@@ -2072,7 +2072,7 @@ export const AdminDashboardPage: React.FC = () => {
                           reg?.participantName || pl?.freeFireIgn || pl?.username || uid
                         );
                       }}
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                     >
                       {winRegs.length > 0 && (
                         <optgroup label="Registered Participants">
@@ -2097,7 +2097,7 @@ export const AdminDashboardPage: React.FC = () => {
 
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Placement #</label>
+                      <label className="text-[11px] text-slate-400">Placement #</label>
                       <input
                         type="number"
                         min={1}
@@ -2107,11 +2107,11 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setWinPlacement(Number.isFinite(v) ? Math.max(1, Math.min(100, Math.trunc(v))) : 1);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Match Kills</label>
+                      <label className="text-[11px] text-slate-400">Match Kills</label>
                       <input
                         type="number"
                         min={0}
@@ -2121,11 +2121,11 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setWinKills(Number.isFinite(v) ? Math.max(0, Math.min(100, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Award Rupees (₹)</label>
+                      <label className="text-[11px] text-slate-400">Award Rupees (₹)</label>
                       <input
                         type="number"
                         min={0}
@@ -2135,30 +2135,30 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setWinPoints(Number.isFinite(v) ? Math.max(0, Math.min(1000000, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Badge to Award</label>
+                      <label className="text-[11px] text-slate-400">Badge to Award</label>
                       <input
                         type="text"
                         value={winBadge}
                         onChange={(e) => setWinBadge(e.target.value)}
                         placeholder="e.g. Bermuda Champion"
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-[#5A7184]">Achievement Title</label>
+                      <label className="text-[11px] text-slate-400">Achievement Title</label>
                       <input
                         type="text"
                         value={winAchievement}
                         onChange={(e) => setWinAchievement(e.target.value)}
                         placeholder="e.g. Season 1 Winner"
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                       />
                     </div>
                   </div>
@@ -2166,7 +2166,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={publishingWinner}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#168BFF] text-white font-bold text-sm hover:bg-[#0E77E5] disabled:opacity-50 cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0284C7] text-white font-bold text-sm hover:bg-[#0369A1] disabled:opacity-50 cursor-pointer"
                   >
                     <Award className="w-4 h-4" />
                     {publishingWinner
@@ -2175,9 +2175,9 @@ export const AdminDashboardPage: React.FC = () => {
                   </button>
                 </form>
 
-                <div className="lg:col-span-6 bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3">
+                <div className="lg:col-span-6 bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-xl font-bold text-[#102A43]">
+                    <h3 className="font-display text-xl font-bold text-slate-100">
                       Published Winners ({publishedWinners.length})
                     </h3>
                     <button
@@ -2193,31 +2193,31 @@ export const AdminDashboardPage: React.FC = () => {
                           );
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F0F7FF] border border-[#CFE2F7] text-xs font-semibold text-[#102A43] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1730] border border-[#38BDF8]/22 text-xs font-semibold text-slate-100 cursor-pointer"
                     >
-                      <RefreshCw className="w-3.5 h-3.5 text-[#168BFF]" />
+                      <RefreshCw className="w-3.5 h-3.5 text-[#7DD3FC]" />
                       Sync Leaderboards
                     </button>
                   </div>
 
                   {publishedWinners.length === 0 ? (
-                    <p className="text-xs text-[#5A7184] py-4">
+                    <p className="text-xs text-slate-400 py-4">
                       No winners published yet for the selected tournament.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#EBF2FA]">
+                    <div className="divide-y divide-[#38BDF8]/12">
                       {publishedWinners.map((w) => (
                         <div key={w.id} className="py-3 flex items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#102A43] truncate">
+                            <p className="text-sm font-semibold text-slate-100 truncate">
                               #{w.placement} · {w.participantName}
                             </p>
-                            <p className="text-xs text-[#5A7184]">
+                            <p className="text-xs text-slate-400">
                               {[w.awardedBadge, w.awardedAchievement].filter(Boolean).join(' · ') ||
                                 'Official Winner'}
                             </p>
                           </div>
-                          <span className="font-mono text-sm font-bold text-[#168BFF] shrink-0">
+                          <span className="font-mono text-sm font-bold text-[#7DD3FC] shrink-0">
                             +{formatRupees(w.awardedPoints)}
                           </span>
                         </div>
@@ -2230,14 +2230,14 @@ export const AdminDashboardPage: React.FC = () => {
               {editingResult && (
                 <form
                   onSubmit={handleVerifyAndPublishResult}
-                  className="bg-white border border-[#93C5FD] rounded-xl p-5 space-y-4"
+                  className="bg-[#0B1426] border border-[#38BDF8]/38 rounded-xl p-5 space-y-4"
                 >
-                  <h3 className="font-display text-xl font-bold text-[#102A43]">
+                  <h3 className="font-display text-xl font-bold text-slate-100">
                     Verify & Score: {editingResult.participantName}
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
-                      <label className="text-xs text-[#5A7184]">Kills</label>
+                      <label className="text-xs text-slate-400">Kills</label>
                       <input
                         type="number"
                         min={0}
@@ -2247,11 +2247,11 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setResKills(Number.isFinite(v) ? Math.max(0, Math.min(100, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded px-3 py-2 text-sm font-mono"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded px-3 py-2 text-sm font-mono"
                       />
                     </div>
                     <div>
-                      <label className="text-xs text-[#5A7184]">Placement #</label>
+                      <label className="text-xs text-slate-400">Placement #</label>
                       <input
                         type="number"
                         min={1}
@@ -2261,11 +2261,11 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setResPlacement(Number.isFinite(v) ? Math.max(1, Math.min(200, Math.trunc(v))) : 1);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded px-3 py-2 text-sm font-mono"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded px-3 py-2 text-sm font-mono"
                       />
                     </div>
                     <div>
-                      <label className="text-xs text-[#5A7184]">Bonus Points</label>
+                      <label className="text-xs text-slate-400">Bonus Points</label>
                       <input
                         type="number"
                         min={0}
@@ -2275,15 +2275,15 @@ export const AdminDashboardPage: React.FC = () => {
                           const v = Number(e.target.value);
                           setResBonus(Number.isFinite(v) ? Math.max(0, Math.min(10000, Math.trunc(v))) : 0);
                         }}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded px-3 py-2 text-sm font-mono"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded px-3 py-2 text-sm font-mono"
                       />
                     </div>
                     <div>
-                      <label className="text-xs text-[#5A7184]">Next Status</label>
+                      <label className="text-xs text-slate-400">Next Status</label>
                       <select
                         value={resStatus}
                         onChange={(e) => setResStatus(e.target.value as ResultStatus)}
-                        className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded px-3 py-2 text-sm"
+                        className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded px-3 py-2 text-sm"
                       >
                         <option value="under_review">Under Review</option>
                         <option value="verified">Verified</option>
@@ -2298,19 +2298,19 @@ export const AdminDashboardPage: React.FC = () => {
                     value={resReason}
                     onChange={(e) => setResReason(e.target.value)}
                     placeholder="Audit reason for verification or score correction"
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded px-3 py-2 text-sm"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded px-3 py-2 text-sm"
                   />
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setEditingResult(null)}
-                      className="px-4 py-2 rounded bg-[#F0F7FF] text-xs cursor-pointer"
+                      className="px-4 py-2 rounded bg-[#0B1730] text-xs cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded bg-[#168BFF] text-white text-xs font-bold cursor-pointer"
+                      className="px-4 py-2 rounded bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
                     >
                       Save & Update Leaderboard
                     </button>
@@ -2318,14 +2318,14 @@ export const AdminDashboardPage: React.FC = () => {
                 </form>
               )}
 
-              <div className="bg-white border border-[#DCE9F8] rounded-xl divide-y divide-[#EBF2FA]">
-                <div className="p-4 border-b border-[#DCE9F8]">
-                  <h3 className="font-display text-xl font-bold text-[#102A43]">
+              <div className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl divide-y divide-[#38BDF8]/12">
+                <div className="p-4 border-b border-[#38BDF8]/18">
+                  <h3 className="font-display text-xl font-bold text-slate-100">
                     Submitted Match Results ({results.length})
                   </h3>
                 </div>
                 {results.length === 0 ? (
-                  <p className="p-6 text-xs text-[#5A7184]">No match results submitted yet.</p>
+                  <p className="p-6 text-xs text-slate-400">No match results submitted yet.</p>
                 ) : (
                   results.map((r) => (
                     <div
@@ -2333,10 +2333,10 @@ export const AdminDashboardPage: React.FC = () => {
                       className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-[#102A43]">
+                        <p className="text-sm font-semibold text-slate-100">
                           {r.participantName} · {r.tournamentName}
                         </p>
-                        <p className="text-xs font-mono text-[#5A7184] tabular-nums">
+                        <p className="text-xs font-mono text-slate-400 tabular-nums">
                           Rank #{r.placement} · {r.kills} Kills · {r.totalPoints} Total Pts ·{' '}
                           {r.scoreHistory.length} edits
                         </p>
@@ -2345,7 +2345,7 @@ export const AdminDashboardPage: React.FC = () => {
                             href={r.screenshotUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-[#168BFF] underline mt-1 inline-block"
+                            className="text-xs text-[#7DD3FC] underline mt-1 inline-block"
                           >
                             Inspect Screenshot
                           </a>
@@ -2362,7 +2362,7 @@ export const AdminDashboardPage: React.FC = () => {
                             setResBonus(r.bonusPoints);
                             setResStatus('published');
                           }}
-                          className="px-3 py-1.5 rounded bg-[#F0F7FF] text-xs font-semibold text-[#102A43] hover:bg-[#E0F2FE] cursor-pointer"
+                          className="px-3 py-1.5 rounded bg-[#0B1730] text-xs font-semibold text-slate-100 hover:bg-[#0369A1]/25 cursor-pointer"
                         >
                           Verify / Score
                         </button>
@@ -2378,18 +2378,18 @@ export const AdminDashboardPage: React.FC = () => {
           {activeTab === 'players' && (
             <div className="space-y-6">
               {isSuperAdmin && (
-                <div className="bg-white border border-[#93C5FD] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="bg-[#0B1426] border border-[#38BDF8]/38 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-bold text-[#102A43]">
+                    <p className="text-sm font-bold text-slate-100">
                       Owner Payment Settings &amp; Deposit Approvals
                     </p>
-                    <p className="text-xs text-[#5A7184]">
+                    <p className="text-xs text-slate-400">
                       Configure direct UPI payment settings and manage player ₹ deposit approvals (Super Admin only).
                     </p>
                   </div>
                   <Link
                     to="/super-admin"
-                    className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5] shrink-0"
+                    className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#0284C7] text-white font-bold text-xs hover:bg-[#0369A1] shrink-0"
                   >
                     Open Payment Settings →
                   </Link>
@@ -2398,22 +2398,22 @@ export const AdminDashboardPage: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <form
                   onSubmit={handleAdjustPoints}
-                  className="lg:col-span-4 bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3 h-fit"
+                  className="lg:col-span-4 bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-3 h-fit"
                 >
-                  <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                    <Coins className="w-4 h-4 text-[#168BFF]" />
+                  <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                    <Coins className="w-4 h-4 text-[#7DD3FC]" />
                     Admin Wallet Management
                   </h3>
-                  <p className="text-xs text-[#5A7184]">
+                  <p className="text-xs text-slate-400">
                     Credit or deduct Rupees (₹) with a mandatory audit reason. Negative balances are blocked atomically.
                   </p>
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">Target Player</label>
+                    <label className="text-[11px] text-slate-400">Target Player</label>
                     <select
                       value={vpTargetUid}
                       onChange={(e) => setVpTargetUid(e.target.value)}
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                     >
                       {players.map((p) => {
                         const bal = walletsMap[p.uid]?.availablePoints ?? 0;
@@ -2432,8 +2432,8 @@ export const AdminDashboardPage: React.FC = () => {
                       onClick={() => setVpMode('award')}
                       className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${
                         vpMode === 'award'
-                          ? 'bg-[#168BFF] text-white'
-                          : 'bg-[#F4F9FF] border border-[#CFE2F7] text-[#5A7184]'
+                          ? 'bg-[#0284C7] text-white'
+                          : 'bg-[#070E1F] border border-[#38BDF8]/22 text-slate-400'
                       }`}
                     >
                       Credit ₹ (+)
@@ -2443,8 +2443,8 @@ export const AdminDashboardPage: React.FC = () => {
                       onClick={() => setVpMode('deduct')}
                       className={`py-2 rounded-lg text-xs font-bold cursor-pointer ${
                         vpMode === 'deduct'
-                          ? 'bg-rose-600 text-white'
-                          : 'bg-[#F4F9FF] border border-[#CFE2F7] text-[#5A7184]'
+                          ? 'bg-[#991B1B] text-white'
+                          : 'bg-[#070E1F] border border-[#38BDF8]/22 text-slate-400'
                       }`}
                     >
                       Deduct ₹ (-)
@@ -2452,7 +2452,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">Amount (₹)</label>
+                    <label className="text-[11px] text-slate-400">Amount (₹)</label>
                     <input
                       type="number"
                       required
@@ -2463,12 +2463,12 @@ export const AdminDashboardPage: React.FC = () => {
                         const v = Number(e.target.value);
                         setVpAmount(Number.isFinite(v) ? Math.max(0, Math.min(1000000, Math.trunc(v))) : 0);
                       }}
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm font-mono mt-1"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm font-mono mt-1"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#5A7184]">Recorded Audit Reason</label>
+                    <label className="text-[11px] text-slate-400">Recorded Audit Reason</label>
                     <input
                       type="text"
                       required
@@ -2476,13 +2476,13 @@ export const AdminDashboardPage: React.FC = () => {
                       value={vpDesc}
                       onChange={(e) => setVpDesc(e.target.value)}
                       placeholder="e.g. Tournament MVP bonus / Rule violation deduction"
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm mt-1"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm mt-1"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 px-4 rounded-lg bg-[#168BFF] text-white font-bold text-sm cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#0284C7] text-white font-bold text-sm cursor-pointer"
                   >
                     {vpMode === 'award' ? 'Credit Rupees (₹)' : 'Deduct Rupees (₹)'}
                   </button>
@@ -2494,9 +2494,9 @@ export const AdminDashboardPage: React.FC = () => {
                     value={playerFilter}
                     onChange={(e) => setPlayerFilter(e.target.value)}
                     placeholder="Search players by username, full name, or Free Fire IGN..."
-                    className="w-full bg-white border border-[#CFE2F7] rounded-lg px-4 py-2.5 text-sm"
+                    className="w-full bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-4 py-2.5 text-sm"
                   />
-                  <div className="bg-white border border-[#DCE9F8] rounded-xl divide-y divide-[#EBF2FA]">
+                  <div className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl divide-y divide-[#38BDF8]/12">
                     {players
                       .filter(
                         (p) =>
@@ -2513,14 +2513,14 @@ export const AdminDashboardPage: React.FC = () => {
                             className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                           >
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-[#102A43] truncate">
+                              <p className="text-sm font-semibold text-slate-100 truncate">
                                 @{p.username} · {p.fullName}
                               </p>
-                              <p className="text-xs font-mono text-[#5A7184]">
+                              <p className="text-xs font-mono text-slate-400">
                                 FF IGN: {p.freeFireIgn || '—'} · UID: {p.freeFireUid || '—'} · Role:{' '}
                                 {p.role}
                               </p>
-                              <p className="text-xs font-mono text-[#168BFF] mt-1 tabular-nums">
+                              <p className="text-xs font-mono text-[#7DD3FC] mt-1 tabular-nums">
                                 Wallet: {formatRupees(pw?.availablePoints ?? 0)} available ·{' '}
                                 {formatRupees(pw?.earnedPoints ?? 0)} earned ·{' '}
                                 {formatRupees(pw?.spentPoints ?? 0)} spent
@@ -2551,7 +2551,7 @@ export const AdminDashboardPage: React.FC = () => {
                                       );
                                     }
                                   }}
-                                  className="px-3 py-1.5 rounded bg-[#F0F7FF] text-xs font-semibold hover:bg-[#E0F2FE] cursor-pointer"
+                                  className="px-3 py-1.5 rounded bg-[#0B1730] text-xs font-semibold hover:bg-[#0369A1]/25 cursor-pointer"
                                 >
                                   {p.status === 'active' ? 'Suspend' : 'Reactivate'}
                                 </button>
@@ -2565,14 +2565,14 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {/* All Wallet Transactions & Suspicious Activity Review */}
-              <section className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-4">
+              <section className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-700" />
+                    <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 text-amber-300" />
                       Global Wallet Transaction Ledger ({displayedTransactions.length})
                     </h3>
-                    <p className="text-xs text-[#5A7184] mt-0.5">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       Review all Rupee rewards, tournament entry deductions, refunds, and flag suspicious activity.
                     </p>
                   </div>
@@ -2581,12 +2581,12 @@ export const AdminDashboardPage: React.FC = () => {
                       type="button"
                       onClick={handleDownloadAdminCsv}
                       disabled={displayedTransactions.length === 0}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F9FF] border border-[#B6D4F3] text-xs font-semibold text-[#168BFF] hover:border-[#168BFF]/50 disabled:opacity-40 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#070E1F] border border-[#38BDF8]/30 text-xs font-semibold text-[#7DD3FC] hover:border-[#168BFF]/50 disabled:opacity-40 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       CSV
                     </button>
-                    <div className="flex items-center gap-1 p-1 bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg">
+                    <div className="flex items-center gap-1 p-1 bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg">
                       <button
                         type="button"
                         onClick={() => {
@@ -2595,8 +2595,8 @@ export const AdminDashboardPage: React.FC = () => {
                         }}
                         className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
                           !txFilterSuspicious
-                            ? 'bg-[#168BFF] text-white'
-                            : 'text-[#5A7184] hover:text-[#102A43]'
+                            ? 'bg-[#0284C7] text-white'
+                            : 'text-slate-400 hover:text-slate-100'
                         }`}
                       >
                         All ({allTransactions.length})
@@ -2609,8 +2609,8 @@ export const AdminDashboardPage: React.FC = () => {
                         }}
                         className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
                           txFilterSuspicious
-                            ? 'bg-rose-600 text-white'
-                            : 'text-[#5A7184] hover:text-[#102A43]'
+                            ? 'bg-[#991B1B] text-white'
+                            : 'text-slate-400 hover:text-slate-100'
                         }`}
                       >
                         Suspicious / Flagged ({suspiciousCount})
@@ -2621,7 +2621,7 @@ export const AdminDashboardPage: React.FC = () => {
 
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 text-[#5A7184] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="search"
                       value={txSearch}
@@ -2630,7 +2630,7 @@ export const AdminDashboardPage: React.FC = () => {
                         setTxPage(1);
                       }}
                       placeholder="Search by player, tx ID, UTR, or reason..."
-                      className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-8 pr-3 py-2 text-xs text-[#102A43]"
+                      className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-100"
                     />
                   </div>
                   <select
@@ -2639,7 +2639,7 @@ export const AdminDashboardPage: React.FC = () => {
                       setTxTypeFilter(e.target.value as 'all' | WalletTransactionType);
                       setTxPage(1);
                     }}
-                    className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs text-[#102A43]"
+                    className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs text-slate-100"
                   >
                     <option value="all">All Types</option>
                     <option value="deposit">Deposits</option>
@@ -2653,11 +2653,11 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
 
                 {displayedTransactions.length === 0 ? (
-                  <p className="text-xs text-[#5A7184]">No matching wallet transactions found.</p>
+                  <p className="text-xs text-slate-400">No matching wallet transactions found.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="text-[#5A7184] border-b border-[#DCE9F8]">
+                      <thead className="text-slate-400 border-b border-[#38BDF8]/18">
                         <tr>
                           <th className="py-2.5 pr-4">Date</th>
                           <th className="py-2.5 pr-4">Player</th>
@@ -2669,7 +2669,7 @@ export const AdminDashboardPage: React.FC = () => {
                           <th className="py-2.5 text-right">Review</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EBF2FA]">
+                      <tbody className="divide-y divide-[#38BDF8]/12">
                         {paginatedAdminTransactions.map((tx) => {
                           const targetPlayer = players.find((p) => p.uid === tx.userId);
                           const suspicious = isSuspiciousTransaction(tx);
@@ -2677,26 +2677,26 @@ export const AdminDashboardPage: React.FC = () => {
                             tx.reviewStatus || (suspicious ? 'flagged' : 'clear');
                           return (
                             <tr key={tx.id}>
-                              <td className="py-2.5 pr-4 font-mono text-[#5A7184] whitespace-nowrap">
+                              <td className="py-2.5 pr-4 font-mono text-slate-400 whitespace-nowrap">
                                 {formatDateTime(tx.createdAt)}
                               </td>
-                              <td className="py-2.5 pr-4 font-medium text-[#102A43] whitespace-nowrap">
+                              <td className="py-2.5 pr-4 font-medium text-slate-100 whitespace-nowrap">
                                 {targetPlayer ? `@${targetPlayer.username}` : tx.userId}
                               </td>
                               <td className="py-2.5 pr-4 capitalize whitespace-nowrap">
                                 {tx.type.replace(/_/g, ' ')}
                               </td>
-                              <td className="py-2.5 pr-4 text-[#5A7184]">
+                              <td className="py-2.5 pr-4 text-slate-400">
                                 {tx.description}
                                 {tx.flagReason && (
-                                  <span className="block text-[10px] text-rose-600">
+                                  <span className="block text-[10px] text-[#F87171]">
                                     Flag: {tx.flagReason}
                                   </span>
                                 )}
                               </td>
                               <td
                                 className={`py-2.5 pr-4 text-right font-mono font-bold tabular-nums whitespace-nowrap ${
-                                  tx.amount >= 0 ? 'text-[#168BFF]' : 'text-rose-600'
+                                  tx.amount >= 0 ? 'text-[#7DD3FC]' : 'text-[#F87171]'
                                 }`}
                               >
                                 {tx.amount >= 0
@@ -2737,7 +2737,7 @@ export const AdminDashboardPage: React.FC = () => {
                                         );
                                       }
                                     }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-100 text-rose-700 font-semibold cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#7F1D1D]/35 text-[#FCA5A5] font-semibold cursor-pointer"
                                   >
                                     <Flag className="w-3 h-3" /> Flag
                                   </button>
@@ -2768,7 +2768,7 @@ export const AdminDashboardPage: React.FC = () => {
                                         );
                                       }
                                     }}
-                                    className="px-2.5 py-1 rounded bg-[#168BFF] text-white font-bold cursor-pointer"
+                                    className="px-2.5 py-1 rounded bg-[#0284C7] text-white font-bold cursor-pointer"
                                   >
                                     Mark Clear
                                   </button>
@@ -2780,7 +2780,7 @@ export const AdminDashboardPage: React.FC = () => {
                       </tbody>
                     </table>
                     {totalAdminTxPages > 1 && (
-                      <div className="flex items-center justify-between pt-3 text-xs text-[#5A7184]">
+                      <div className="flex items-center justify-between pt-3 text-xs text-slate-400">
                         <span className="font-mono">
                           Page {safeAdminTxPage} / {totalAdminTxPages} ({displayedTransactions.length} entries)
                         </span>
@@ -2789,7 +2789,7 @@ export const AdminDashboardPage: React.FC = () => {
                             type="button"
                             disabled={safeAdminTxPage <= 1}
                             onClick={() => setTxPage((p) => Math.max(1, p - 1))}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4F9FF] border border-[#CFE2F7] disabled:opacity-40 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#070E1F] border border-[#38BDF8]/22 disabled:opacity-40 cursor-pointer"
                           >
                             <ChevronLeft className="w-3.5 h-3.5" />
                             Prev
@@ -2798,7 +2798,7 @@ export const AdminDashboardPage: React.FC = () => {
                             type="button"
                             disabled={safeAdminTxPage >= totalAdminTxPages}
                             onClick={() => setTxPage((p) => Math.min(totalAdminTxPages, p + 1))}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4F9FF] border border-[#CFE2F7] disabled:opacity-40 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#070E1F] border border-[#38BDF8]/22 disabled:opacity-40 cursor-pointer"
                           >
                             Next
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -2815,21 +2815,21 @@ export const AdminDashboardPage: React.FC = () => {
           {/* TAB 5: SUPPORT & DISPUTES */}
           {activeTab === 'support' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white border border-[#DCE9F8] rounded-xl divide-y divide-[#EBF2FA]">
-                <div className="p-4 border-b border-[#DCE9F8]">
-                  <h3 className="font-display text-xl font-bold text-[#102A43]">
+              <div className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl divide-y divide-[#38BDF8]/12">
+                <div className="p-4 border-b border-[#38BDF8]/18">
+                  <h3 className="font-display text-xl font-bold text-slate-100">
                     Support Tickets ({reports.length})
                   </h3>
                 </div>
                 {reports.map((rep) => (
                   <div key={rep.id} className="p-4 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-[#102A43]">
+                      <p className="text-sm font-semibold text-slate-100">
                         {rep.subject} (@{rep.username})
                       </p>
                       <StatusLabel status={rep.status} />
                     </div>
-                    <p className="text-xs text-[#5A7184]">{rep.description}</p>
+                    <p className="text-xs text-slate-400">{rep.description}</p>
                     <div className="flex gap-2 pt-1">
                       <input
                         type="text"
@@ -2838,7 +2838,7 @@ export const AdminDashboardPage: React.FC = () => {
                           setResponseTextMap((m) => ({ ...m, [rep.id]: e.target.value }))
                         }
                         placeholder="Admin response..."
-                        className="flex-1 bg-[#F4F9FF] border border-[#CFE2F7] rounded px-3 py-1.5 text-xs"
+                        className="flex-1 bg-[#070E1F] border border-[#38BDF8]/22 rounded px-3 py-1.5 text-xs"
                       />
                       <button
                         type="button"
@@ -2857,7 +2857,7 @@ export const AdminDashboardPage: React.FC = () => {
                             showToast(getErrorMessage(err, 'Failed to resolve report.'), 'error');
                           }
                         }}
-                        className="px-3 py-1.5 rounded bg-[#168BFF] text-white text-xs font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
                       >
                         Resolve
                       </button>
@@ -2866,22 +2866,22 @@ export const AdminDashboardPage: React.FC = () => {
                 ))}
               </div>
 
-              <div className="bg-white border border-[#DCE9F8] rounded-xl divide-y divide-[#EBF2FA]">
-                <div className="p-4 border-b border-[#DCE9F8]">
-                  <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                    <ShieldAlert className="w-4 h-4 text-amber-700" />
+              <div className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl divide-y divide-[#38BDF8]/12">
+                <div className="p-4 border-b border-[#38BDF8]/18">
+                  <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-amber-300" />
                     Result Disputes ({disputes.length})
                   </h3>
                 </div>
                 {disputes.map((dsp) => (
                   <div key={dsp.id} className="p-4 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-[#102A43]">
+                      <p className="text-sm font-semibold text-slate-100">
                         @{dsp.username} · Result {dsp.resultId}
                       </p>
                       <StatusLabel status={dsp.status} />
                     </div>
-                    <p className="text-xs text-[#5A7184]">{dsp.reason}</p>
+                    <p className="text-xs text-slate-400">{dsp.reason}</p>
                     <div className="flex gap-2 pt-1">
                       <input
                         type="text"
@@ -2890,7 +2890,7 @@ export const AdminDashboardPage: React.FC = () => {
                           setResponseTextMap((m) => ({ ...m, [dsp.id]: e.target.value }))
                         }
                         placeholder="Resolution note..."
-                        className="flex-1 bg-[#F4F9FF] border border-[#CFE2F7] rounded px-3 py-1.5 text-xs"
+                        className="flex-1 bg-[#070E1F] border border-[#38BDF8]/22 rounded px-3 py-1.5 text-xs"
                       />
                       <button
                         type="button"
@@ -2912,7 +2912,7 @@ export const AdminDashboardPage: React.FC = () => {
                             );
                           }
                         }}
-                        className="px-3 py-1.5 rounded bg-[#168BFF] text-white text-xs font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
                       >
                         Resolve
                       </button>
@@ -2946,10 +2946,10 @@ export const AdminDashboardPage: React.FC = () => {
                     showToast(getErrorMessage(err, 'Failed to publish announcement.'), 'error');
                   }
                 }}
-                className="lg:col-span-5 bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3 h-fit"
+                className="lg:col-span-5 bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-3 h-fit"
               >
-                <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                  <Megaphone className="w-4 h-4 text-[#168BFF]" />
+                <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                  <Megaphone className="w-4 h-4 text-[#7DD3FC]" />
                   Publish Announcement
                 </h3>
                 <input
@@ -2958,7 +2958,7 @@ export const AdminDashboardPage: React.FC = () => {
                   value={annTitle}
                   onChange={(e) => setAnnTitle(e.target.value)}
                   placeholder="Announcement Title"
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                 />
                 <textarea
                   required
@@ -2966,19 +2966,19 @@ export const AdminDashboardPage: React.FC = () => {
                   value={annBody}
                   onChange={(e) => setAnnBody(e.target.value)}
                   placeholder="Details for players..."
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg p-3 text-sm"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg p-3 text-sm"
                 />
                 <select
                   value={annPriority}
                   onChange={(e) => setAnnPriority(e.target.value as 'normal' | 'high')}
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                 >
                   <option value="normal">Normal Priority</option>
                   <option value="high">High Priority</option>
                 </select>
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-lg bg-[#168BFF] text-white font-bold text-sm cursor-pointer"
+                  className="w-full py-2.5 rounded-lg bg-[#0284C7] text-white font-bold text-sm cursor-pointer"
                 >
                   Publish Announcement
                 </button>
@@ -3017,17 +3017,17 @@ export const AdminDashboardPage: React.FC = () => {
                     showToast(getErrorMessage(err, 'Failed to send notification.'), 'error');
                   }
                 }}
-                className="lg:col-span-7 bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-3"
+                className="lg:col-span-7 bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-3"
               >
-                <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#168BFF]" />
+                <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#7DD3FC]" />
                   Send Player Notifications
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <select
                     value={ntfTargetUid}
                     onChange={(e) => setNtfTargetUid(e.target.value)}
-                    className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                    className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                   >
                     <option value="ALL">All Active Players (Broadcast)</option>
                     {players.map((p) => (
@@ -3039,7 +3039,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <select
                     value={ntfType}
                     onChange={(e) => setNtfType(e.target.value as AppNotification['type'])}
-                    className="bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                    className="bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                   >
                     <option value="announcement">Announcement</option>
                     <option value="reminder">Tournament Reminder</option>
@@ -3055,7 +3055,7 @@ export const AdminDashboardPage: React.FC = () => {
                   value={ntfTitle}
                   onChange={(e) => setNtfTitle(e.target.value)}
                   placeholder="Notification Title"
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-sm"
                 />
                 <textarea
                   required
@@ -3063,17 +3063,17 @@ export const AdminDashboardPage: React.FC = () => {
                   value={ntfMsg}
                   onChange={(e) => setNtfMsg(e.target.value)}
                   placeholder="Notification message..."
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg p-3 text-sm"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg p-3 text-sm"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-lg bg-[#F0F7FF] border border-[#38BDF8] text-[#168BFF] font-bold text-sm cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-[#0B1730] border border-[#38BDF8] text-[#7DD3FC] font-bold text-sm cursor-pointer"
                 >
                   Dispatch Notification
                 </button>
 
-                <div className="pt-4 border-t border-[#DCE9F8] space-y-2">
-                  <p className="text-xs font-semibold text-[#5A7184]">Active Announcements</p>
+                <div className="pt-4 border-t border-[#38BDF8]/18 space-y-2">
+                  <p className="text-xs font-semibold text-slate-400">Active Announcements</p>
                   {announcements.map((a) => (
                     <div
                       key={a.id}
@@ -3094,7 +3094,7 @@ export const AdminDashboardPage: React.FC = () => {
                             );
                           }
                         }}
-                        className="text-rose-600 hover:underline cursor-pointer shrink-0"
+                        className="text-[#F87171] hover:underline cursor-pointer shrink-0"
                       >
                         Delete
                       </button>
@@ -3108,44 +3108,44 @@ export const AdminDashboardPage: React.FC = () => {
           {activeTab === 'kill_rewards' && (
             <div className="space-y-6">
               <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="bg-white border border-amber-200 rounded-xl p-4">
-                  <p className="text-[11px] text-[#5A7184]">Pending Verification</p>
-                  <p className="font-mono text-2xl font-bold text-amber-800 tabular-nums mt-0.5">
+                <div className="bg-[#0B1426] border border-amber-400/30 rounded-xl p-4">
+                  <p className="text-[11px] text-slate-400">Pending Verification</p>
+                  <p className="font-mono text-2xl font-bold text-amber-300 tabular-nums mt-0.5">
                     {killRewardRequests.filter((k) => k.status === 'pending').length}
                   </p>
                 </div>
-                <div className="bg-white border border-[#DCE9F8] rounded-xl p-4">
-                  <p className="text-[11px] text-[#5A7184]">Pending ₹ Value</p>
-                  <p className="font-mono text-2xl font-bold text-[#102A43] tabular-nums mt-0.5">
+                <div className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-4">
+                  <p className="text-[11px] text-slate-400">Pending ₹ Value</p>
+                  <p className="font-mono text-2xl font-bold text-slate-100 tabular-nums mt-0.5">
                     {formatRupees(pendingKrTotalInr)}
                   </p>
                 </div>
-                <div className="bg-white border border-[#93C5FD]/60 rounded-xl p-4">
-                  <p className="text-[11px] text-[#5A7184]">Paid Kill Rewards</p>
-                  <p className="font-mono text-2xl font-bold text-[#168BFF] tabular-nums mt-0.5">
+                <div className="bg-[#0B1426] border border-[#38BDF8]/30 rounded-xl p-4">
+                  <p className="text-[11px] text-slate-400">Paid Kill Rewards</p>
+                  <p className="font-mono text-2xl font-bold text-[#7DD3FC] tabular-nums mt-0.5">
                     {formatRupees(paidKrTotalInr)}
                   </p>
                 </div>
-                <div className="bg-white border border-[#DCE9F8] rounded-xl p-4">
-                  <p className="text-[11px] text-[#5A7184]">Correction Requested</p>
-                  <p className="font-mono text-2xl font-bold text-amber-800 tabular-nums mt-0.5">
+                <div className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-4">
+                  <p className="text-[11px] text-slate-400">Correction Requested</p>
+                  <p className="font-mono text-2xl font-bold text-amber-300 tabular-nums mt-0.5">
                     {correctionKrCount}
                   </p>
                 </div>
               </section>
 
-              <section className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-4">
+              <section className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                      <Crosshair className="w-5 h-5 text-[#168BFF]" />
+                    <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                      <Crosshair className="w-5 h-5 text-[#7DD3FC]" />
                       Per-Kill Reward Verification Queue
                     </h3>
-                    <p className="text-xs text-[#5A7184]">
+                    <p className="text-xs text-slate-400">
                       Verify match kill count &amp; scorecard proof before crediting ₹ to player wallets. Self-approval is blocked automatically.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg self-start">
+                  <div className="flex flex-wrap items-center gap-1 p-1 bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg self-start">
                     {(
                       [
                         ['pending', 'Pending'],
@@ -3161,8 +3161,8 @@ export const AdminDashboardPage: React.FC = () => {
                         onClick={() => setKrStatusFilter(statusKey)}
                         className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
                           krStatusFilter === statusKey
-                            ? 'bg-[#168BFF] text-white'
-                            : 'text-[#5A7184] hover:text-[#102A43]'
+                            ? 'bg-[#0284C7] text-white'
+                            : 'text-slate-400 hover:text-slate-100'
                         }`}
                       >
                         {label}
@@ -3172,18 +3172,18 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
 
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#5A7184] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="search"
                     value={krSearch}
                     onChange={(e) => setKrSearch(e.target.value)}
                     placeholder="Search by player, Free Fire UID, tournament, or match ID..."
-                    className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-8 pr-3 py-2 text-xs text-[#102A43]"
+                    className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-100"
                   />
                 </div>
 
                 {filteredKillRewards.length === 0 ? (
-                  <p className="text-xs text-[#5A7184] py-4">
+                  <p className="text-xs text-slate-400 py-4">
                     No kill reward requests match the selected filter. Verify a match result in a tournament with Per-Kill ₹ &gt; 0 to generate requests.
                   </p>
                 ) : (
@@ -3195,40 +3195,40 @@ export const AdminDashboardPage: React.FC = () => {
                       return (
                         <div
                           key={req.id}
-                          className="bg-[#F4F9FF] border border-[#DCE9F8] rounded-xl p-4 space-y-3"
+                          className="bg-[#070E1F] border border-[#38BDF8]/18 rounded-xl p-4 space-y-3"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2.5 flex-wrap">
-                                <span className="font-mono text-lg font-bold text-[#168BFF]">
+                                <span className="font-mono text-lg font-bold text-[#7DD3FC]">
                                   {formatRupees(req.rewardAmount)}
                                 </span>
-                                <span className="text-sm font-semibold text-[#102A43]">
+                                <span className="text-sm font-semibold text-slate-100">
                                   {req.playerName}
                                 </span>
                                 <StatusLabel status={req.status} />
                               </div>
-                              <p className="text-xs font-mono text-[#5A7184] mt-1">
+                              <p className="text-xs font-mono text-slate-400 mt-1">
                                 {req.tournamentName} ·{' '}
                                 {req.matchNumber ? `Match #${req.matchNumber}` : req.matchId} ·{' '}
-                                <strong className="text-[#102A43]">
+                                <strong className="text-slate-100">
                                   {req.verifiedKills} kills × ₹{req.perKillRateInr}
                                 </strong>
                                 {req.gameUid ? ` · FF UID: ${req.gameUid}` : ''}
                               </p>
-                              <p className="text-[11px] font-mono text-[#5A7184] mt-0.5">
+                              <p className="text-[11px] font-mono text-slate-400 mt-0.5">
                                 Created: {formatDateTime(req.createdAt)}
                                 {req.ledgerTransactionId
                                   ? ` · Ledger: ${req.ledgerTransactionId}`
                                   : ''}
                               </p>
                               {req.adminNotes && (
-                                <p className="text-xs text-[#5A7184] mt-1">
+                                <p className="text-xs text-slate-400 mt-1">
                                   Note: {req.adminNotes}
                                 </p>
                               )}
                               {isSelf && reviewable && (
-                                <p className="text-[11px] text-amber-800 mt-1">
+                                <p className="text-[11px] text-amber-300 mt-1">
                                   Self-approval blocked: another admin must verify this reward.
                                 </p>
                               )}
@@ -3238,7 +3238,7 @@ export const AdminDashboardPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setKrScreenshotPreviewUrl(req.screenshotUrl || null)}
-                                className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-lg bg-white border border-[#CFE2F7] text-xs font-semibold text-[#168BFF] hover:bg-[#F0F7FF] cursor-pointer"
+                                className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-lg bg-[#0B1426] border border-[#38BDF8]/22 text-xs font-semibold text-[#7DD3FC] hover:bg-[#0B1730] cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                                 Inspect Proof
@@ -3247,7 +3247,7 @@ export const AdminDashboardPage: React.FC = () => {
                           </div>
 
                           {reviewable && (
-                            <div className="pt-2 border-t border-[#DCE9F8] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <div className="pt-2 border-t border-[#38BDF8]/18 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                               <input
                                 type="text"
                                 value={krNotesMap[req.id] ?? ''}
@@ -3258,14 +3258,14 @@ export const AdminDashboardPage: React.FC = () => {
                                   }))
                                 }
                                 placeholder="Admin note / reason (required for reject or correction)"
-                                className="flex-1 bg-white border border-[#CFE2F7] rounded-lg px-3 py-2 text-xs"
+                                className="flex-1 bg-[#0B1426] border border-[#38BDF8]/22 rounded-lg px-3 py-2 text-xs"
                               />
                               <div className="flex flex-wrap items-center gap-2 shrink-0">
                                 <button
                                   type="button"
                                   disabled={reviewingKrId === req.id || isSelf}
                                   onClick={() => handleReviewKillReward(req, 'approve')}
-                                  className="px-3.5 py-2 rounded-lg bg-[#168BFF] text-white font-bold text-xs hover:bg-[#0E77E5] disabled:opacity-40 cursor-pointer"
+                                  className="px-3.5 py-2 rounded-lg bg-[#0284C7] text-white font-bold text-xs hover:bg-[#0369A1] disabled:opacity-40 cursor-pointer"
                                 >
                                   Approve &amp; Credit {formatRupees(req.rewardAmount)}
                                 </button>
@@ -3273,7 +3273,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   type="button"
                                   disabled={reviewingKrId === req.id}
                                   onClick={() => handleReviewKillReward(req, 'request_correction')}
-                                  className="px-3 py-2 rounded-lg bg-amber-100 text-amber-800 font-semibold text-xs hover:bg-amber-200 disabled:opacity-40 cursor-pointer"
+                                  className="px-3 py-2 rounded-lg bg-amber-950/50 text-amber-300 font-semibold text-xs hover:bg-amber-900/60 disabled:opacity-40 cursor-pointer"
                                 >
                                   Request Correction
                                 </button>
@@ -3281,7 +3281,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   type="button"
                                   disabled={reviewingKrId === req.id}
                                   onClick={() => handleReviewKillReward(req, 'reject')}
-                                  className="px-3 py-2 rounded-lg bg-rose-100 text-rose-700 font-semibold text-xs hover:bg-rose-600/30 disabled:opacity-40 cursor-pointer"
+                                  className="px-3 py-2 rounded-lg bg-[#7F1D1D]/35 text-[#FCA5A5] font-semibold text-xs hover:bg-rose-600/30 disabled:opacity-40 cursor-pointer"
                                 >
                                   Reject
                                 </button>
@@ -3299,21 +3299,21 @@ export const AdminDashboardPage: React.FC = () => {
 
           {/* TAB: AUDIT LOGS */}
           {activeTab === 'audit' && (
-            <section className="bg-white border border-[#DCE9F8] rounded-xl p-5 space-y-4">
+            <section className="bg-[#0B1426] border border-[#38BDF8]/18 rounded-xl p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-xl font-bold text-[#102A43] flex items-center gap-2">
-                    <History className="w-5 h-5 text-[#168BFF]" />
+                  <h3 className="font-display text-xl font-bold text-slate-100 flex items-center gap-2">
+                    <History className="w-5 h-5 text-[#7DD3FC]" />
                     Administrator Audit Logs ({filteredAuditLogs.length})
                   </h3>
-                  <p className="text-xs text-[#5A7184]">
+                  <p className="text-xs text-slate-400">
                     Immutable audit trail of tournament changes, reward credits, wallet actions, and payouts.
                   </p>
                 </div>
               </div>
 
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#5A7184] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
                   value={auditSearch}
@@ -3322,13 +3322,13 @@ export const AdminDashboardPage: React.FC = () => {
                     setAuditPage(1);
                   }}
                   placeholder="Filter by actor email, action, target, or details..."
-                  className="w-full bg-[#F4F9FF] border border-[#CFE2F7] rounded-lg pl-8 pr-3 py-2 text-xs text-[#102A43]"
+                  className="w-full bg-[#070E1F] border border-[#38BDF8]/22 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-100"
                 />
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="text-[#5A7184] border-b border-[#DCE9F8]">
+                  <thead className="text-slate-400 border-b border-[#38BDF8]/18">
                     <tr>
                       <th className="py-2.5 pr-4">Time</th>
                       <th className="py-2.5 pr-4">Actor</th>
@@ -3338,37 +3338,37 @@ export const AdminDashboardPage: React.FC = () => {
                       <th className="py-2.5">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EBF2FA]">
+                  <tbody className="divide-y divide-[#38BDF8]/12">
                     {paginatedAuditLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-6 text-center text-[#5A7184]">
+                        <td colSpan={6} className="py-6 text-center text-slate-400">
                           No audit logs match your filter.
                         </td>
                       </tr>
                     ) : (
                       paginatedAuditLogs.map((log) => (
                         <tr key={log.id}>
-                          <td className="py-2.5 pr-4 font-mono text-[#5A7184] whitespace-nowrap">
+                          <td className="py-2.5 pr-4 font-mono text-slate-400 whitespace-nowrap">
                             {formatDateTime(log.createdAt)}
                           </td>
-                          <td className="py-2.5 pr-4 text-[#102A43] whitespace-nowrap">
+                          <td className="py-2.5 pr-4 text-slate-100 whitespace-nowrap">
                             {log.actorEmail}{' '}
-                            <span className="text-[#168BFF] uppercase text-[10px]">
+                            <span className="text-[#7DD3FC] uppercase text-[10px]">
                               ({log.actorRole})
                             </span>
                           </td>
-                          <td className="py-2.5 pr-4 font-mono text-[#102A43] whitespace-nowrap">
+                          <td className="py-2.5 pr-4 font-mono text-slate-100 whitespace-nowrap">
                             {log.action}
                           </td>
-                          <td className="py-2.5 pr-4 font-mono text-[#5A7184] whitespace-nowrap">
+                          <td className="py-2.5 pr-4 font-mono text-slate-400 whitespace-nowrap">
                             {log.targetType}:{log.targetId}
                           </td>
-                          <td className="py-2.5 pr-4 font-mono text-[#5A7184] whitespace-nowrap">
+                          <td className="py-2.5 pr-4 font-mono text-slate-400 whitespace-nowrap">
                             {log.previousState || log.newState
                               ? `${log.previousState || '—'} → ${log.newState || '—'}`
                               : '—'}
                           </td>
-                          <td className="py-2.5 text-[#5A7184]">{log.details}</td>
+                          <td className="py-2.5 text-slate-400">{log.details}</td>
                         </tr>
                       ))
                     )}
@@ -3377,7 +3377,7 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               {totalAuditPages > 1 && (
-                <div className="flex items-center justify-between pt-2 text-xs text-[#5A7184]">
+                <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
                   <span className="font-mono">
                     Page {safeAuditPage} / {totalAuditPages} ({filteredAuditLogs.length} entries)
                   </span>
@@ -3386,7 +3386,7 @@ export const AdminDashboardPage: React.FC = () => {
                       type="button"
                       disabled={safeAuditPage <= 1}
                       onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4F9FF] border border-[#CFE2F7] disabled:opacity-40 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#070E1F] border border-[#38BDF8]/22 disabled:opacity-40 cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       Prev
@@ -3395,7 +3395,7 @@ export const AdminDashboardPage: React.FC = () => {
                       type="button"
                       disabled={safeAuditPage >= totalAuditPages}
                       onClick={() => setAuditPage((p) => Math.min(totalAuditPages, p + 1))}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4F9FF] border border-[#CFE2F7] disabled:opacity-40 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#070E1F] border border-[#38BDF8]/22 disabled:opacity-40 cursor-pointer"
                     >
                       Next
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -3411,22 +3411,22 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Kill Reward Scorecard Preview Modal */}
       {krScreenshotPreviewUrl && isSafeImageUrl(krScreenshotPreviewUrl) && (
         <div
-          className="fixed inset-0 z-50 bg-[#102A43]/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#03060E]/75 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setKrScreenshotPreviewUrl(null)}
         >
           <div
-            className="bg-white border border-[#B6D4F3] rounded-2xl max-w-lg w-full p-4 space-y-3"
+            className="bg-[#0B1426] border border-[#38BDF8]/30 rounded-2xl max-w-lg w-full p-4 space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h4 className="font-display text-lg font-bold text-[#102A43]">
+              <h4 className="font-display text-lg font-bold text-slate-100">
                 Match Scorecard Proof
               </h4>
               <button
                 type="button"
                 onClick={() => setKrScreenshotPreviewUrl(null)}
                 aria-label="Close proof preview"
-                className="p-1.5 rounded-lg bg-[#F0F7FF] text-[#5A7184] hover:text-[#102A43] cursor-pointer"
+                className="p-1.5 rounded-lg bg-[#0B1730] text-slate-400 hover:text-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3434,7 +3434,7 @@ export const AdminDashboardPage: React.FC = () => {
             <img
               src={krScreenshotPreviewUrl}
               alt="Kill reward scorecard screenshot"
-              className="w-full max-h-[70vh] object-contain rounded-xl bg-[#F4F9FF]"
+              className="w-full max-h-[70vh] object-contain rounded-xl bg-[#070E1F]"
             />
           </div>
         </div>

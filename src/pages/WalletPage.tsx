@@ -273,17 +273,21 @@ export const WalletPage: React.FC = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-5 pb-4">
       {/* Main Wallet Balance Card */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-5">
-        <div className="flex items-start justify-between gap-3">
+      <section className="relative overflow-hidden cz-glow-card rounded-2xl p-5 space-y-5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[3px] cz-glow-line" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-20 -right-16 w-48 h-48 rounded-full cz-ambient-glow-sky blur-2xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 w-52 h-52 rounded-full cz-ambient-glow-red blur-2xl" />
+
+        <div className="relative flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-slate-500">
+            <p className="text-xs font-medium text-[#7DD3FC]">
               Total Wallet Balance
             </p>
-            <p className="font-mono text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight tabular-nums mt-1">
+            <p className="font-mono text-3xl sm:text-4xl font-bold text-white tracking-tight tabular-nums mt-1">
               {formatRupees(availableBalance)}
             </p>
             {pendingWithdrawTotal > 0 && (
-              <p className="text-xs font-mono text-amber-700 mt-1">
+              <p className="text-xs font-mono text-[#F87171] mt-1">
                 {formatRupees(pendingWithdrawTotal)} reserved ·{' '}
                 {formatRupees(withdrawableBalance)} withdrawable
               </p>
@@ -304,40 +308,40 @@ export const WalletPage: React.FC = () => {
               }
             }}
             aria-label="Sync wallet"
-            className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer shrink-0"
+            className="p-2.5 rounded-xl border border-[#38BDF8]/25 bg-[#081226] text-[#7DD3FC] hover:bg-[#102447] hover:text-white transition-colors cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#2563EB]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#38BDF8]' : ''}`} />
           </button>
         </div>
 
         {/* Deposit | Winnings | Bonus Breakdown */}
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5">
-            <p className="text-[11px] text-slate-500">Deposit</p>
-            <p className="font-mono text-sm sm:text-base font-bold text-slate-900 tabular-nums mt-0.5">
+        <div className="relative grid grid-cols-3 gap-2.5">
+          <div className="rounded-xl cz-glow-inset px-3 py-2.5">
+            <p className="text-[11px] text-slate-400">Deposit</p>
+            <p className="font-mono text-sm sm:text-base font-bold text-white tabular-nums mt-0.5">
               {formatRupees(breakdown.deposit)}
             </p>
           </div>
-          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5">
-            <p className="text-[11px] text-slate-500">Winnings</p>
-            <p className="font-mono text-sm sm:text-base font-bold text-emerald-700 tabular-nums mt-0.5">
+          <div className="rounded-xl cz-glow-inset px-3 py-2.5">
+            <p className="text-[11px] text-slate-400">Winnings</p>
+            <p className="font-mono text-sm sm:text-base font-bold text-[#7DD3FC] tabular-nums mt-0.5">
               {formatRupees(breakdown.winnings)}
             </p>
           </div>
-          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5">
-            <p className="text-[11px] text-slate-500">Bonus</p>
-            <p className="font-mono text-sm sm:text-base font-bold text-[#2563EB] tabular-nums mt-0.5">
+          <div className="rounded-xl cz-glow-inset px-3 py-2.5">
+            <p className="text-[11px] text-slate-400">Bonus</p>
+            <p className="font-mono text-sm sm:text-base font-bold text-[#F87171] tabular-nums mt-0.5">
               {formatRupees(breakdown.bonus)}
             </p>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="relative grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => setActiveSheet('add')}
-            className="flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-xl cz-glow-btn font-semibold text-sm cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             Add Money
@@ -345,25 +349,25 @@ export const WalletPage: React.FC = () => {
           <button
             type="button"
             onClick={openWithdrawSheet}
-            className="flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-900 font-semibold text-sm transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-xl cz-glow-btn-red font-semibold text-sm cursor-pointer"
           >
             <Landmark className="w-4 h-4" />
             Withdraw
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+        <div className="relative flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#38BDF8]/15">
           <Link
             to="/withdrawals"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-[#2563EB] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7DD3FC] hover:text-white transition-colors"
           >
-            <Landmark className="w-3.5 h-3.5 text-[#2563EB]" />
+            <Landmark className="w-3.5 h-3.5 text-[#38BDF8]" />
             Open Withdrawal Screen (Demo) →
           </Link>
           {isSuperAdmin && (
             <Link
               to="/super-admin"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F87171] hover:text-white transition-colors"
             >
               <QrCode className="w-3.5 h-3.5" />
               Manage Payment Settings →
@@ -388,20 +392,21 @@ export const WalletPage: React.FC = () => {
         <SkeletonRows rows={3} />
       ) : activeTab === 'ledger' ? (
         ledgerTotalCount === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl py-12 px-4 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+          <div className="relative overflow-hidden cz-glow-card rounded-2xl py-12 px-4 text-center space-y-3">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line" />
+            <div className="w-12 h-12 mx-auto rounded-xl bg-[#0C2042] border border-[#38BDF8]/30 text-[#38BDF8] flex items-center justify-center">
               <Trophy className="w-6 h-6" />
             </div>
-            <h3 className="font-display text-lg font-bold text-slate-900">
+            <h3 className="font-display text-lg font-bold text-white">
               No Transactions Yet
             </h3>
-            <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
+            <p className="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
               Add funds via UPI or join a tournament to see your wallet ledger.
             </p>
             <button
               type="button"
               onClick={() => setActiveSheet('add')}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[42px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[42px] rounded-xl cz-glow-btn text-xs font-semibold cursor-pointer"
             >
               Add Money
             </button>
@@ -413,24 +418,30 @@ export const WalletPage: React.FC = () => {
               return (
                 <div
                   key={req.id}
-                  className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3"
+                  className={`rounded-2xl p-3.5 flex items-center justify-between gap-3 ${
+                    isPending ? 'cz-glow-card' : 'cz-glow-card-red'
+                  }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                      isPending ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'
-                    }`}>
+                    <div
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
+                        isPending
+                          ? 'bg-[#0C1F3E] border-[#38BDF8]/30 text-[#38BDF8]'
+                          : 'bg-[#2A0B12] border-[#DC2626]/40 text-[#F87171]'
+                      }`}
+                    >
                       <Clock className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-900">
+                      <p className="text-xs font-semibold text-white">
                         Deposit Request {req.paymentMethod ? `· ${req.paymentMethod.toUpperCase()}` : ''}
                       </p>
-                      <p className="text-xs text-slate-500 truncate">
+                      <p className="text-xs text-slate-400 truncate">
                         {isPending
                           ? 'Awaiting verification'
                           : req.rejectionReason || `Deposit ${req.status}`}
                       </p>
-                      <p className="text-[11px] font-mono text-slate-400 truncate mt-0.5">
+                      <p className="text-[11px] font-mono text-slate-500 truncate mt-0.5">
                         {formatDateTime(req.createdAt)}
                         {req.utrNumber ? ` · Order: ${req.utrNumber}` : ''}
                       </p>
@@ -439,7 +450,7 @@ export const WalletPage: React.FC = () => {
                   <div className="text-right shrink-0">
                     <p
                       className={`font-mono text-sm font-bold tabular-nums ${
-                        isPending ? 'text-amber-700' : 'text-rose-600'
+                        isPending ? 'text-[#7DD3FC]' : 'text-[#F87171]'
                       }`}
                     >
                       {formatRupees(req.amount)}
@@ -455,13 +466,13 @@ export const WalletPage: React.FC = () => {
             {transactions.length > 0 && (
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
                 <div className="relative flex-1">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#38BDF8]/75 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={ledgerSearch}
                     onChange={(e) => setLedgerSearch(e.target.value)}
                     placeholder="Search deposit, tournament, or reason..."
-                    className="w-full min-h-[40px] bg-white border border-slate-200 rounded-lg pl-8 pr-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                    className="w-full min-h-[40px] cz-glow-input rounded-xl pl-8 pr-3 py-2 text-xs"
                   />
                 </div>
                 <select
@@ -469,7 +480,7 @@ export const WalletPage: React.FC = () => {
                   onChange={(e) =>
                     setLedgerTypeFilter(e.target.value as 'all' | WalletTransactionType)
                   }
-                  className="min-h-[40px] bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#2563EB]"
+                  className="min-h-[40px] cz-glow-input rounded-xl px-3 py-2 text-xs"
                 >
                   <option value="all">All Types ({transactions.length})</option>
                   <option value="deposit">Deposits</option>
@@ -484,7 +495,7 @@ export const WalletPage: React.FC = () => {
             )}
 
             {filteredTransactions.length === 0 && transactions.length > 0 ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">
+              <div className="cz-glow-card rounded-2xl p-6 text-center text-xs text-slate-400">
                 No ledger entries match your search/filter.
               </div>
             ) : (
@@ -507,14 +518,16 @@ export const WalletPage: React.FC = () => {
                 return (
                   <div
                     key={tx.id}
-                    className="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3"
+                    className="cz-glow-card cz-glow-card-hover rounded-2xl p-3.5 flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        isCredit
-                          ? 'bg-emerald-50 text-emerald-600'
-                          : 'bg-rose-50 text-rose-600'
-                      }`}>
+                      <div
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
+                          isCredit
+                            ? 'bg-[#0C2042] border-[#38BDF8]/30 text-[#38BDF8]'
+                            : 'bg-[#2A0B12] border-[#DC2626]/35 text-[#F87171]'
+                        }`}
+                      >
                         {isCredit ? (
                           <ArrowDownLeft className="w-4 h-4" />
                         ) : (
@@ -522,11 +535,11 @@ export const WalletPage: React.FC = () => {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-900">
+                        <p className="text-xs font-semibold text-white">
                           {title}
                         </p>
-                        <p className="text-xs text-slate-500 truncate">{tx.description}</p>
-                        <p className="text-[11px] font-mono text-slate-400 truncate mt-0.5">
+                        <p className="text-xs text-slate-400 truncate">{tx.description}</p>
+                        <p className="text-[11px] font-mono text-slate-500 truncate mt-0.5">
                           {formatDateTime(tx.createdAt)}
                           {tx.paymentReference || tx.referenceId
                             ? ` · Ref: ${tx.paymentReference || tx.referenceId}`
@@ -538,12 +551,12 @@ export const WalletPage: React.FC = () => {
                     <div className="text-right shrink-0">
                       <p
                         className={`font-mono text-sm font-bold tabular-nums ${
-                          isCredit ? 'text-emerald-700' : 'text-rose-600'
+                          isCredit ? 'text-[#7DD3FC]' : 'text-[#F87171]'
                         }`}
                       >
                         {isCredit ? `+${formatRupees(tx.amount)}` : formatRupees(tx.amount)}
                       </p>
-                      <p className="text-[10px] font-mono text-slate-400 mt-0.5 tabular-nums">
+                      <p className="text-[10px] font-mono text-slate-500 mt-0.5 tabular-nums">
                         Bal: {formatRupees(tx.balanceAfter)}
                       </p>
                     </div>
@@ -553,7 +566,7 @@ export const WalletPage: React.FC = () => {
             )}
 
             {totalLedgerPages > 1 && (
-              <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
+              <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
                 <span className="font-mono tabular-nums">
                   Page {safeLedgerPage} / {totalLedgerPages} ({filteredTransactions.length} entries)
                 </span>
@@ -562,7 +575,7 @@ export const WalletPage: React.FC = () => {
                     type="button"
                     disabled={safeLedgerPage <= 1}
                     onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B1730] border border-[#38BDF8]/25 text-slate-200 hover:text-white hover:border-[#38BDF8]/50 disabled:opacity-40 cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     Prev
@@ -571,7 +584,7 @@ export const WalletPage: React.FC = () => {
                     type="button"
                     disabled={safeLedgerPage >= totalLedgerPages}
                     onClick={() => setLedgerPage((p) => Math.min(totalLedgerPages, p + 1))}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B1730] border border-[#38BDF8]/25 text-slate-200 hover:text-white hover:border-[#38BDF8]/50 disabled:opacity-40 cursor-pointer"
                   >
                     Next
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -582,27 +595,28 @@ export const WalletPage: React.FC = () => {
           </div>
         )
       ) : withdrawals.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl py-12 px-4 text-center space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+        <div className="relative overflow-hidden cz-glow-card rounded-2xl py-12 px-4 text-center space-y-3">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] cz-glow-line-red" />
+          <div className="w-12 h-12 mx-auto rounded-xl bg-[#2A0B12] border border-[#DC2626]/35 text-[#F87171] flex items-center justify-center">
             <Landmark className="w-6 h-6" />
           </div>
-          <h3 className="font-display text-lg font-bold text-slate-900">
+          <h3 className="font-display text-lg font-bold text-white">
             No Withdrawals Yet
           </h3>
-          <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
             Withdraw your available Rupee balance directly to your UPI ID.
           </p>
           <button
             type="button"
             onClick={openWithdrawSheet}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[42px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-xs font-semibold text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[42px] rounded-xl cz-glow-btn-red text-xs font-semibold cursor-pointer"
           >
             Withdraw ₹
           </button>
         </div>
       ) : (
         <div className="space-y-2.5">
-          <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-600">
+          <div className="cz-glow-inset rounded-xl px-3.5 py-2.5 text-xs text-slate-300">
             Withdrawal amounts are reserved immediately. Failed, rejected, or reversed payouts are credited back automatically.
           </div>
           {withdrawals.map((req) => {
@@ -612,35 +626,37 @@ export const WalletPage: React.FC = () => {
             return (
               <div
                 key={req.id}
-                className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2"
+                className="cz-glow-card rounded-2xl p-3.5 space-y-2"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                      paid
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : active
-                          ? 'bg-[#EFF6FF] text-[#2563EB]'
-                          : 'bg-rose-50 text-rose-700'
-                    }`}>
+                    <div
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
+                        paid
+                          ? 'bg-[#0C2042] border-[#38BDF8]/35 text-[#7DD3FC]'
+                          : active
+                            ? 'bg-[#0E1E3C] border-[#2563EB]/40 text-[#60A5FA]'
+                            : 'bg-[#2A0B12] border-[#DC2626]/40 text-[#F87171]'
+                      }`}
+                    >
                       <Landmark className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-900">
+                      <p className="text-xs font-semibold text-white">
                         UPI Withdrawal
                       </p>
-                      <p className="text-xs font-mono text-slate-500 truncate">{maskedUpi}</p>
-                      <p className="text-[11px] font-mono text-slate-400 truncate mt-0.5">
+                      <p className="text-xs font-mono text-slate-400 truncate">{maskedUpi}</p>
+                      <p className="text-[11px] font-mono text-slate-500 truncate mt-0.5">
                         {formatDateTime(req.createdAt)}
                         {req.payoutUtr ? ` · Ref: ${req.payoutUtr}` : ''}
                       </p>
                       {req.rejectionReason && (
-                        <p className="text-[11px] text-rose-600 mt-0.5">{req.rejectionReason}</p>
+                        <p className="text-[11px] text-[#F87171] mt-0.5">{req.rejectionReason}</p>
                       )}
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-mono text-sm font-bold text-slate-900 tabular-nums">
+                    <p className="font-mono text-sm font-bold text-white tabular-nums">
                       {formatRupees(req.amount)}
                     </p>
                     <div className="mt-1">
@@ -652,11 +668,11 @@ export const WalletPage: React.FC = () => {
                 {(req.providerReference ||
                   req.ledgerTransactionId ||
                   (Array.isArray(req.statusHistory) && req.statusHistory.length > 0)) && (
-                  <details className="text-[11px] text-slate-500 border-t border-slate-100 pt-2">
-                    <summary className="cursor-pointer hover:text-slate-900">
+                  <details className="text-[11px] text-slate-400 border-t border-[#38BDF8]/12 pt-2">
+                    <summary className="cursor-pointer hover:text-[#7DD3FC]">
                       Payout Reference &amp; Timeline
                     </summary>
-                    <div className="mt-1.5 space-y-1 font-mono">
+                    <div className="mt-1.5 space-y-1 font-mono text-slate-300">
                       {req.ledgerTransactionId && <p>Ledger Ref: {req.ledgerTransactionId}</p>}
                       {req.providerReference && <p>Provider Ref: {req.providerReference}</p>}
                       {Array.isArray(req.statusHistory) &&
@@ -697,23 +713,24 @@ export const WalletPage: React.FC = () => {
       {/* BOTTOM SHEET / MODAL: WITHDRAW TO UPI */}
       {activeSheet === 'withdraw' && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#03060E]/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={() => setActiveSheet('none')}
         >
           <div
-            className="relative overflow-hidden w-full max-w-md bg-white border-t sm:border border-slate-200 rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl"
+            className="relative overflow-hidden w-full max-w-md cz-glow-card rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto sm:hidden" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[3px] cz-glow-line-red" />
+            <div className="w-10 h-1 rounded-full bg-[#38BDF8]/30 mx-auto sm:hidden" />
 
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="font-display text-lg font-bold text-slate-900">
+                <h3 className="font-display text-lg font-bold text-white">
                   Withdraw to UPI
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Withdrawable:{' '}
-                  <strong className="font-mono text-slate-900 tabular-nums">
+                  <strong className="font-mono text-[#7DD3FC] tabular-nums">
                     {formatRupees(withdrawableBalance)}
                   </strong>{' '}
                   · Min ₹10
@@ -723,20 +740,20 @@ export const WalletPage: React.FC = () => {
                 type="button"
                 onClick={() => setActiveSheet('none')}
                 aria-label="Close"
-                className="p-2 rounded-lg bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer"
+                className="p-2 rounded-lg bg-[#0B1730] border border-[#38BDF8]/20 text-slate-300 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {!isVerified && (
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+              <div className="rounded-xl cz-glow-card-red p-3 text-xs text-rose-100">
                 Please verify your email address before requesting a withdrawal.
               </div>
             )}
 
             {withdrawableBalance < 10 && (
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
+              <div className="rounded-xl cz-glow-inset p-3 text-xs text-slate-300">
                 {pendingWithdrawTotal > 0
                   ? `You have ${formatRupees(pendingWithdrawTotal)} reserved in active withdrawals. At least ₹10 withdrawable balance is required.`
                   : `Minimum ₹10 wallet balance is required to withdraw (current balance: ${formatRupees(availableBalance)}).`}
@@ -752,10 +769,10 @@ export const WalletPage: React.FC = () => {
                       type="button"
                       disabled={amt > withdrawableBalance}
                       onClick={() => setWithdrawAmount(amt)}
-                      className={`py-2 min-h-[40px] rounded-lg font-mono text-xs font-semibold border transition-colors disabled:opacity-35 cursor-pointer ${
+                      className={`py-2 min-h-[40px] rounded-lg font-mono text-xs font-semibold border transition-all disabled:opacity-35 cursor-pointer ${
                         withdrawAmount === amt
-                          ? 'bg-[#2563EB] border-[#2563EB] text-white'
-                          : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-slate-300'
+                          ? 'cz-glow-btn-red'
+                          : 'bg-[#081226] border-[#38BDF8]/20 text-slate-200 hover:border-[#38BDF8]/45'
                       }`}
                     >
                       ₹{amt}
@@ -764,10 +781,10 @@ export const WalletPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setWithdrawAmount(Math.min(50000, withdrawableBalance))}
-                    className={`py-2 min-h-[40px] rounded-lg font-mono text-xs font-semibold border transition-colors cursor-pointer ${
+                    className={`py-2 min-h-[40px] rounded-lg font-mono text-xs font-semibold border transition-all cursor-pointer ${
                       withdrawAmount === Math.min(50000, withdrawableBalance)
-                        ? 'bg-[#2563EB] border-[#2563EB] text-white'
-                        : 'bg-slate-50 border-slate-200 text-[#2563EB] hover:border-slate-300'
+                        ? 'cz-glow-btn-red'
+                        : 'bg-[#081226] border-[#38BDF8]/25 text-[#7DD3FC] hover:border-[#38BDF8]/55'
                     }`}
                   >
                     MAX
@@ -776,7 +793,7 @@ export const WalletPage: React.FC = () => {
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Amount (₹)</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Amount (₹)</label>
                 <input
                   type="number"
                   required
@@ -793,12 +810,12 @@ export const WalletPage: React.FC = () => {
                       Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0
                     );
                   }}
-                  className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  className="w-full min-h-[44px] cz-glow-input rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Your PhonePe / UPI ID
                 </label>
                 <input
@@ -809,12 +826,12 @@ export const WalletPage: React.FC = () => {
                   value={withdrawUpi}
                   onChange={(e) => setWithdrawUpi(e.target.value)}
                   placeholder="yournumber@ybl"
-                  className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-mono text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  className="w-full min-h-[44px] cz-glow-input rounded-xl px-3.5 py-2.5 text-sm font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Account Holder Name (Optional)
                 </label>
                 <input
@@ -823,18 +840,18 @@ export const WalletPage: React.FC = () => {
                   value={withdrawName}
                   onChange={(e) => setWithdrawName(e.target.value)}
                   placeholder="Name on PhonePe / bank"
-                  className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  className="w-full min-h-[44px] cz-glow-input rounded-xl px-3.5 py-2.5 text-sm"
                 />
               </div>
 
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-400">
                 Payouts are verified and settled to your UPI ID. Requested amount is reserved immediately.
               </p>
 
               <button
                 type="submit"
                 disabled={submittingWithdraw || withdrawableBalance < 10 || !isVerified}
-                className="w-full py-3 px-4 min-h-[46px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm disabled:opacity-50 cursor-pointer transition-colors"
+                className="w-full py-3 px-4 min-h-[46px] rounded-xl cz-glow-btn-red font-semibold text-sm disabled:opacity-50 cursor-pointer"
               >
                 {withdrawableBalance < 10
                   ? 'Minimum ₹10 Required'
